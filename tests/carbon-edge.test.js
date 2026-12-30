@@ -327,4 +327,8 @@ test('Simple menu hides Carbon Edge Settings by default and Overview details sta
 	assert.doesNotMatch(simpleBlock[0], /system\/carbon-edge/);
 	assert.doesNotMatch(uciDefSrc, /simple_menu\.system=.*system\/carbon-edge/);
 	assert.match(menuSrc, /C\.detailsToggle\(host,\s*false,/);
+	assert.match(carbonSrc, /scrollIntoView\(\{\s*behavior:[^}]*block:\s*'start'/);
+	const cssSrc = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	assert.match(cssSrc, /scroll-padding-top:\s*calc\(var\(--cb-toolbar-h/);
+	assert.doesNotMatch(cssSrc, /scroll-margin-top:\s*calc\(var\(--cb-toolbar-h/);
 });

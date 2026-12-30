@@ -560,3 +560,11 @@ td:last-child .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
 :root[data-darkmode="false"] #channel_graph svg g > text {
 	text-shadow: none !important;
 }
+
+/* Keep click/anchor/focus scrolls cleanly 18px below the sticky toolbar on all viewports */
+html {
+	scroll-padding-top: calc(var(--cb-toolbar-h, 52px) + 18px);
+}
+@media (max-width: 480px) {
+	:root { --cb-toolbar-h: 92px; }
+}

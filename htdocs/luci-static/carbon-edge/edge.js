@@ -1086,6 +1086,20 @@
 		const toolbar = document.querySelector('.cb-toolbar');
 		if (!toolbar || document.getElementById('cb-edge-tools')) return;
 
+		const syncToolbarHeight = () => {
+			if (!document.documentElement || !toolbar.getBoundingClientRect) return;
+			const h = Math.round(toolbar.offsetHeight || toolbar.getBoundingClientRect().height || 52);
+			if (h > 0) document.documentElement.style.setProperty('--cb-toolbar-h', h + 'px');
+		};
+		syncToolbarHeight();
+		if (typeof ResizeObserver === 'function' && !toolbar._cbHeightObs) {
+			toolbar._cbHeightObs = new ResizeObserver(syncToolbarHeight);
+			toolbar._cbHeightObs.observe(toolbar);
+		} else if (!C._edgeToolbarResizeBound) {
+			C._edgeToolbarResizeBound = true;
+			window.addEventListener('resize', syncToolbarHeight);
+		}
+
 		const defPal = defaultPalette();
 		applyPalette(getStore(PALETTE_KEY, defPal));
 		const curPal = PALETTES.indexOf(getStore(PALETTE_KEY, defPal)) >= 0 ? getStore(PALETTE_KEY, defPal) : defPal;

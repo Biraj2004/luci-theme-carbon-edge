@@ -4856,7 +4856,7 @@
 				st.showAll = false;
 				paintClients();
 				if (typeof view.clients.el.scrollIntoView === 'function')
-					view.clients.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+					view.clients.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
 				if (!reducedMotion()) {
 					view.clients.el.classList.remove('cb-card-flash');
 					void view.clients.el.offsetWidth;
