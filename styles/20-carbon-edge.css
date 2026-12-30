@@ -706,6 +706,38 @@ select,
 	gap: 3px;
 }
 .ifacebox .ifacebadge { max-width: 100%; }
+.ifacebadge:has(br),
+.ifacebadge:has(br) *,
+.network-status-table .ifacebox-body .ifacebadge,
+.network-status-table .ifacebox-body .ifacebadge * {
+	max-width: 100%;
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+.ifacebadge:has(br),
+.network-status-table .ifacebox-body .ifacebadge {
+	align-items: center;
+}
+.network-status-table .ifacebox-body {
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 8px;
+}
+.network-status-table .ifacebox-body > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	justify-content: flex-start;
+	width: 100%;
+	gap: 8px;
+}
+.network-status-table .ifacebox-body > div > .ifacebadge,
+.network-status-table .ifacebox-body > .ifacebadge {
+	flex: 1 1 225px;
+}
 [data-page="admin-services-pbr"] .cbi-value-field > div:has(> .cbi-button) {
 	display: flex;
 	flex-wrap: wrap;

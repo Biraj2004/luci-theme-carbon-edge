@@ -65,6 +65,7 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.match(edgeSrc, /hasScrollableAncestor/);
 	assert.match(builtCss, /\.cb-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
 	assert.match(builtCss, /\.cb-sheet-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
+	assert.match(cssSrc, /\.network-status-table \.ifacebox-body \.ifacebadge[\s\S]*overflow-wrap:\s*anywhere/);
 	assert.match(demoScript, /CarbonDemoDefaultOled\s*=\s*true/);
 	assert.match(carbonSrc, /CarbonDemoDefaultOled/);
 	assert.match(cssSrc, /--cb-sbw/);
