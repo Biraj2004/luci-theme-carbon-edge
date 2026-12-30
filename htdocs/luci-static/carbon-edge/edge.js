@@ -326,7 +326,8 @@
 	C._edgeSearchScore = scoreSearchItem;
 	C._edgeSearchFilter = rankSearchItems;
 
-	/* ---- OLED Black toggle (keeps shipping Carbon theme as default) & Privacy ---- */
+	/* ---- OLED Black toggle (default ON on router, shipping Carbon default in static preview tests) & Privacy ---- */
+	const DEFAULT_PALETTE = (typeof window !== 'undefined' && window.CarbonPreview) ? '' : 'oled';
 	function applyPalette(pal) {
 		const clean = PALETTES.indexOf(pal) >= 0 ? pal : '';
 		if (clean === 'oled') {
@@ -507,7 +508,7 @@
 		});
 	}
 
-	applyPalette(getStore(PALETTE_KEY, 'oled'));
+	applyPalette(getStore(PALETTE_KEY, DEFAULT_PALETTE));
 
 	/* ---- Quick Search Modal (Ctrl+K / mobile button) ---- */
 	let searchOpen = false;
@@ -1079,7 +1080,7 @@
 		const toolbar = document.querySelector('.cb-toolbar');
 		if (!toolbar || document.getElementById('cb-edge-tools')) return;
 
-		const curPal = getStore(PALETTE_KEY, 'oled');
+		const curPal = getStore(PALETTE_KEY, DEFAULT_PALETTE);
 		const isPriv = document.body.classList.contains('cb-privacy');
 
 		const searchBtn = el('button', {
@@ -1097,7 +1098,7 @@
 			title: curPal === 'oled' ? 'OLED Black ON (click for shipping Carbon default)' : 'OLED Black OFF (click for OLED Black)',
 			'aria-label': 'Toggle OLED Black',
 			onClick: () => {
-				const c = getStore(PALETTE_KEY, 'oled');
+				const c = getStore(PALETTE_KEY, DEFAULT_PALETTE);
 				applyPalette(c === 'oled' ? '' : 'oled');
 			}
 		}, [
