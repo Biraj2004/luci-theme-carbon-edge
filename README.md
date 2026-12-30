@@ -51,12 +51,13 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r16`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r17`) |
 |---|---|---|---|
 | **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r16`)** |
-| **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r17`)** |
+| **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (with crisp dark-mode Port Status headers & balanced mobile wrap)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
+| **Bandwidth Monitor (`nlbwmon`) & Text Selection Readability** | Basic | Unreadable white-on-pastel hover | **High-contrast `#0f172a` text & `#1e3a8a` links on pie-highlighted rows + responsive host detail popup** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
 | **Typo-Tolerant Quick Search (`Ctrl+K` / Mobile Search)** | No | No | **Yes (Scroll lock, hidden scrollbar, fuzzy match)** |
 | **Press-and-Hold Destructive Confirmation (`650ms`)** | Instant click | Instant click | **Yes on `Log out` & Walk Test `Clear` (anti-misclick)** |
@@ -64,11 +65,23 @@ flowchart LR
 | **Phone-First Wi-Fi Walk Test & AP Roaming Drawer** | No | No | **Yes (`iwinfo` live `dBm` survey + JSON export)** |
 | **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs (incl. Jio, Airtel, Nothing, boAt, Noise, Nokia, Motorola, MikroTik, GL.iNet, etc.)** |
 | **Login Card, Single-Screen Fit & Password Autofill** | Basic text | Basic card | **Dynamic `100dvh` single-screen centered non-scrollable login + 2-line footer + `Carbon Edge` badge + `autocomplete` tags** |
-| **Wide Plugin Table Overflow Fix & Mobile/Tablet UI Polish** | Table stretches | Table stretches | **All-popup `8px` blur + zero-shift scroll lock (scrollable inner modals, locked backdrop), tablet table scroll, unclipped mobile Wi-Fi/Interfaces cards** |
+| **7-Viewport Responsive & Expanded-Card Parity (`360px` to `2560px`)** | Table stretches | Clips progress/logs/tooltips | **All-popup `8px` blur + zero-shift scroll lock, wrapped mobile logs, responsive `.cbi-progressbar`, tablet table scroll, `0` horizontal overflow up to `2560px`** |
 
 ---
 
-## Install & Rollback
+## Backup, Install & Rollback
+
+### 0. Pre-Install Configuration Backup (Recommended)
+
+Before installing or upgrading any router UI package, save a router configuration backup (does not touch or send any passwords/keys externally):
+
+- **Via LuCI:** **System → Backup / Flash Firmware → Generate archive**
+- **Via SSH:**
+  ```sh
+  mkdir -p /tmp/backup
+  sysupgrade -b /tmp/backup/openwrt-backup-$(date +%F).tar.gz
+  uci export luci > /tmp/backup/luci-before.txt
+  ```
 
 ### 1. Universal Installer (`apk` & `opkg`)
 
@@ -144,7 +157,7 @@ Carbon Edge runs zero background daemons (`0%` idle CPU overhead); all UI enhanc
 
 ## Tested Hardware & Compatibility Disclaimer
 
-- **Primary Live-Tested Device:** **`JioRouter AX6000 JIDU6J01` (`JIDU 6401`)** — MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**. Audited thoroughly across **30** desktop (`1440×900`), tablet, and mobile (`390×844`) views.
+- **Primary Live-Tested Device:** **`JioRouter AX6000 JIDU6J01` (`JIDU 6401`)** — MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**. Audited across **7 viewport tiers** (`360×800`, `390×844`, `768×1024`, `1024×768`, `1440×900`, `1920×1080`, `2560×1440`), including expanded **Show detailed status** cards, modals, **Bandwidth Monitor**, and **Realtime Graphs**.
 - **Automated CI Targets:** Built and verified via GitHub Actions against OpenWrt `24.10.8` (`opkg`), `25.12.6` (`apk`), Linux `settings-backend` shell tests, `ucode` template checks, and headless Chromium Playwright tests.
 - **Disclaimer for Other Routers & Builds:** Because router hardware, snapshot LuCI revisions, and third-party plugins vary across boards, other OpenWrt/LEDE targets are expected to work on compatible LuCI `23.05 / 24.10 / 25.12` builds, **but have not been physically tested on hardware by us**. Provided **as-is under Apache-2.0 with no warranty or liability** — always take a firmware configuration backup (`sysupgrade -b`) beforehand and keep the instant rollback commands above ready if anything behaves unexpectedly on your device.
 

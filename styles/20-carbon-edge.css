@@ -73,7 +73,9 @@
 
 @media (max-width: 480px) {
 	.cb-toolbar { flex-wrap: wrap; height: auto; min-height: 52px; gap: 6px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); }
-	.cb-title { flex: 1 1 88px; min-width: 88px; font-size: 14px; gap: 4px; }
+	.cb-title { flex: 1 1 88px; min-width: 88px; padding-right: 4px; font-size: 14px; gap: 4px; }
+	.cb-title > span:last-child,
+	.cb-title > .cb-crumb:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.cb-toolbar #indicators:not(:empty) { order: 1; flex-basis: 100%; min-width: 0; justify-content: flex-start; }
 	.cb-edge-tools { gap: 2px; }
 	.cb-tool-btn { min-width: 26px; height: 24px; padding: 0 5px; }
@@ -746,8 +748,17 @@ select,
 }
 [data-page="admin-services-pbr"] .cbi-value-field > div:has(> .cbi-button) > * { margin: 0 !important; }
 @media (min-width: 761px) and (max-width: 1240px) {
+	.cb-details,
+	.cbi-section,
+	.cbi-section-node {
+		min-width: 0;
+		max-width: 100%;
+	}
 	.cbi-section:has(> .table),
-	.cbi-section-node:has(> .table) {
+	.cbi-section-node:has(> .table),
+	.cbi-section div:has(> .table):not(.table) {
+		min-width: 0;
+		max-width: 100%;
 		overflow-x: auto;
 		overflow-y: hidden;
 		overscroll-behavior-x: contain;
@@ -755,7 +766,8 @@ select,
 		scrollbar-width: thin;
 	}
 	.cbi-section:has(> .table):has(.cbi-dropdown[open]),
-	.cbi-section-node:has(> .table):has(.cbi-dropdown[open]) { overflow: visible; }
+	.cbi-section-node:has(> .table):has(.cbi-dropdown[open]),
+	.cbi-section div:has(> .table):not(.table):has(.cbi-dropdown[open]) { overflow: visible; }
 	.table .th { white-space: nowrap; }
 	.table .td {
 		overflow-wrap: break-word;
@@ -796,4 +808,93 @@ select,
 	}
 	.cbi-page-actions .cbi-dropdown.btn > .open { width: 28px; }
 	.cbi-page-actions .cbi-dropdown.btn > ul.dropdown { min-width: 170px; }
+}
+
+/* Bandwidth Monitor (luci-app-nlbwmon): crisp contrast on Chart.js slice-highlighted rows + responsive detail tooltip */
+[data-page^="admin-services-nlbw"] .table .tr[style*="background"],
+.table .tr[style*="background-color"] {
+	box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .14);
+}
+[data-page^="admin-services-nlbw"] .table .tr[style*="background"] > .td,
+[data-page^="admin-services-nlbw"] .table .tr[style*="background"] > .td *,
+[data-page^="admin-services-nlbw"] .table .tr[style*="background"] > .td::before,
+.table .tr[style*="background-color"] > .td,
+.table .tr[style*="background-color"] > .td > :not(a):not(.btn):not(.cbi-button),
+.table .tr[style*="background-color"] > .td::before {
+	color: #0f172a !important;
+}
+[data-page^="admin-services-nlbw"] .table .tr[style*="background"] > .td a,
+.table .tr[style*="background-color"] > .td a {
+	color: #1e3a8a !important;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+#chartjs-tooltip {
+	border: 1px solid rgba(255, 255, 255, .14);
+	border-radius: 8px !important;
+	padding: 6px 10px !important;
+	background: rgba(15, 17, 23, .92) !important;
+	color: #f8fafc !important;
+	font-family: var(--cb-font);
+	font-size: 12px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.cbi-tooltip:has(.table),
+.cbi-tooltip:has(.head),
+[data-page^="admin-services-nlbw"] .cbi-tooltip {
+	width: max-content;
+	min-width: min(300px, calc(100vw - 24px));
+	max-width: min(680px, calc(100vw - 24px));
+	padding: 14px 16px;
+	border: 1px solid var(--cb-card-edge);
+	overflow-x: auto;
+}
+[data-page^="admin-services-nlbw"] .cbi-tooltip .table {
+	margin-bottom: 0;
+	font-size: 12.5px;
+}
+[data-page^="admin-services-nlbw"] .cbi-tooltip .td,
+[data-page^="admin-services-nlbw"] .cbi-tooltip .th {
+	padding: 7px 10px;
+}
+
+@media (max-width: 760px) {
+	/* Port status grid: wrap comfortably (3+2 full-width tiles) instead of squeezing 5 narrow strips */
+	.ifacebox-group:has(> .ifacebox + .ifacebox + .ifacebox),
+	[data-page="admin-status-overview"] .cbi-section div:has(> .ifacebox + .ifacebox + .ifacebox) {
+		display: grid !important;
+		grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important;
+		gap: 8px;
+	}
+	[data-page="admin-status-overview"] .cbi-section div:has(> .ifacebox + .ifacebox + .ifacebox) > .ifacebox {
+		width: 100%;
+		min-width: 0 !important;
+		max-width: none !important;
+		margin: 0 !important;
+	}
+	/* Stacked mobile tables (Realtime summary, nlbw host cards): uniform left alignment */
+	.table .tr:not(.placeholder) > .td:not(.cbi-section-actions) {
+		text-align: left !important;
+	}
+	.table .tr:not(.placeholder) > .td > strong {
+		display: inline-block;
+	}
+	/* Mobile log viewers: wrap long lines cleanly without off-screen clipping */
+	#syslog,
+	textarea#syslog {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		font-size: 11.5px;
+		padding: 12px;
+	}
+	/* Responsive nlbw detail popup inside mobile viewport */
+	.cbi-tooltip:has(.table),
+	[data-page^="admin-services-nlbw"] .cbi-tooltip {
+		left: 12px !important;
+		right: 12px !important;
+		width: calc(100vw - 24px) !important;
+		max-width: calc(100vw - 24px) !important;
+		padding: 12px;
+	}
 }

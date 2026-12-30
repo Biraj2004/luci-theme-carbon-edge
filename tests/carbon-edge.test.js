@@ -469,3 +469,17 @@ test('edge.js persists explicit Light and Auto appearance across page reloads wi
 	boot = runBoot(store.get('carbon.appearance'));
 	assert.equal(attrs.get('data-palette'), undefined, 'OLED OFF persists across navigation');
 });
+
+test('r17 fixes nlbw highlight contrast, tooltip width, port status dark headers, and mobile progress/log alignment', () => {
+	const alertsCss = fs.readFileSync('styles/12-alerts.css', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+
+	assert.match(alertsCss, /min-width:\s*min\(170px,\s*100%\)/);
+	assert.match(alertsCss, /\.ifacebox \.ifacebox-head\[style\*="background"\]\s*\{\s*color:\s*#1d1d1f;\s*\}/);
+	assert.doesNotMatch(alertsCss, /\.ifacebox \.ifacebox-head\[style\]\s*\{\s*color:\s*#1d1d1f;\s*\}/);
+	assert.match(edgeCss, /\[data-page\^="admin-services-nlbw"\] \.table \.tr\[style\*="background"\]/);
+	assert.match(edgeCss, /color:\s*#0f172a\s*!important/);
+	assert.match(edgeCss, /color:\s*#1e3a8a\s*!important/);
+	assert.match(edgeCss, /\.cbi-tooltip:has\(\.table\)/);
+	assert.match(edgeCss, /textarea#syslog\s*\{[\s\S]*white-space:\s*pre-wrap;/);
+});
