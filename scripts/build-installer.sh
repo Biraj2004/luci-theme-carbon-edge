@@ -59,7 +59,7 @@ ipk_version=$(tar -xzOf "$IPK" ./control.tar.gz | tar -xzOf - ./control | sed -n
 [ "$ipk_version" = "$FULLVER" ] || echo "build-installer: note: .ipk is $ipk_version, Makefile is $FULLVER" >&2
 cp "$IPK" "$PAYLOAD/pkg/luci-theme-carbon-edge.ipk"
 printf '%s\n' "$ipk_version" > "$PAYLOAD/pkg/opkg.version"
-tar -xzOf "$IPK" ./data.tar.gz | tar -xzf - -C "$PAYLOAD/files" ./www ./usr ./lib
+tar -xzOf "$IPK" ./data.tar.gz | tar -xzf - -C "$PAYLOAD/files"
 
 if [ -n "$APK" ]; then
 	[ -s "$APK" ] || die "missing .apk: $APK"

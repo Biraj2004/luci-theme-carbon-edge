@@ -91,6 +91,10 @@ msgid "A new version is available."
 msgstr "有新版本可用。"
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
+msgid "About"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "About this setting"
 msgstr "關於此設定"
 

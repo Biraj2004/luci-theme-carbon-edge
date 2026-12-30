@@ -167,7 +167,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: openwrt/gh-action-sdk
-          ref: 7fc2640243284ecc44f4a9c3f749a9c1746ee02cb # v11
+          ref: 7fc2640243284ecc44f4a9c3f749a61746ee02cb # v11
           path: sdk-action
 
       - name: Reuse SDK already present in release images

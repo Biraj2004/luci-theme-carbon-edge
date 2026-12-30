@@ -91,6 +91,10 @@ msgid "A new version is available."
 msgstr "Yeni bir sürüm mevcut."
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
+msgid "About"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "About this setting"
 msgstr "Bu ayar hakkında"
 

@@ -505,9 +505,6 @@
 		scope.querySelectorAll('.cb-logout').forEach((out) => {
 			attachHoldAction(out, { hintText: 'Hold to log out', nudgeLabel: 'Hold…' });
 		});
-		scope.querySelectorAll('.cb-sheet-foot .cbi-button-reset').forEach((rst) => {
-			attachHoldAction(rst, { hintText: 'Hold to restore defaults', nudgeLabel: 'Hold…' });
-		});
 	}
 
 	applyPalette(getStore(PALETTE_KEY, ''));
