@@ -26,7 +26,7 @@ EN='English'
 ZH='简体中文'
 
 printf '%s\n' "$REPO" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' || { echo "invalid repository: $REPO" >&2; exit 1; }
-printf '%s\n' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "invalid tag: $TAG" >&2; exit 1; }
+printf '%s\n' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-r[0-9]+)?$' || { echo "invalid tag: $TAG" >&2; exit 1; }
 
 has_section() { grep -qx "## $2" "$1"; }
 # Body of "## NAME" up to the next "## " heading, without surrounding blank lines.

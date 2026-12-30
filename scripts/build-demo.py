@@ -6,7 +6,7 @@ import shutil
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "dist" / "demo"
 THEME_PREFIX = "../htdocs/luci-static/carbon-edge/"
-VERSION = (ROOT / "root" / "usr" / "share" / "carbon" / "version").read_text(encoding="utf-8").strip()
+VERSION = (ROOT / "root" / "usr" / "share" / "carbon-edge" / "version").read_text(encoding="utf-8").strip()
 
 
 def build():
@@ -19,19 +19,20 @@ def build():
     for name in ("index.html", "login.html", "form.html", "lang.js", "mock.js", "demo.js", "demo.css"):
         content = (ROOT / "preview" / name).read_text(encoding="utf-8")
         if name.endswith(".html"):
-            content = content.replace(THEME_PREFIX, "assets/carbon/")
+            content = content.replace(THEME_PREFIX, "assets/carbon-edge/")
             # Same cache-busting version parameter the theme header adds.
-            content = content.replace('assets/carbon/carbon.js"', f'assets/carbon/carbon.js?v={VERSION}"')
-            content = content.replace('assets/carbon/topology.js"', f'assets/carbon/topology.js?v={VERSION}"')
+            content = content.replace('assets/carbon-edge/carbon.js"', f'assets/carbon-edge/carbon.js?v={VERSION}"')
+            content = content.replace('assets/carbon-edge/topology.js"', f'assets/carbon-edge/topology.js?v={VERSION}"')
+            content = content.replace('assets/carbon-edge/edge.js"', f'assets/carbon-edge/edge.js?v={VERSION}"')
         (OUTPUT / name).write_text(content, encoding="utf-8")
-    assets = OUTPUT / "assets" / "carbon"
+    assets = OUTPUT / "assets" / "carbon-edge"
     assets.mkdir(parents=True)
-    for name in ("carbon.css", "carbon.js", "topology.js", "brands.js", "logo.svg"):
-        shutil.copyfile(ROOT / "htdocs" / "luci-static" / "carbon" / name, assets / name)
-    shutil.copytree(ROOT / "htdocs" / "luci-static" / "carbon" / "i18n", assets / "i18n")
+    for name in ("carbon.css", "carbon.js", "topology.js", "edge.js", "brands.js", "logo.svg"):
+        shutil.copyfile(ROOT / "htdocs" / "luci-static" / "carbon-edge" / name, assets / name)
+    shutil.copytree(ROOT / "htdocs" / "luci-static" / "carbon-edge" / "i18n", assets / "i18n")
     shutil.copyfile(ROOT / "LICENSE", OUTPUT / "LICENSE")
     (OUTPUT / ".nojekyll").touch()
-    print(f"Built Carbon demo: {OUTPUT}")
+    print(f"Built Carbon Edge demo: {OUTPUT}")
 
 
 if __name__ == "__main__":

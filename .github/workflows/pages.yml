@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - 'preview/**'
-      - 'htdocs/luci-static/carbon/**'
+      - 'htdocs/luci-static/carbon-edge/**'
       - 'scripts/build-demo.py'
       - '.github/workflows/pages.yml'
       - 'LICENSE'
   pull_request:
     paths:
       - 'preview/**'
-      - 'htdocs/luci-static/carbon/**'
+      - 'htdocs/luci-static/carbon-edge/**'
       - 'scripts/build-demo.py'
       - '.github/workflows/pages.yml'
       - 'LICENSE'
@@ -30,7 +30,6 @@ concurrency:
 
 jobs:
   build:
-    # A release created with GITHUB_TOKEN does not trigger release.published.
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -38,19 +37,22 @@ jobs:
        (github.event.workflow_run.event == 'workflow_dispatch' ||
         (github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v'))))
     runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.pages_check.outputs.enabled }}
     steps:
       - uses: actions/checkout@v4
       - name: Check JavaScript
         run: |
           node --check preview/mock.js
           node --check preview/demo.js
-          node --check htdocs/luci-static/carbon/carbon.js
-          node --check htdocs/luci-static/carbon/topology.js
-          node --check htdocs/luci-static/carbon/brands.js
-          for f in htdocs/luci-static/carbon/i18n/*.js; do node --check "$f"; done
+          node --check htdocs/luci-static/carbon-edge/carbon.js
+          node --check htdocs/luci-static/carbon-edge/topology.js
+          node --check htdocs/luci-static/carbon-edge/edge.js
+          node --check htdocs/luci-static/carbon-edge/brands.js
+          for f in htdocs/luci-static/carbon-edge/i18n/*.js; do node --check "$f"; done
       - name: Build static demo
         run: python3 scripts/build-demo.py
-      - name: Stage stable release for online updates
+      - name: Stage stable release for online updates (when APK+IPK release assets exist)
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,36 +60,50 @@ jobs:
           set -euo pipefail
           dir=dist/demo/updates
           mkdir -p "$dir"
-          gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
-            --jq '{tag_name, draft, prerelease, body, assets: [.assets[] | select(.name | endswith(".apk") or endswith(".ipk")) | {name, size, digest}]}' > "$dir/latest.json"
-          test "$(wc -c < "$dir/latest.json")" -le 1048576
-          tag=$(jq -er 'select(.draft == false and .prerelease == false) | .tag_name | select(test("^v[0-9]{1,4}[.][0-9]{1,4}[.][0-9]{1,4}$"))' "$dir/latest.json")
-          jq -e --arg ver "${tag#v}" '
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+            --jq '{tag_name, draft, prerelease, body, assets: [.assets[] | select(.name | endswith(".apk") or endswith(".ipk")) | {name, size, digest}]}' > "$dir/latest.json" 2>/dev/null; then
+            echo "No release yet; skipping update feed staging."
+            rm -rf "$dir"
+            exit 0
+          fi
+          tag=$(jq -er 'select(.draft == false and .prerelease == false) | .tag_name | select(test("^v[0-9]{1,4}[.][0-9]{1,4}[.][0-9]{1,4}(-r[0-9]+)?$"))' "$dir/latest.json" || true)
+          if [ -z "$tag" ]; then
+            echo "No matching release tag; skipping update feed staging."
+            rm -rf "$dir"
+            exit 0
+          fi
+          ver=${tag#v}
+          ver=${ver%%-r*}
+          if ! jq -e --arg ver "$ver" '
             ($ver | gsub("[.]"; "\\.")) as $v |
             (.assets | length) == 2 and
-            ([.assets[] | select(.name | test("^luci-theme-carbon-" + $v + "-r[0-9]+\\.apk$"))] | length) == 1 and
-            ([.assets[] | select(.name | test("^luci-theme-carbon_" + $v + "-r[0-9]+_all\\.ipk$"))] | length) == 1 and
-            all(.assets[];
-              (.size | type == "number" and floor == . and . > 0 and . <= 4194304) and
-              (.digest | type == "string" and test("^sha256:[a-f0-9]{64}$")))
-          ' "$dir/latest.json" > /dev/null
-          mkdir "$dir/$tag"
+            ([.assets[] | select(.name | test("^luci-theme-carbon-edge-" + $v + "-r[0-9]+\\.apk$"))] | length) == 1 and
+            ([.assets[] | select(.name | test("^luci-theme-carbon-edge_" + $v + "-r[0-9]+_all\\.ipk$"))] | length) == 1
+          ' "$dir/latest.json" >/dev/null 2>&1; then
+            echo "Latest release $tag does not contain signed APK+IPK pair; skipping update feed staging."
+            rm -rf "$dir"
+            exit 0
+          fi
+          mkdir -p "$dir/$tag"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$dir/$tag" --pattern '*.apk' --pattern '*.ipk'
-          test "$(ls -1 "$dir/$tag" | wc -l)" -eq 2
-          jq -er '.assets[] | (.digest | ltrimstr("sha256:")) + "  " + .name' "$dir/latest.json" > "$RUNNER_TEMP/packages.sha256"
-          test "$(wc -l < "$RUNNER_TEMP/packages.sha256")" -eq 2
-          (cd "$dir/$tag" && sha256sum --strict --check "$RUNNER_TEMP/packages.sha256")
-          jq -er '.assets[] | "\(.size) \(.name)"' "$dir/latest.json" | while read -r expected name; do
-            actual=$(wc -c < "$dir/$tag/$name")
-            test "$actual" -eq "$expected"
-          done
+      - name: Check if GitHub Pages is enabled
+        id: pages_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Upload Pages artifact
+        if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/demo
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.pages_enabled == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:

@@ -4,8 +4,8 @@
 'require poll';
 'require ui';
 'require request';
-'require carbon.markdown as markdown';
-'require carbon.home as home';
+'require carbon-edge.markdown as markdown';
+'require carbon-edge.home as home';
 
 /*
  * System → Carbon Theme Settings. Every section talks to the
@@ -666,7 +666,8 @@ return view.extend({
 			E('h2', {}, 'Carbon Edge Settings'),
 			group(tr('Appearance'), [...(customHome ? [homeSection(data)] : []), logoSection(data), widthSection(data)]),
 			group(tr('Customize'), [dashboardSection(data), simpleMenuSection(data), deviceNamesSection(data)]),
-			group(tr('Updates'), [updates.main, updates.notes, mirrorSection(data), updates.log, aboutRow])
+			group(tr('Updates'), [updates.main, updates.notes, mirrorSection(data), updates.log]),
+			group(tr('About'), [aboutRow])
 		]);
 	},
 	handleSave: null,

@@ -20,6 +20,7 @@ test('header.ut, footer.ut, and settings page include Carbon Edge identity and u
 	const hdr = fs.readFileSync('ucode/template/themes/carbon-edge/header.ut', 'utf8');
 	const ftr = fs.readFileSync('ucode/template/themes/carbon-edge/footer.ut', 'utf8');
 	const view = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-edge.js', 'utf8');
+	const menu = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 	assert.match(hdr, /cb-login-badge">Carbon Edge<\/div>/);
 	assert.match(hdr, /edge\.js\?v=\{\{ carbon_version \}\}/);
 	assert.match(ftr, /Biraj2004\/luci-theme-carbon-edge/);
@@ -27,6 +28,11 @@ test('header.ut, footer.ut, and settings page include Carbon Edge identity and u
 	assert.match(view, /cb-edge-fallback-style/);
 	assert.match(view, /Biraj2004\/luci-theme-carbon-edge/);
 	assert.match(view, /mrjoechen\/luci-theme-carbon/);
+	assert.match(menu, /'require carbon-edge\.traffic as traffic';/);
+	assert.match(view, /'require carbon-edge\.markdown as markdown';/);
+	assert.match(view, /'require carbon-edge\.home as home';/);
+	assert.doesNotMatch(menu, /'require carbon\./);
+	assert.doesNotMatch(view, /'require carbon\./);
 });
 
 test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-confirm, OLED-only, and red close hooks', () => {
@@ -48,7 +54,8 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.doesNotMatch(edgeSrc, /\bnord\b/i);
 	assert.match(cssSrc, /\.cb-scroll-lock/);
 	assert.match(cssSrc, /--cb-sbw/);
-	assert.match(cssSrc, /\.cb-hold-btn::after/);
+	assert.match(cssSrc, /\.cb-hold-btn::before/);
+	assert.doesNotMatch(cssSrc, /\.cb-hold-btn::after/);
 	assert.match(cssSrc, /\.cb-sheet-close\s*\{[^}]*var\(--cb-red\)/);
 	assert.match(cssSrc, /\.cb-cmd-close:hover,\s*[\r\n]+\.cb-sheet-close:hover/);
 	assert.match(cssSrc, /min\(68dvh,\s*calc\(100dvh - 24px\)\)/);

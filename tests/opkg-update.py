@@ -24,21 +24,21 @@ def docker(*args, input=None):
 
 def install_opkg_tools(container, image):
     docker('exec', container, 'mkdir', '-p', '/var/lock')
-    if image == IMAGES['23.05']:
-        docker('exec', container, 'sed', '-i',
-               's|https://downloads.openwrt.org/releases/|https://archive.openwrt.org/releases/|g',
-               '/etc/opkg/distfeeds.conf')
     # An unrelated feed can fail to refresh while all required packages are available.
     # Stream opkg output so a failed download remains visible after container cleanup.
     command = ['docker', 'exec', container, 'sh', '-c', 'opkg update; opkg install curl ca-bundle flock']
     result = None
-    for attempt in range(1, 4):
+    for attempt in range(1, 5):
+        if attempt == 3 and image == IMAGES['23.05']:
+            docker('exec', container, 'sed', '-i',
+                   's|https://downloads.openwrt.org/releases/|https://archive.openwrt.org/releases/|g',
+                   '/etc/opkg/distfeeds.conf')
         result = subprocess.run(command, timeout=180)
         if result.returncode == 0:
             return
-        if attempt < 3:
+        if attempt < 4:
             delay = attempt * 3
-            print(f'Retrying opkg dependencies (attempt {attempt + 1}/3) in {delay}s', flush=True)
+            print(f'Retrying opkg dependencies (attempt {attempt + 1}/4) in {delay}s', flush=True)
             time.sleep(delay)
     result.check_returncode()
 
@@ -145,13 +145,13 @@ esac
             docker('rm', '-f', c)
 
     def test_legacy_hook_does_not_reset_preferences_24_10(self):
-        self.run_upgrade(IMAGES['24.10'], '1.0.0-r1', expect_setsid=True)
+        self.run_upgrade(IMAGES['24.10'], '0.9.0-r1', expect_setsid=True)
 
     def test_openwrt_24_10_pages_fallback_when_github_fails(self):
-        self.run_upgrade(IMAGES['24.10'], '1.0.0-r1', expect_setsid=True, fallback_to_pages=True)
+        self.run_upgrade(IMAGES['24.10'], '0.9.0-r1', expect_setsid=True, fallback_to_pages=True)
 
     def test_openwrt_23_05_upgrades_without_setsid_and_from_sdk_version(self):
-        self.run_upgrade(IMAGES['23.05'], '1.0.0-1', expect_setsid=False)
+        self.run_upgrade(IMAGES['23.05'], '0.9.0-1', expect_setsid=False)
 
     def test_openwrt_23_05_same_sdk_version_is_not_offered_as_upgrade(self):
         same_sdk_ver = self.fullversion.replace('-r', '-')

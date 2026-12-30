@@ -5,7 +5,7 @@
 'require rpc';
 'require fs';
 'require poll';
-'require carbon.traffic as traffic';
+'require carbon-edge.traffic as traffic';
 
 /*
  * Carbon — LuCI glue.

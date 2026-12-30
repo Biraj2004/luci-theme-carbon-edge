@@ -338,7 +338,7 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	.cb-cmd-head .cb-kbd-hint { display: none; }
 }
 
-/* Hold-to-confirm progress fill for red destructive actions (Log out, Clear, Restore default) */
+/* Hold-to-confirm smooth liquid surface fill for red destructive actions (no bottom underline) */
 .cb-hold-btn {
 	position: relative;
 	overflow: hidden;
@@ -354,31 +354,14 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	inset: 0;
 	z-index: -1;
 	border-radius: inherit;
-	background: rgba(255, 59, 48, .26);
-	background: color-mix(in srgb, var(--cb-red) 28%, transparent);
+	background: rgba(255, 59, 48, .28);
+	background: color-mix(in srgb, var(--cb-red) 30%, transparent);
 	transform-origin: left center;
 	transform: scaleX(var(--cb-hold-p, 0));
 	opacity: 0;
 	transition: transform .16s var(--cb-ease), opacity .16s var(--cb-ease);
 }
 .cb-hold-btn.cb-holding::before {
-	opacity: 1;
-	transition: none;
-}
-.cb-hold-btn::after {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 2.5px;
-	background: var(--cb-red);
-	transform-origin: left center;
-	transform: scaleX(var(--cb-hold-p, 0));
-	opacity: 0;
-	transition: transform .16s var(--cb-ease), opacity .16s var(--cb-ease);
-}
-.cb-hold-btn.cb-holding::after {
 	opacity: 1;
 	transition: none;
 }

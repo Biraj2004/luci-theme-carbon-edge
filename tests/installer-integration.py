@@ -55,7 +55,7 @@ def fixture_ipk(path, version='1.1.0-r1', deps='curl, ca-bundle, flock'):
         lines.append(f'Depends: {deps}')
     lines.extend(['Architecture: all', 'Description: installer test fixture', ''])
     control = archive({'control': '\n'.join(lines)})
-    data = archive({'www/luci-static/carbon-edge/marker': f'ipk-{version}\n', 'usr/share/carbon/version': f'{version}\n'})
+    data = archive({'www/luci-static/carbon-edge/marker': f'ipk-{version}\n', 'usr/share/carbon-edge/version': f'{version}\n'})
     path.write_bytes(archive({'debian-binary': '2.0\n', 'control.tar.gz': control, 'data.tar.gz': data}))
 
 
