@@ -425,7 +425,7 @@
 		] },
 		{ group: N_('System'), items: [
 			{ title: N_('Software'), icon: 'box', paths: ['system/package-manager', 'system/opkg'] },
-			{ title: N_('Carbon Theme Settings'), icon: 'carbon', paths: ['system/carbon-edge'] },
+			{ title: N_('Carbon Edge Settings'), icon: 'carbon', paths: ['system/carbon-edge'] },
 			{ title: N_('Password'), icon: 'key', paths: ['system/admin'] },
 			{ title: N_('Backup & Upgrade'), icon: 'download', paths: ['system/flash'] },
 			{ title: N_('Reboot'), icon: 'power', paths: ['system/reboot'] }

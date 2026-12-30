@@ -41,7 +41,6 @@
 	"Cache": "キャッシュ",
 	"Camera": "カメラ",
 	"Cancel": "キャンセル",
-	"Carbon Theme Settings": "Carbon テーマ設定",
 	"CGNAT": "CGNAT",
 	"Check for updates": "更新を確認",
 	"Check the latest stable Carbon release.": "Carbon の最新安定版を確認します。",

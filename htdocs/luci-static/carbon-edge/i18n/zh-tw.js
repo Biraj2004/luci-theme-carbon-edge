@@ -41,7 +41,6 @@
 	"Cache": "快取",
 	"Camera": "攝影機",
 	"Cancel": "取消",
-	"Carbon Theme Settings": "Carbon 主題",
 	"CGNAT": "CGNAT",
 	"Check for updates": "檢查更新",
 	"Check the latest stable Carbon release.": "檢查 Carbon 最新穩定版。",

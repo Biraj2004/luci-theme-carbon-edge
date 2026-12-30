@@ -180,13 +180,10 @@ msgstr "Cámara"
 msgid "Cancel"
 msgstr "Cancelar"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""
-
-#: htdocs/luci-static/carbon-edge/carbon.js
-msgid "Carbon Theme Settings"
-msgstr "Ajustes del tema Carbon"
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "CGNAT"

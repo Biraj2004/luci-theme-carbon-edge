@@ -180,13 +180,10 @@ msgstr "Camera"
 msgid "Cancel"
 msgstr "Hủy"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""
-
-#: htdocs/luci-static/carbon-edge/carbon.js
-msgid "Carbon Theme Settings"
-msgstr "Cài đặt giao diện Carbon"
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "CGNAT"

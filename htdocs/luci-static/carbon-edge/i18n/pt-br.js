@@ -41,7 +41,6 @@
 	"Cache": "Cache",
 	"Camera": "Câmera",
 	"Cancel": "Cancelar",
-	"Carbon Theme Settings": "Configurações do tema Carbon",
 	"CGNAT": "CGNAT",
 	"Check for updates": "Verificar atualizações",
 	"Check the latest stable Carbon release.": "Verifique a versão estável mais recente do Carbon.",

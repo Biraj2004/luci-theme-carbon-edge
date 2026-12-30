@@ -72,10 +72,11 @@
 }
 
 @media (max-width: 480px) {
-	.cb-toolbar { gap: 6px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); }
-	.cb-title { font-size: 14px; gap: 4px; }
+	.cb-toolbar { flex-wrap: wrap; height: auto; min-height: 52px; gap: 6px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); }
+	.cb-title { flex: 1 1 88px; min-width: 88px; font-size: 14px; gap: 4px; }
 	.cb-title .cb-crumb,
 	.cb-title .cb-crumb-sep { display: none; }
+	.cb-toolbar #indicators:not(:empty) { order: 1; flex-basis: 100%; min-width: 0; justify-content: flex-start; }
 	.cb-edge-tools { gap: 1px; }
 	.cb-tool-btn { min-width: 26px; height: 24px; padding: 0 5px; }
 	.cb-tool-ico svg,
@@ -431,4 +432,16 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	color: var(--cb-orange);
 	font-size: 10.5px;
 	font-weight: 700;
+}
+
+/* Keep wide plugin tables (e.g. PBR Policies) scrollable inside cards without pushing page width */
+.cbi-section {
+	max-width: 100%;
+	overflow-x: auto;
+}
+.cbi-section:has(.cbi-dropdown[open]) { overflow: visible; }
+.cbi-dropdown:not(.btn):not(.cbi-button) > .open {
+	font-size: 13px;
+	padding: 0 10px 0 4px;
+	color: var(--cb-text-2);
 }

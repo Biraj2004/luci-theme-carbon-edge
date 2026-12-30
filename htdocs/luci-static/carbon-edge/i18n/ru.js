@@ -41,7 +41,6 @@
 	"Cache": "Кэш",
 	"Camera": "Камера",
 	"Cancel": "Отмена",
-	"Carbon Theme Settings": "Настройки темы Carbon",
 	"CGNAT": "CGNAT",
 	"Check for updates": "Проверить обновления",
 	"Check the latest stable Carbon release.": "Проверьте последнюю стабильную версию Carbon.",

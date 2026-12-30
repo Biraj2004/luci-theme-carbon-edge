@@ -41,7 +41,6 @@
 	"Cache": "Önbellek",
 	"Camera": "Kamera",
 	"Cancel": "İptal",
-	"Carbon Theme Settings": "Carbon tema ayarları",
 	"CGNAT": "CGNAT",
 	"Check for updates": "Güncellemeleri denetle",
 	"Check the latest stable Carbon release.": "En son kararlı Carbon sürümünü denetleyin.",

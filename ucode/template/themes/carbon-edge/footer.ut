@@ -7,6 +7,17 @@
 
 	{% if (is_login): %}
 			</div>
+			<script>
+				(function () {
+					var f = document.querySelector('.cb-login-card form');
+					if (!f) return;
+					f.setAttribute('autocomplete', 'on');
+					var u = f.querySelector('input[name="luci_username"]');
+					var p = f.querySelector('input[name="luci_password"]');
+					if (u) u.setAttribute('autocomplete', 'username');
+					if (p) p.setAttribute('autocomplete', 'current-password');
+				})();
+			</script>
 			<p class="cb-login-foot">
 				<span class="cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen</span>
 				<span class="cb-login-foot-line">{{ version.distname }} {{ version.distversion }}</span>

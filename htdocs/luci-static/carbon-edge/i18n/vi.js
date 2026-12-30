@@ -41,7 +41,6 @@
 	"Cache": "Bộ đệm",
 	"Camera": "Camera",
 	"Cancel": "Hủy",
-	"Carbon Theme Settings": "Cài đặt giao diện Carbon",
 	"CGNAT": "CGNAT",
 	"Check for updates": "Kiểm tra cập nhật",
 	"Check the latest stable Carbon release.": "Kiểm tra bản Carbon ổn định mới nhất.",
