@@ -445,3 +445,35 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	padding: 0 10px 0 4px;
 	color: var(--cb-text-2);
 }
+
+/* Visual parity polish: breadcrumb chevron alignment, login focus halo, table-footer button spacing */
+.cb-title .cb-crumb-sep {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.cb-title .cb-crumb-sep svg {
+	width: 12px;
+	height: 12px;
+	display: block;
+}
+.cb-login-card .cbi-section,
+.cb-login-card .cbi-section-node,
+.cb-login-card .cbi-value-field {
+	overflow: visible !important;
+}
+.table + .right,
+.table + .cbi-button,
+.table + .btn,
+.cbi-section .table + div:not(.cbi-section-create) {
+	margin-top: 12px;
+}
+.table .td.cbi-section-actions {
+	padding-inline-end: 16px;
+}
+.td.cbi-section-actions > :not(.btn):not(.cbi-button):not(.cbi-dropdown):not(button):not(input) {
+	gap: 8px;
+}
+.td.cbi-section-actions > :is(.btn, .cbi-button, .cbi-dropdown, button, input) + :is(.btn, .cbi-button, .cbi-dropdown, button, input) {
+	margin-inline-start: 8px;
+}

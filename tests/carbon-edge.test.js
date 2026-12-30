@@ -53,6 +53,9 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.doesNotMatch(tokensSrc, /data-palette="nord"/);
 	assert.doesNotMatch(edgeSrc, /\bnord\b/i);
 	assert.match(cssSrc, /\.cb-scroll-lock/);
+	assert.match(cssSrc, /\.cb-crumb-sep\s*\{[^}]*display:\s*inline-flex/);
+	assert.match(cssSrc, /\.table \+ \.right/);
+	assert.match(edgeSrc, /getStore\(PALETTE_KEY,\s*'oled'\)/);
 	assert.match(cssSrc, /--cb-sbw/);
 	assert.match(cssSrc, /\.cb-hold-btn::before/);
 	assert.doesNotMatch(cssSrc, /\.cb-hold-btn::after/);
@@ -91,7 +94,7 @@ test('edge.js attachHoldAction blocks accidental quick clicks and triggers only 
 		addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); }
 	};
 	const doc = {
-		documentElement: { removeAttribute() {}, setAttribute() {} },
+		documentElement: { getAttribute() { return ''; }, removeAttribute() {}, setAttribute() {} },
 		body: { classList: { toggle() {}, contains: () => false } },
 		getElementById: () => null,
 		querySelector: () => null,
@@ -146,7 +149,7 @@ test('edge.js typo-tolerant spelling-normalized search finds pages across misspe
 	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
 	const C = { icon: () => '<svg></svg>' };
 	const doc = {
-		documentElement: { removeAttribute() {}, setAttribute() {} },
+		documentElement: { getAttribute() { return ''; }, removeAttribute() {}, setAttribute() {} },
 		body: { classList: { toggle() {}, contains: () => false } },
 		getElementById: () => null,
 		querySelector: () => null,

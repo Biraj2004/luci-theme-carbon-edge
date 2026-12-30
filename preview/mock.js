@@ -25,7 +25,7 @@
 
 	const url = (path) => 'index.html?' + new URLSearchParams({ lang: ZH ? 'zh-Hans' : 'en', page: path });
 	const defaults = { hostname: 'OpenWrt', ssid: 'Carbon-Home', channel: '6', encryption: 'psk2', enabled: true, guest: false };
-	const meta = { model: 'Xiaomi Redmi Router AX6000', dist: 'OpenWrt 24.10.0', themeVersion: '1.0.0-r6' };
+	const meta = { model: 'Xiaomi Redmi Router AX6000', dist: 'OpenWrt 24.10.0', themeVersion: '1.0.0-r7' };
 	let settings = Object.assign({}, defaults);
 	try { Object.assign(settings, JSON.parse(sessionStorage.getItem('carbon.demo.settings') || '{}')); } catch (e) { /* storage may be blocked */ }
 
