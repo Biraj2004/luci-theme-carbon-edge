@@ -10,7 +10,7 @@ LUCI_DEPENDS:=+luci-base +curl +ca-bundle +flock
 LUCI_PKGARCH:=all
 
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 PKG_LICENSE:=Apache-2.0
 
 # Keep modern CSS/JS intact (csstidy/jsmin do not understand
@@ -33,7 +33,7 @@ if [ "$${PKG_UPGRADE}" = 1 ] || [ "$$1" = upgrade ]; then exit 0; fi
 	uci commit luci
 	rm -f /etc/config/carbon_edge
 	rm -rf /www/luci-static/carbon-edge/custom
-	rmdir /www/luci-static/carbon 2>/dev/null
+	rmdir /www/luci-static/carbon-edge 2>/dev/null
 }
 exit 0
 endef
