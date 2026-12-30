@@ -15,8 +15,8 @@
 	const C = window.Carbon;
 	if (!C) return;
 
-	const PALETTES = ['', 'oled'];
-	const PALETTE_LABEL = { '': 'OLED', oled: 'OLED' };
+	const PALETTES = ['default', 'oled'];
+	const PALETTE_LABEL = { default: 'OLED', oled: 'OLED' };
 	const PALETTE_KEY = 'carbon.palette';
 	const PREV_APP_KEY = 'carbon.oled.prevAppearance';
 	const PRIVACY_KEY = 'carbon.privacy';
@@ -331,11 +331,11 @@
 		return (typeof window !== 'undefined' && !!window.CarbonPreview) ||
 			(typeof document !== 'undefined' && typeof document.querySelector === 'function' && !!document.querySelector('script[src*="mock.js"]'));
 	}
-	function defaultPalette() { return isStaticPreview() ? '' : 'oled'; }
+	function defaultPalette() { return isStaticPreview() ? 'default' : 'oled'; }
 	function applyPalette(pal) {
-		const clean = PALETTES.indexOf(pal) >= 0 ? pal : '';
+		const clean = PALETTES.indexOf(pal) >= 0 ? pal : defaultPalette();
+		const rootEl = document.documentElement;
 		if (clean === 'oled') {
-			const rootEl = document.documentElement;
 			const curApp = C.appearance && typeof C.appearance.get === 'function' ? C.appearance.get() : null;
 			if (rootEl && typeof rootEl.getAttribute === 'function' && rootEl.getAttribute('data-darkmode') !== 'true' && C.appearance) {
 				if (curApp && curApp !== 'dark') setStore(PREV_APP_KEY, curApp);
@@ -343,7 +343,7 @@
 			}
 			if (rootEl) rootEl.setAttribute('data-palette', 'oled');
 		} else {
-			if (document.documentElement) document.documentElement.removeAttribute('data-palette');
+			if (rootEl) rootEl.removeAttribute('data-palette');
 			const prevApp = getStore(PREV_APP_KEY, '');
 			if (prevApp && C.appearance && typeof C.appearance.set === 'function') {
 				setStore(PREV_APP_KEY, '');
@@ -353,11 +353,13 @@
 		setStore(PALETTE_KEY, clean);
 		const btn = document.getElementById('cb-edge-palette');
 		if (btn) {
-			btn.classList.toggle('active', clean === 'oled');
-			btn.setAttribute('aria-pressed', clean === 'oled' ? 'true' : 'false');
+			const darkActive = !rootEl || typeof rootEl.getAttribute !== 'function' || rootEl.getAttribute('data-darkmode') === 'true';
+			const on = clean === 'oled' && darkActive;
+			btn.classList.toggle('active', on);
+			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 			const lbl = btn.querySelector('.cb-tool-label');
-			if (lbl) lbl.textContent = PALETTE_LABEL[clean];
-			btn.title = clean === 'oled'
+			if (lbl) lbl.textContent = PALETTE_LABEL[clean] || 'OLED';
+			btn.title = on
 				? 'OLED Black ON (click for shipping Carbon default)'
 				: 'OLED Black OFF (using shipping Carbon default; click for OLED Black)';
 		}
@@ -1086,7 +1088,7 @@
 
 		const defPal = defaultPalette();
 		applyPalette(getStore(PALETTE_KEY, defPal));
-		const curPal = getStore(PALETTE_KEY, defPal);
+		const curPal = PALETTES.indexOf(getStore(PALETTE_KEY, defPal)) >= 0 ? getStore(PALETTE_KEY, defPal) : defPal;
 		const isPriv = document.body.classList.contains('cb-privacy');
 
 		const searchBtn = el('button', {
@@ -1098,19 +1100,39 @@
 			el('span', { class: 'cb-tool-label', text: 'Search' })
 		]);
 
+		const palActive = curPal === 'oled' && document.documentElement.getAttribute('data-darkmode') === 'true';
 		const palBtn = el('button', {
-			type: 'button', id: 'cb-edge-palette', class: 'cb-tool-btn' + (curPal === 'oled' ? ' active' : ''),
-			'aria-pressed': curPal === 'oled' ? 'true' : 'false',
-			title: curPal === 'oled' ? 'OLED Black ON (click for shipping Carbon default)' : 'OLED Black OFF (click for OLED Black)',
+			type: 'button', id: 'cb-edge-palette', class: 'cb-tool-btn' + (palActive ? ' active' : ''),
+			'aria-pressed': palActive ? 'true' : 'false',
+			title: palActive ? 'OLED Black ON (click for shipping Carbon default)' : 'OLED Black OFF (using shipping Carbon default; click for OLED Black)',
 			'aria-label': 'Toggle OLED Black',
 			onClick: () => {
 				const c = getStore(PALETTE_KEY, defaultPalette());
-				applyPalette(c === 'oled' ? '' : 'oled');
+				const darkActive = document.documentElement.getAttribute('data-darkmode') === 'true';
+				applyPalette(c === 'oled' && darkActive ? 'default' : 'oled');
 			}
 		}, [
 			icoSpan('palette'),
 			el('span', { class: 'cb-tool-label', text: PALETTE_LABEL[curPal] || 'OLED' })
 		]);
+
+		const appHost = document.getElementById('cb-appearance');
+		if (appHost) {
+			appHost.addEventListener('click', () => {
+				const syncBtn = () => {
+					const c = getStore(PALETTE_KEY, defaultPalette());
+					const darkActive = document.documentElement.getAttribute('data-darkmode') === 'true';
+					const on = c === 'oled' && darkActive;
+					palBtn.classList.toggle('active', on);
+					palBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+					palBtn.title = on
+						? 'OLED Black ON (click for shipping Carbon default)'
+						: 'OLED Black OFF (using shipping Carbon default; click for OLED Black)';
+				};
+				if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(syncBtn);
+				else window.setTimeout(syncBtn, 0);
+			});
+		}
 
 		const privBtn = el('button', {
 			type: 'button', id: 'cb-edge-privacy', class: 'cb-tool-btn' + (isPriv ? ' active' : ''),

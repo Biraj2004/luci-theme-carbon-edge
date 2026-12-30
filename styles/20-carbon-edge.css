@@ -74,8 +74,6 @@
 @media (max-width: 480px) {
 	.cb-toolbar { flex-wrap: wrap; height: auto; min-height: 52px; gap: 6px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); }
 	.cb-title { flex: 1 1 88px; min-width: 88px; font-size: 14px; gap: 4px; }
-	.cb-title .cb-crumb,
-	.cb-title .cb-crumb-sep { display: none; }
 	.cb-toolbar #indicators:not(:empty) { order: 1; flex-basis: 100%; min-width: 0; justify-content: flex-start; }
 	.cb-edge-tools { gap: 1px; }
 	.cb-tool-btn { min-width: 26px; height: 24px; padding: 0 5px; }
@@ -476,4 +474,89 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 }
 .td.cbi-section-actions > :is(.btn, .cbi-button, .cbi-dropdown, button, input) + :is(.btn, .cbi-button, .cbi-dropdown, button, input) {
 	margin-inline-start: 8px;
+}
+
+@media (max-width: 480px) {
+	.cb-title .cb-crumb,
+	.cb-title .cb-crumb-sep {
+		display: none;
+	}
+}
+
+/* Open footer action dropdowns (e.g. Save & Apply) upward cleanly instead of pushing page bottom */
+.cbi-page-actions .cbi-dropdown[open] > ul.dropdown {
+	top: auto !important;
+	bottom: calc(100% + 8px) !important;
+	left: auto !important;
+	right: 0 !important;
+	margin-top: 0 !important;
+}
+
+/* Keep tooltips inside viewport and anchor trailing column tooltips (e.g. Reserve IP) from the right edge */
+.cbi-tooltip {
+	max-width: min(300px, calc(100vw - 32px));
+	white-space: normal;
+}
+.td:last-child .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
+td:last-child .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
+.cbi-section-actions .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
+.cbi-page-actions .cbi-tooltip-container:hover .cbi-tooltip:not(:empty) {
+	left: auto;
+	right: 0;
+	transform: none;
+	max-width: min(260px, 78vw);
+	text-align: left;
+}
+
+/* Separate adjacent LuCI control buttons inside value fields (incl. plugin sub-containers like PBR) & footer actions */
+.cbi-value-field > :is(.btn, .cbi-button, button) + :is(.btn, .cbi-button, button),
+.cbi-page-actions > :is(.btn, .cbi-button, .cbi-dropdown, button) + :is(.btn, .cbi-button, .cbi-dropdown, button) {
+	margin-inline-start: 8px;
+}
+.cbi-value-field > div > :is(.btn, .cbi-button, button):not(:last-child) {
+	margin-block: 3px;
+	margin-inline-end: 8px;
+}
+
+/* Channel Analysis: header/button breathing room + themed SVG chart card */
+.cbi-title-section {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+.cbi-title-section > .cbi-title-field {
+	margin: 0;
+}
+.cbi-title-buttons {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+#channel_graph {
+	background: var(--cb-card) !important;
+	border: 1px solid var(--cb-sep) !important;
+	border-radius: var(--cb-radius-md);
+	box-shadow: var(--cb-shadow);
+	overflow: hidden;
+}
+#channel_graph svg line {
+	stroke: var(--cb-text-2) !important;
+	stroke-opacity: .24;
+}
+#channel_graph svg > text {
+	fill: var(--cb-text-2) !important;
+	font-family: var(--cb-font) !important;
+	font-weight: 500;
+	text-shadow: none !important;
+}
+#channel_graph svg g > text {
+	font-family: var(--cb-font) !important;
+	font-weight: 600;
+}
+:root[data-darkmode="false"] #channel_graph svg g > text {
+	text-shadow: none !important;
 }

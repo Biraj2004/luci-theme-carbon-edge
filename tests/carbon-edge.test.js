@@ -55,7 +55,7 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.match(cssSrc, /\.cb-scroll-lock/);
 	assert.match(cssSrc, /\.cb-crumb-sep\s*\{[^}]*display:\s*inline-flex/);
 	assert.match(cssSrc, /\.table \+ \.right/);
-	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return isStaticPreview\(\)\s*\?\s*''\s*:\s*'oled';\s*\}/);
+	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return isStaticPreview\(\)\s*\?\s*'default'\s*:\s*'oled';\s*\}/);
 	assert.match(cssSrc, /--cb-sbw/);
 	assert.match(cssSrc, /\.cb-hold-btn::before/);
 	assert.doesNotMatch(cssSrc, /\.cb-hold-btn::after/);
@@ -203,4 +203,117 @@ test('login footer renders cleanly on two lines across template, preview, and CS
 	assert.match(loginHtml, /id="login-foot-dist"/);
 	assert.match(loginCss, /\.cb-login-foot-line\s*\{\s*display:\s*block;\s*\}/);
 	assert.doesNotMatch(edgeCss, /\.cb-hold-btn::after/);
+});
+
+test('edge.js OLED toggle alternates cleanly between oled and default on router without sticking off', () => {
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const store = new Map();
+	const nodesById = {};
+	const attrs = new Map();
+	const makeMockNode = (tag) => {
+		const cls = new Set();
+		const listeners = {};
+		const node = {
+			tag,
+			id: '',
+			className: '',
+			title: '',
+			children: [],
+			classList: {
+				add(c) { cls.add(c); },
+				remove(c) { cls.delete(c); },
+				toggle(c, f) { if (f === undefined ? !cls.has(c) : f) cls.add(c); else cls.delete(c); },
+				contains(c) { return cls.has(c); }
+			},
+			setAttribute(k, v) {
+				if (k === 'aria-pressed') this.ariaPressed = v;
+				if (k === 'id' && v) { this.id = v; nodesById[v] = proxy; }
+			},
+			addEventListener(ev, fn) { listeners[ev] = fn; },
+			_emit(ev) { if (listeners[ev]) listeners[ev](); },
+			appendChild(ch) { this.children.push(ch); return ch; },
+			querySelector() { return null; },
+			querySelectorAll() { return []; }
+		};
+		const proxy = new Proxy(node, {
+			set(obj, prop, val) {
+				obj[prop] = val;
+				if (prop === 'id' && val) nodesById[val] = proxy;
+				return true;
+			}
+		});
+		return proxy;
+	};
+	const docEl = {
+		setAttribute(k, v) { attrs.set(k, v); },
+		getAttribute(k) { return attrs.get(k) ?? null; },
+		removeAttribute(k) { attrs.delete(k); }
+	};
+	const toolbar = makeMockNode('div');
+	let appearance = 'auto';
+	const C = {
+		icon: () => '<svg></svg>',
+		appearance: {
+			get: () => appearance,
+			set: (v) => {
+				appearance = v;
+				attrs.set('data-appearance', v);
+				attrs.set('data-darkmode', v === 'dark' ? 'true' : 'false');
+			}
+		}
+	};
+	const sandbox = {
+		Carbon: C,
+		window: {
+			localStorage: {
+				getItem: (k) => (store.has(k) ? store.get(k) : null),
+				setItem: (k, v) => store.set(k, String(v)),
+				removeItem: (k) => store.delete(k)
+			},
+			addEventListener() {},
+			setTimeout,
+			clearTimeout
+		},
+		document: {
+			documentElement: docEl,
+			body: makeMockNode('body'),
+			createElement: (tag) => makeMockNode(tag),
+			querySelector: (sel) => (sel === '.cb-toolbar' ? toolbar : null),
+			querySelectorAll: () => [],
+			getElementById: (id) => nodesById[id] || null,
+			addEventListener() {}
+		},
+		Node: function Node() {},
+		CustomEvent: function CustomEvent() {}
+	};
+	sandbox.window.Carbon = C;
+	sandbox.window.document = sandbox.document;
+	C.appearance.set('auto');
+	vm.runInNewContext(edgeSrc, sandbox);
+	C._edgeInitShell();
+
+	assert.equal(attrs.get('data-palette'), 'oled');
+	assert.equal(attrs.get('data-darkmode'), 'true');
+	assert.equal(store.get('carbon.palette'), 'oled');
+
+	const palBtn = nodesById['cb-edge-palette'];
+	assert.ok(palBtn, 'expected #cb-edge-palette button to be mounted');
+
+	palBtn._emit('click'); // 1st click -> OFF (default)
+	assert.equal(attrs.get('data-palette'), undefined);
+	assert.equal(store.get('carbon.palette'), 'default');
+	assert.equal(attrs.get('data-darkmode'), 'false');
+
+	palBtn._emit('click'); // 2nd click -> ON (oled)
+	assert.equal(attrs.get('data-palette'), 'oled');
+	assert.equal(store.get('carbon.palette'), 'oled');
+	assert.equal(attrs.get('data-darkmode'), 'true');
+
+	palBtn._emit('click'); // 3rd click -> OFF (default)
+	assert.equal(attrs.get('data-palette'), undefined);
+	assert.equal(store.get('carbon.palette'), 'default');
+
+	palBtn._emit('click'); // 4th click -> ON (oled)
+	assert.equal(attrs.get('data-palette'), 'oled');
+	assert.equal(store.get('carbon.palette'), 'oled');
 });
