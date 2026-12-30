@@ -1016,7 +1016,20 @@
 			if (document.hidden || !document.body.contains(cardEl)) return;
 			try {
 				const raw = await P.wireguard();
-				const entries = (raw && typeof raw === 'object') ? Object.keys(raw).map((k) => Object.assign({ _name: k }, raw[k] || {})) : [];
+				let entries = (raw && typeof raw === 'object') ? Object.keys(raw).map((k) => Object.assign({ _name: k }, raw[k] || {})) : [];
+				if (!entries.length && typeof P.interfaces === 'function') {
+					const ifaces = await P.interfaces().catch(() => null);
+					const wgIfaces = (Array.isArray(ifaces) ? ifaces : []).filter((iface) => iface && iface.proto === 'wireguard');
+					if (wgIfaces.length) {
+						entries = wgIfaces.map((iface) => ({
+							_name: iface.interface || iface.device || 'wg0',
+							name: iface.interface || iface.device || 'wg0',
+							_up: !!iface.up,
+							_configuredOnly: true,
+							peers: []
+						}));
+					}
+				}
 				if (!entries.length) {
 					cardEl.classList.add('hidden');
 					return;
@@ -1033,16 +1046,19 @@
 					const tx = peer && peer.transfer_tx != null ? ctx.fmt.bytesStr(Number(peer.transfer_tx)) : '0 B';
 					const ep = peer && peer.endpoint ? peer.endpoint : '';
 					const name = wg.name || wg._name || 'wg0';
-					const subParts = [
-						ep ? ep : null,
-						fmtAge(hs),
-						'↓ ' + rx + ' · ↑ ' + tx
-					].filter(Boolean);
+					const subParts = wg._configuredOnly
+						? [wg._up ? 'No handshake · Configured tunnel' : 'Configured tunnel · Waiting for uplink']
+						: [
+							ep ? ep : null,
+							fmtAge(hs),
+							'↓ ' + rx + ' · ↑ ' + tx
+						].filter(Boolean);
+					const badgeText = wg._configuredOnly ? (wg._up ? 'Idle' : 'Standby') : (up ? 'Connected' : 'Idle');
 					list.appendChild(el('li', null, [
 						el('div', { class: 'cb-wg-main' }, [
 							el('span', { class: 'cb-wg-title' }, [
 								el('span', { text: name }),
-								el('span', { class: 'cb-pill sm ' + (up ? 'ok' : 'off'), text: up ? 'Connected' : 'Idle' })
+								el('span', { class: 'cb-pill sm ' + (up ? 'ok' : 'off'), text: badgeText })
 							]),
 							el('span', { class: 'cb-wg-sub cb-mask', text: subParts.join(' · ') })
 						]),

@@ -187,3 +187,17 @@ test('edge.js typo-tolerant spelling-normalized search finds pages across misspe
 		search: 'privacy mask blur hide ip mac ssid screenshot'
 	}), 0);
 });
+
+test('login footer renders cleanly on two lines across template, preview, and CSS', () => {
+	const footerUt = fs.readFileSync('ucode/template/themes/carbon-edge/footer.ut', 'utf8');
+	const loginHtml = fs.readFileSync('preview/login.html', 'utf8');
+	const loginCss = fs.readFileSync('styles/04-login.css', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+
+	assert.match(footerUt, /cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen/);
+	assert.match(footerUt, /cb-login-foot-line">\{\{ version\.distname \}\} \{\{ version\.distversion \}\}/);
+	assert.match(loginHtml, /cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen/);
+	assert.match(loginHtml, /id="login-foot-dist"/);
+	assert.match(loginCss, /\.cb-login-foot-line\s*\{\s*display:\s*block;\s*\}/);
+	assert.doesNotMatch(edgeCss, /\.cb-hold-btn::after/);
+});

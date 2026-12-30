@@ -1074,7 +1074,8 @@ body.cb-login {
 }
 .cb-login-card .cbi-page-actions .cbi-button-reset { display: none; }
 .cb-login-card .alert-message { margin-bottom: 14px; animation: cb-shake .4s var(--cb-ease); }
-.cb-login-foot { margin: 18px 0 0; text-align: center; color: var(--cb-text-3); font-size: 12px; }
+.cb-login-foot { margin: 18px 0 0; text-align: center; color: var(--cb-text-3); font-size: 12px; line-height: 1.5; }
+.cb-login-foot-line { display: block; }
 
 @keyframes cb-shake {
 	0%, 100% { transform: translateX(0); }

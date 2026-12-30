@@ -36,7 +36,10 @@
 			</form>
 			<noscript>Enable JavaScript / 请启用 JavaScript</noscript>
 		</div>
-		<p class="cb-login-foot" id="login-foot">Carbon Edge · Based on Carbon by mrjoechen · OpenWrt 24.10.0</p>
+		<p class="cb-login-foot" id="login-foot">
+			<span class="cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen</span>
+			<span class="cb-login-foot-line" id="login-foot-dist">OpenWrt 24.10.0</span>
+		</p>
 	</div>
 	<script>
 		const en = !/^zh/i.test(document.documentElement.lang);
@@ -46,7 +49,7 @@
 			document.getElementById('login-model').textContent = CP.meta.model;
 			document.getElementById('login-dist').textContent = CP.meta.dist;
 			document.getElementById('login-ver').textContent = 'v' + CP.meta.themeVersion;
-			document.getElementById('login-foot').textContent = 'Carbon Edge · Based on Carbon by mrjoechen · ' + CP.meta.dist;
+			document.getElementById('login-foot-dist').textContent = CP.meta.dist;
 		}
 		document.getElementById('login-lang').value = en ? 'en' : 'zh-Hans';
 		if (en) {

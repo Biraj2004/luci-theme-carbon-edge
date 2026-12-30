@@ -8,7 +8,8 @@
 	{% if (is_login): %}
 			</div>
 			<p class="cb-login-foot">
-				Carbon Edge · Based on Carbon by mrjoechen · {{ version.distname }} {{ version.distversion }}
+				<span class="cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen</span>
+				<span class="cb-login-foot-line">{{ version.distname }} {{ version.distversion }}</span>
 			</p>
 		</div>
 	{% elif (!blank_page): %}
