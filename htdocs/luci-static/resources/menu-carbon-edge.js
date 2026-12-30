@@ -473,7 +473,7 @@ return baseclass.extend({
 			if (!this.detailsOpen)
 				window.setTimeout(() => this.gatePoll(this.detailsOpen), 0);
 		});
-		C.detailsToggle(host, C.mode.get() === 'pro', (open) => this.gatePoll(open));
+		C.detailsToggle(host, false, (open) => this.gatePoll(open));
 	},
 
 	gatePoll(open) {

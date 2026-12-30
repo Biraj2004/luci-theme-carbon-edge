@@ -94,7 +94,7 @@
 			const host = document.createElement('div'); host.id = 'cb-dashboard';
 			view.before(host);
 			C.Dashboard.mount(host, P.provider, { urls: { network: P.url('admin/network/network'), wireless: P.url('admin/network/wireless'), devices: P.url('admin/network/dhcp') } });
-			C.detailsToggle(host, C.mode.get() === 'pro');
+			C.detailsToggle(host, false);
 			return;
 		}
 		if (active === 'admin/network/network') {

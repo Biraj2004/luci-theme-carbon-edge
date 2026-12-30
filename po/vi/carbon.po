@@ -180,7 +180,6 @@ msgstr "Camera"
 msgid "Cancel"
 msgstr "Hủy"
 
-#: htdocs/luci-static/carbon-edge/carbon.js
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""

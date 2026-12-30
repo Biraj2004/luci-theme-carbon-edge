@@ -38,7 +38,7 @@ fi
 if ! uci -q get carbon_edge.simple_menu >/dev/null 2>&1; then
 	uci set carbon_edge.simple_menu=simple_menu
 	uci set carbon_edge.simple_menu.common='status/overview status/realtime network/wireless network/network status/wireguard network/pbr'
-	uci set carbon_edge.simple_menu.system='system/package-manager system/carbon-edge system/admin system/flash system/reboot'
+	uci set carbon_edge.simple_menu.system='system/package-manager system/admin system/flash system/reboot'
 	cfg_changed=1
 fi
 [ "$cfg_changed" = 1 ] && uci commit carbon_edge

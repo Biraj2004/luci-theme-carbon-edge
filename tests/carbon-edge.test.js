@@ -317,3 +317,14 @@ test('edge.js OLED toggle alternates cleanly between oled and default on router 
 	assert.equal(attrs.get('data-palette'), 'oled');
 	assert.equal(store.get('carbon.palette'), 'oled');
 });
+
+test('Simple menu hides Carbon Edge Settings by default and Overview details stay unexpanded initially', () => {
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const uciDefSrc = fs.readFileSync('root/etc/uci-defaults/30_luci-theme-carbon-edge', 'utf8');
+	const menuSrc = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
+	const simpleBlock = carbonSrc.match(/C\.SIMPLE_MENU\s*=\s*\[[\s\S]*?\];/);
+	assert.ok(simpleBlock, 'expected C.SIMPLE_MENU');
+	assert.doesNotMatch(simpleBlock[0], /system\/carbon-edge/);
+	assert.doesNotMatch(uciDefSrc, /simple_menu\.system=.*system\/carbon-edge/);
+	assert.match(menuSrc, /C\.detailsToggle\(host,\s*false,/);
+});

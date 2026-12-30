@@ -982,7 +982,7 @@ test('simpleMenu validates paths, resolves defaults and opkg/package-manager ali
 	const def24 = plain(M.defaultConfig(known24, 'admin'));
 	assert.deepEqual(def24, {
 		common: ['status/overview', 'network/network'],
-		system: ['system/opkg', 'system/carbon-edge', 'system/admin', 'system/flash', 'system/reboot']
+		system: ['system/opkg', 'system/admin', 'system/flash', 'system/reboot']
 	});
 	assert.equal(M.isDefault(def24, known24, 'admin'), true);
 	assert.equal(M.isDefault({ common: ['status/overview'], system: def24.system }, known24, 'admin'), false);

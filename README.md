@@ -51,10 +51,10 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r10`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r11`) |
 |---|---|---|---|
-| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (100% preserved + `Pro` mode)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r10`)** |
+| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r11`)** |
 | **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
@@ -117,13 +117,18 @@ Download the release asset matching your firmware from [**Releases**](https://gi
 - **Session Lifetime & Logout Behavior:** Upstream OpenWrt (`luci.sauth`) stores an HTTP session cookie (`sysauth_http` / `sysauth_https`) for `sessiontime=3600` seconds (1 hour). Switching browser tabs or refreshing keeps you signed in cleanly; closing all browser windows ends session cookies (unless Brave/Chrome "Continue where you left off" restores session cookies), or press-and-hold **Log out** (`650ms`) to explicitly revoke the session immediately via `luci.sauth`.
 - **Privacy Mask (`Eye` Icon):** Before sharing screenshots or screen-recordings, click **Privacy** in the top toolbar to blur WAN/LAN IPs, MAC addresses, and Wi-Fi SSIDs client-side.
 
+- **Dynamic Router & Device Naming (No Hardcoding):**
+  - **Router Model & Hostname:** Read live from `ubus.call('system', 'board')` (`boardinfo.hostname` & `boardinfo.model` from OpenWrt `/etc/board.json` / Device Tree), so any compatible OpenWrt router automatically shows its own name and model.
+  - **Client Devices:** Merged by MAC from `/etc/config/carbon_edge` custom aliases (`luci.carbon_edge_names`), DHCPv4/v6 leases, LuCI host hints, Wi-Fi stations, and `/proc/net/arp`, then matched against 10,387 IEEE OUIs (`brands.js`) with randomized Private MAC detection.
+- **Simple vs Pro Navigation Defaults:** **Carbon Edge Settings** stays hidden from default **Simple** mode (located under **Pro → System → Carbon Edge Settings** and Quick Search), user sidebar edits persist permanently in `/etc/config/carbon_edge`, and **Show detailed status** starts unexpanded by default on Overview.
+
 ---
 
-## Verified Test Coverage
+## Tested Hardware & Compatibility Disclaimer
 
-- **Unit & Integration Tests:** IEEE OUI/brand resolution, CSS build parity, i18n checks (`gen-i18n.py --check`), `settings-backend` RPC validation, `topology` routing/switch state, and hold-confirm/search normalization (`tests/*.test.js`).
-- **Real OpenWrt SDK & Container Tests:** Automated GitHub Actions builds against OpenWrt `24.10.8` (`opkg`) and `25.12.6` (`apk`), online update checks, and headless Playwright browser suite (`60/60` tests).
-- **Real Hardware Verification:** Audited live across Desktop (`1440×900`), Tablet (`768×1024`, `1024×768`), and Mobile (`390×844`) viewports on `JioRouter AX6000 JIDU6J01` (`OpenWrt 25.12-SNAPSHOT`, MediaTek Filogic `MT7986A`).
+- **Primary Live-Tested Device:** **`JioRouter AX6000 JIDU6J01` (`JIDU 6401`)** — MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**. Audited thoroughly across **30** desktop (`1440×900`), tablet, and mobile (`390×844`) views.
+- **Automated CI Targets:** Built and verified via GitHub Actions against OpenWrt `24.10.8` (`opkg`), `25.12.6` (`apk`), Linux `settings-backend` shell tests, `ucode` template checks, and headless Chromium Playwright tests.
+- **Disclaimer for Other Routers & Builds:** Because router hardware, snapshot LuCI revisions, and third-party plugins vary across boards, other OpenWrt/LEDE targets are expected to work on compatible LuCI `23.05 / 24.10 / 25.12` builds, **but have not been physically tested on hardware by us**. Provided **as-is under Apache-2.0 with no warranty or liability** — always take a firmware configuration backup (`sysupgrade -b`) beforehand and keep the instant rollback commands above ready if anything behaves unexpectedly on your device.
 
 ---
 

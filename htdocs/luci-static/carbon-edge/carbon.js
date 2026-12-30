@@ -359,7 +359,7 @@
 		wireguard: 'lock', nlbw: 'chart', statistics: 'chart', netdata: 'chart', 'temperature': 'thermo',
 		/* system */
 		system: 'gear', admin: 'user', 'package-manager': 'box', opkg: 'box', startup: 'rocket',
-		'carbon-update': 'carbon',
+		'carbon-update': 'carbon', 'carbon-edge': 'carbon',
 		crontab: 'clock', mounts: 'disk', leds: 'bulb', flash: 'download', reboot: 'power', plugins: 'puzzle',
 		ttyd: 'terminal', commands: 'terminal', filetransfer: 'upload', fileassistant: 'folder',
 		autoreboot: 'clock', 'argon-config': 'palette', 'design-config': 'palette', 'kucat-config': 'palette',
@@ -425,7 +425,6 @@
 		] },
 		{ group: N_('System'), items: [
 			{ title: N_('Software'), icon: 'box', paths: ['system/package-manager', 'system/opkg'] },
-			{ title: N_('Carbon Edge Settings'), icon: 'carbon', paths: ['system/carbon-edge'] },
 			{ title: N_('Password'), icon: 'key', paths: ['system/admin'] },
 			{ title: N_('Backup & Upgrade'), icon: 'download', paths: ['system/flash'] },
 			{ title: N_('Reboot'), icon: 'power', paths: ['system/reboot'] }
