@@ -1,6 +1,6 @@
 'use strict';
 
-// carbon-install.sh control flow against a fake root with stub apk/opkg/uci.
+// carbon-edge-install.sh control flow against a fake root with stub apk/opkg/uci.
 // Real package managers are exercised in tests/installer-integration.py (Docker).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,21 +10,21 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..');
-const VERSION = fs.readFileSync(path.join(REPO, 'root/usr/share/carbon/version'), 'utf8').trim();
+const VERSION = fs.readFileSync(path.join(REPO, 'root/usr/share/carbon-edge/version'), 'utf8').trim();
 let tmp, installer, plainInstaller;
 
 const STUBS = path.join(__dirname, 'installer-stubs');   // stub apk / opkg / uci
 
 test.before(() => {
 	tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'carbon-installer-'));
-	const fakeApk = path.join(tmp, 'luci-theme-carbon-9.9.9-r1.apk');
-	const fakeIndex = path.join(tmp, 'carbon-empty.adb');
+	const fakeApk = path.join(tmp, 'luci-theme-carbon-edge-9.9.9-r1.apk');
+	const fakeIndex = path.join(tmp, 'carbon-edge-empty.adb');
 	fs.writeFileSync(fakeApk, 'signed apk stand-in');
 	fs.writeFileSync(fakeIndex, 'signed empty index stand-in');
 	execFileSync('sh', [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'full'), '--apk', fakeApk, '--index', fakeIndex], { stdio: 'pipe' });
 	execFileSync('sh', [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'plain')], { stdio: 'pipe' });
-	installer = path.join(tmp, 'full', 'carbon-install.sh');
-	plainInstaller = path.join(tmp, 'plain', 'carbon-install.sh');
+	installer = path.join(tmp, 'full', 'carbon-edge-install.sh');
+	plainInstaller = path.join(tmp, 'plain', 'carbon-edge-install.sh');
 	for (const [name, tools] of Object.entries({ apk: ['apk', 'uci'], opkg: ['opkg', 'uci'], none: ['uci'] })) {
 		const dir = path.join(tmp, 'bin-' + name);
 		fs.mkdirSync(dir);
@@ -56,7 +56,7 @@ function router(manager, { installed = {} } = {}) {
 		root, run,
 		log: () => fs.readFileSync(path.join(state, 'log'), 'utf8'),
 		repos: () => { try { return fs.readFileSync(path.join(state, 'repos'), 'utf8'); } catch (e) { return null; } },
-		version: (name = 'luci-theme-carbon') => { try { return fs.readFileSync(path.join(state, 'pkgs', name), 'utf8').trim(); } catch (e) { return null; } },
+		version: (name = 'luci-theme-carbon-edge') => { try { return fs.readFileSync(path.join(state, 'pkgs', name), 'utf8').trim(); } catch (e) { return null; } },
 		theme: () => { try { return fs.readFileSync(path.join(state, 'theme'), 'utf8').trim(); } catch (e) { return null; } },
 		exists: (p) => fs.existsSync(path.join(root, p))
 	};
@@ -67,12 +67,12 @@ test('apk: installs the embedded signed package through apk with a private key d
 	const { code, out } = r.run();
 	assert.equal(code, 0, out);
 	assert.equal(r.version(), '9.9.9-r1');
-	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network verify \S+luci-theme-carbon\.apk/);
+	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network verify \S+luci-theme-carbon-edge\.apk/);
 	assert.match(r.log(), /apk add luci-base curl ca-bundle flock/, 'missing dependencies come from the feeds');
-	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network add \S+luci-theme-carbon\.apk/);
-	assert.equal(r.exists('etc/apk/keys/carbon-apk.pem'), false, 'system trust unchanged');
+	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network add \S+luci-theme-carbon-edge\.apk/);
+	assert.equal(r.exists('etc/apk/keys/carbon-edge-apk.pem'), false, 'system trust unchanged');
 	assert.equal(r.exists('www/luci-static/carbon'), false, 'no loose files copied');
-	assert.equal(r.theme(), '/luci-static/carbon');
+	assert.equal(r.theme(), '/luci-static/carbon-edge');
 	assert.match(out, /installed with apk/);
 });
 
@@ -91,8 +91,8 @@ test('apk: declares world @tags against the embedded signed empty index while st
 	const { code, out } = r.run();
 	assert.equal(code, 0, out);
 	assert.equal(r.version(), '9.9.9-r1');
-	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network verify \S+luci-theme-carbon\.apk/);
-	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \S+\/repositories --no-network add \S+luci-theme-carbon\.apk/);
+	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network verify \S+luci-theme-carbon-edge\.apk/);
+	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \S+\/repositories --no-network add \S+luci-theme-carbon-edge\.apk/);
 	const repos = r.repos();
 	assert.match(repos, /^@daeuniverse \S+\/pkg\/carbon-empty\.adb$/m);
 	assert.match(repos, /^@other_feed-1 \S+\/pkg\/carbon-empty\.adb$/m);
@@ -102,8 +102,8 @@ test('apk: declares world @tags against the embedded signed empty index while st
 test('apk: --trust-key also adds the embedded key to /etc/apk/keys', () => {
 	const r = router('apk');
 	assert.equal(r.run(['--trust-key']).code, 0);
-	assert.equal(fs.readFileSync(path.join(r.root, 'etc/apk/keys/carbon-apk.pem'), 'utf8'),
-		fs.readFileSync(path.join(REPO, 'keys/carbon-apk.pem'), 'utf8'));
+	assert.equal(fs.readFileSync(path.join(r.root, 'etc/apk/keys/carbon-edge-apk.pem'), 'utf8'),
+		fs.readFileSync(path.join(REPO, 'keys/carbon-edge-apk.pem'), 'utf8'));
 });
 
 test('apk: a bad signature aborts without installing or copying anything', () => {
@@ -121,27 +121,27 @@ test('offline without dependencies: falls back to copying files, with a warning'
 	const { code, out } = r.run([], { DEPS_FAIL: '1' });
 	assert.equal(code, 0, out);
 	assert.equal(r.version(), null);
-	assert.ok(r.exists('www/luci-static/carbon/carbon.css'));
-	assert.ok(r.exists('usr/libexec/rpcd/luci.carbon_update'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/carbon.css'));
+	assert.ok(r.exists('usr/libexec/rpcd/luci.carbon_edge_update'));
 	assert.match(out, /online updates stay\s+WARNING: disabled|online updates stay/);
 });
 
 test('script-only install migrates to a registered package', () => {
 	const r = router('opkg');
 	assert.equal(r.run(['--files']).code, 0);
-	assert.ok(r.exists('www/luci-static/carbon/carbon.css'));
-	assert.ok(r.exists('www/luci-static/carbon/topology.js'));
-	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_topology'));
-	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_names'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/carbon.css'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/topology.js'));
+	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_topology'));
+	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_names'));
 	assert.equal(r.version(), null);
 	const { code, out } = r.run();
 	assert.equal(code, 0, out);
 	assert.equal(r.version(), VERSION);
 	// unowned files were removed so the package owns them (the stub installs no files)
 	assert.equal(r.exists('www/luci-static/carbon'), false);
-	assert.equal(r.exists('www/luci-static/carbon/topology.js'), false);
-	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_topology'), false);
-	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_names'), false);
+	assert.equal(r.exists('www/luci-static/carbon-edge/topology.js'), false);
+	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_topology'), false);
+	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_names'), false);
 });
 
 test('opkg: installs the embedded ipk; same version reinstalls; newer installed is kept', () => {
@@ -152,7 +152,7 @@ test('opkg: installs the embedded ipk; same version reinstalls; newer installed 
 	assert.equal(r.run().code, 0);
 	assert.match(r.log(), /opkg install --force-reinstall \S+\.ipk/);
 
-	r = router('opkg', { installed: { 'luci-theme-carbon': '9.0.0-r1' } });
+	r = router('opkg', { installed: { 'luci-theme-carbon-edge': '9.0.0-r1' } });
 	const { code, out } = r.run();
 	assert.equal(code, 0);
 	assert.match(out, /newer than this installer/);
@@ -163,27 +163,27 @@ test('opkg: compares OpenWrt 23.05 SDK versions without -r prefix consistently',
 	const base = VERSION.replace(/-r\d+$/, '');
 	const rel = Number(VERSION.replace(/^.*-r/, ''));
 	// Same logical version built by 23.05 SDK (X.Y.Z-N vs embedded X.Y.Z-rN) reinstalls cleanly
-	let r = router('opkg', { installed: { 'luci-theme-carbon': `${base}-${rel}`, 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
+	let r = router('opkg', { installed: { 'luci-theme-carbon-edge': `${base}-${rel}`, 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
 	let res = r.run();
 	assert.equal(res.code, 0, res.out);
 	assert.match(r.log(), /opkg install --force-reinstall \S+\.ipk/);
 
 	// Newer revision built by 23.05 SDK (X.Y.Z-(N+1)) must not be downgraded by X.Y.Z-rN
-	r = router('opkg', { installed: { 'luci-theme-carbon': `${base}-${rel + 1}`, 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
+	r = router('opkg', { installed: { 'luci-theme-carbon-edge': `${base}-${rel + 1}`, 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
 	res = r.run();
 	assert.equal(res.code, 0, res.out);
 	assert.match(res.out, /newer than this installer/);
 	assert.equal(r.version(), `${base}-${rel + 1}`);
 
 	// Older 23.05 SDK version upgrades normally
-	r = router('opkg', { installed: { 'luci-theme-carbon': '1.0.0-1', 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
+	r = router('opkg', { installed: { 'luci-theme-carbon-edge': '1.0.0-1', 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
 	res = r.run();
 	assert.equal(res.code, 0, res.out);
 	assert.equal(r.version(), VERSION);
 });
 
 test('a failed upgrade of a registered package stops instead of copying files', () => {
-	const r = router('apk', { installed: { 'luci-theme-carbon': '1.0.0-r1', 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
+	const r = router('apk', { installed: { 'luci-theme-carbon-edge': '1.0.0-r1', 'luci-base': '1', curl: '1', 'ca-bundle': '1', flock: '1' } });
 	const { code, out } = r.run([], { APK_ADD_RC: '1' });
 	assert.notEqual(code, 0);
 	assert.match(out, /remains installed/);
@@ -196,22 +196,22 @@ test('apk system with an installer that has no .apk falls back to files', () => 
 	const { code, out } = r.run([], {}, plainInstaller);
 	assert.equal(code, 0, out);
 	assert.match(out, /no \.apk package/);
-	assert.ok(r.exists('www/luci-static/carbon/carbon.css'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/carbon.css'));
 });
 
 test('no package manager: copies files', () => {
 	const r = router('none');
 	assert.equal(r.run().code, 0);
-	assert.ok(r.exists('www/luci-static/carbon/carbon.css'));
-	assert.ok(r.exists('www/luci-static/carbon/topology.js'));
-	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_topology'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/carbon.css'));
+	assert.ok(r.exists('www/luci-static/carbon-edge/topology.js'));
+	assert.ok(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_topology'));
 	assert.equal(r.run(['uninstall']).code, 0);
-	assert.equal(r.exists('www/luci-static/carbon/topology.js'), false);
-	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_topology'), false);
+	assert.equal(r.exists('www/luci-static/carbon-edge/topology.js'), false);
+	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_topology'), false);
 });
 
 test('--files refuses to overwrite a registered package', () => {
-	const r = router('opkg', { installed: { 'luci-theme-carbon': '1.0.0-r1' } });
+	const r = router('opkg', { installed: { 'luci-theme-carbon-edge': '1.0.0-r1' } });
 	const { code, out } = r.run(['--files']);
 	assert.notEqual(code, 0);
 	assert.match(out, /upgrade it without --files/);
@@ -225,7 +225,7 @@ test('uninstall removes the package, leftover files and settings, and restores a
 	fs.writeFileSync(path.join(r.root, 'etc/config/carbon'), '');
 	const { code, out } = r.run(['uninstall']);
 	assert.equal(code, 0, out);
-	assert.match(r.log(), /apk del luci-theme-carbon/);
+	assert.match(r.log(), /apk del luci-theme-carbon-edge/);
 	assert.equal(r.version(), null);
 	assert.equal(r.exists('etc/config/carbon'), false);
 	assert.equal(r.theme(), '/luci-static/bootstrap');

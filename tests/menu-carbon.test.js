@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 
 function simulateLuciRpcReply(options, rawReply) {
 	if (rawReply instanceof Error) return Promise.reject(rawReply);
@@ -55,12 +55,12 @@ function load({ uci = {}, lang = 'en', info = {}, meminfo = null, dirs = {}, fil
 			if (object === 'uci' && method === 'get') return Promise.resolve((uci[args[0]] || {})[args[1]] || {});
 			if (object === 'uci' && method === 'set') { writes.push(['set', ...args]); return Promise.resolve(0); }
 			if (object === 'uci' && method === 'commit') { writes.push(['commit', ...args]); return Promise.resolve(0); }
-			if (object === 'luci.carbon_update' && method === 'set_dashboard') {
+			if (object === 'luci.carbon_edge_update' && method === 'set_dashboard') {
 				writes.push(['set_dashboard', ...args]);
 				if (typeof dashboardRpc === 'function') return dashboardRpc(...args);
 				return Promise.resolve({ dashboard_custom: args[0] !== 'reset' });
 			}
-			if (object === 'luci.carbon_update' && method === 'set_simple_menu') {
+			if (object === 'luci.carbon_edge_update' && method === 'set_simple_menu') {
 				writes.push(['set_simple_menu', ...args]);
 				if (typeof simpleMenuRpc === 'function') return simpleMenuRpc(...args);
 				return Promise.resolve({ simple_menu_custom: args[0] !== 'reset' });
@@ -193,7 +193,7 @@ test('unavailable system info keeps the existing provider failure semantics', as
 });
 
 test('dashboard ACL grants read-only access to meminfo', () => {
-	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon.json', 'utf8'))['luci-theme-carbon'];
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-edge.json', 'utf8'))['luci-theme-carbon-edge'];
 	assert.deepEqual(acl.read.file['/proc/meminfo'], ['read']);
 	assert.equal(acl.write.file?.['/proc/meminfo'], undefined);
 });
@@ -255,13 +255,13 @@ test('switching language writes luci.main.lang only for installed languages', as
 	assert.equal(f.writes.length, 4);
 });
 
-test('dashboard mount passes SSR UCI layout and persists save/reset via luci.carbon_update', async () => {
+test('dashboard mount passes SSR UCI layout and persists save/reset via luci.carbon_edge_update', async () => {
 	const attr = 'hero=1;topology=1;sections=topology tiles monitor details;monitor=traffic:auto resources;tiles=wifi temp;details=clients';
 	const f = load({ dashboardAttr: attr });
-	const setDashDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_update' && d.method === 'set_dashboard');
+	const setDashDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_edge_update' && d.method === 'set_dashboard');
 	assert.ok(setDashDecl);
 	assert.deepEqual(JSON.parse(JSON.stringify(setDashDecl)), {
-		object: 'luci.carbon_update',
+		object: 'luci.carbon_edge_update',
 		method: 'set_dashboard',
 		params: ['action', 'hero', 'topology', 'sections', 'monitor', 'tiles', 'details'],
 		expect: { '': {} },
@@ -292,7 +292,7 @@ test('dashboard mount passes SSR UCI layout and persists save/reset via luci.car
 test('dashboard UCI save surfaces permission-denied errors distinctly', async () => {
 	const f = load({
 		dashboardAttr: '',
-		dashboardRpc: () => Promise.reject(new Error('RPC call to luci.carbon_update/set_dashboard failed with ubus code 6: Access denied'))
+		dashboardRpc: () => Promise.reject(new Error('RPC call to luci.carbon_edge_update/set_dashboard failed with ubus code 6: Access denied'))
 	});
 	let mountOpts;
 	f.context.window.Carbon = {
@@ -308,7 +308,7 @@ test('dashboard UCI save surfaces permission-denied errors distinctly', async ()
 	await assert.rejects(() => mountOpts.saveLayout({}), (err) => err && err.code === 'denied');
 });
 
-test('nav render passes SSR simple menu and persists save/reset via luci.carbon_update', async () => {
+test('nav render passes SSR simple menu and persists save/reset via luci.carbon_edge_update', async () => {
 	const attr = 'common=status/overview services/openclash;system=system/reboot';
 	const f = load({ simpleMenuAttr: attr });
 	let navModel;
@@ -354,7 +354,7 @@ test('nav render passes SSR simple menu and persists save/reset via luci.carbon_
 test('simple menu UCI save surfaces permission-denied errors distinctly', async () => {
 	const f = load({
 		simpleMenuAttr: '',
-		simpleMenuRpc: () => Promise.reject(new Error('RPC call to luci.carbon_update/set_simple_menu failed with ubus code 6: Access denied'))
+		simpleMenuRpc: () => Promise.reject(new Error('RPC call to luci.carbon_edge_update/set_simple_menu failed with ubus code 6: Access denied'))
 	});
 	let navModel;
 	f.context._ = (s) => s;
@@ -601,7 +601,7 @@ test('wireless and station providers fall back cleanly and never coerce ubus err
 	assert.equal(await denied.stations(['wlan0']), null, 'denied assoclist must return null (unknown), not [] (0 devices)');
 
 	/* 4. ACL includes luci-rpc getWirelessDevices */
-	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon.json', 'utf8'))['luci-theme-carbon'];
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-edge.json', 'utf8'))['luci-theme-carbon-edge'];
 	assert.ok(acl.read.ubus['luci-rpc'].includes('getWirelessDevices'));
 	assert.ok(acl.read.ubus['network.wireless'].includes('status'));
 });
@@ -617,8 +617,8 @@ test('allDevices, topologyWired and topologyRoutes providers invoke expected ubu
 	const f = load({
 		ubus: {
 			'network.device/status': () => ubusFrame(0, devices),
-			'luci.carbon_topology/wired': () => ubusFrame(0, wired),
-			'luci.carbon_topology/routes': () => ubusFrame(0, routes)
+			'luci.carbon_edge_topology/wired': () => ubusFrame(0, wired),
+			'luci.carbon_edge_topology/routes': () => ubusFrame(0, routes)
 		}
 	});
 	let provider;
@@ -631,15 +631,15 @@ test('allDevices, topologyWired and topologyRoutes providers invoke expected ubu
 	assert.deepEqual(JSON.parse(JSON.stringify(allDevsDecl)), {
 		object: 'network.device', method: 'status', expect: { '': {} }
 	});
-	const wiredDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_topology' && d.method === 'wired');
+	const wiredDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_edge_topology' && d.method === 'wired');
 	assert.ok(wiredDecl);
 	assert.deepEqual(JSON.parse(JSON.stringify(wiredDecl)), {
-		object: 'luci.carbon_topology', method: 'wired', expect: { '': {} }, reject: true, nobatch: true
+		object: 'luci.carbon_edge_topology', method: 'wired', expect: { '': {} }, reject: true, nobatch: true
 	});
-	const routesDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_topology' && d.method === 'routes');
+	const routesDecl = f.rpcDecls.find((d) => d.object === 'luci.carbon_edge_topology' && d.method === 'routes');
 	assert.ok(routesDecl);
 	assert.deepEqual(JSON.parse(JSON.stringify(routesDecl)), {
-		object: 'luci.carbon_topology', method: 'routes', expect: { '': {} }, reject: true, nobatch: true
+		object: 'luci.carbon_edge_topology', method: 'routes', expect: { '': {} }, reject: true, nobatch: true
 	});
 
 	/* Populated responses pass through cleanly */
@@ -648,8 +648,8 @@ test('allDevices, topologyWired and topologyRoutes providers invoke expected ubu
 	assert.deepEqual(JSON.parse(JSON.stringify(await provider.topologyRoutes())), routes);
 	assert.deepEqual(f.rpcCalls, [
 		['network.device', 'status'],
-		['luci.carbon_topology', 'wired'],
-		['luci.carbon_topology', 'routes']
+		['luci.carbon_edge_topology', 'wired'],
+		['luci.carbon_edge_topology', 'routes']
 	]);
 
 	/* allDevices() returns null on empty {} or non-object replies */
@@ -661,21 +661,21 @@ test('allDevices, topologyWired and topologyRoutes providers invoke expected ubu
 	/* topologyWired() and topologyRoutes() reject on ubus errors (reject: true) */
 	const denied = infoProvider({
 		ubus: {
-			'luci.carbon_topology/wired': () => ubusFrame(6),
-			'luci.carbon_topology/routes': () => ubusFrame(4)
+			'luci.carbon_edge_topology/wired': () => ubusFrame(6),
+			'luci.carbon_edge_topology/routes': () => ubusFrame(4)
 		}
 	});
 	await assert.rejects(() => denied.topologyWired(), /ubus code 6/);
 	await assert.rejects(() => denied.topologyRoutes(), /ubus code 4/);
 });
 
-test('menu-carbon wires luci.carbon_names list/set/reset with silent read fallback and denied write mapping', async () => {
+test('menu-carbon wires luci.carbon_edge_names list/set/reset with silent read fallback and denied write mapping', async () => {
 	const saved = { '02:11:22:33:44:55': { name: '客厅 Apple TV', type: 'tv' } };
 	const f = load({
 		ubus: {
-			'luci.carbon_names/list': () => ubusFrame(0, { devices: saved, count: 1, max: 256 }),
-			'luci.carbon_names/set': (mac, name, type) => ubusFrame(0, { ok: true, op: 'set', mac, entry: { name, type }, count: 1 }),
-			'luci.carbon_names/reset': () => ubusFrame(0, { ok: true, count: 0 })
+			'luci.carbon_edge_names/list': () => ubusFrame(0, { devices: saved, count: 1, max: 256 }),
+			'luci.carbon_edge_names/set': (mac, name, type) => ubusFrame(0, { ok: true, op: 'set', mac, entry: { name, type }, count: 1 }),
+			'luci.carbon_edge_names/reset': () => ubusFrame(0, { ok: true, count: 0 })
 		}
 	});
 	let mountedProvider, mountedOpts, configuredAdapter;
@@ -716,9 +716,9 @@ test('menu-carbon wires luci.carbon_names list/set/reset with silent read fallba
 	// Denied / stale session: list falls back silently to {}, set/reset reject with code='denied'
 	const denied = load({
 		ubus: {
-			'luci.carbon_names/list': () => ubusFrame(6),
-			'luci.carbon_names/set': () => ubusFrame(6),
-			'luci.carbon_names/reset': () => ubusFrame(6)
+			'luci.carbon_edge_names/list': () => ubusFrame(6),
+			'luci.carbon_edge_names/set': () => ubusFrame(6),
+			'luci.carbon_edge_names/reset': () => ubusFrame(6)
 		}
 	});
 	let dProvider, dOpts;

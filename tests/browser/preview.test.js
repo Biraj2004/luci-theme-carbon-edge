@@ -1218,7 +1218,7 @@ test('dashboard clarifies load average status and shows multi-SSID wireless band
 });
 
 /* every bundled catalogue loads, translates the shell and fits the sidebar */
-const CATALOGUES = fs.readdirSync(path.join(ROOT, 'htdocs/luci-static/carbon/i18n')).map((f) => f.replace(/\.js$/, ''));
+const CATALOGUES = fs.readdirSync(path.join(ROOT, 'htdocs/luci-static/carbon-edge/i18n')).map((f) => f.replace(/\.js$/, ''));
 test('bundled catalogues translate the shell and fit the sidebar', async () => {
 	assert.ok(CATALOGUES.length >= 12, CATALOGUES.join(','));
 	for (const code of CATALOGUES) {
@@ -1249,8 +1249,8 @@ test('a custom logo replaces the sidebar logo and the dashboard hero icon', asyn
 	const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	await ctx2.route('**/preview/index.html*', async (route) => {
 		const res = await route.fetch();
-		const body = (await res.text()).replace('<img class="cb-brand-logo" src="../htdocs/luci-static/carbon/logo.svg" alt="">',
-			'<img class="cb-brand-logo" src="../htdocs/luci-static/carbon/logo.svg?v=1" alt="" data-custom>');
+		const body = (await res.text()).replace('<img class="cb-brand-logo" src="../htdocs/luci-static/carbon-edge/logo.svg" alt="">',
+			'<img class="cb-brand-logo" src="../htdocs/luci-static/carbon-edge/logo.svg?v=1" alt="" data-custom>');
 		await route.fulfill({ response: res, body });
 	});
 	const p2 = await ctx2.newPage();
@@ -1261,7 +1261,7 @@ test('a custom logo replaces the sidebar logo and the dashboard hero icon', asyn
 		const brand = document.querySelector('.cb-brand-logo');
 		return { src: img && img.getAttribute('src'), fit: getComputedStyle(brand).objectFit, shadow: getComputedStyle(brand).boxShadow };
 	});
-	assert.equal(hero.src, '../htdocs/luci-static/carbon/logo.svg?v=1');
+	assert.equal(hero.src, '../htdocs/luci-static/carbon-edge/logo.svg?v=1');
 	assert.equal(hero.fit, 'contain');
 	assert.equal(hero.shadow, 'none');
 	await ctx2.close();
@@ -1278,7 +1278,7 @@ test('Open-Box channel radio dots stay inside their inputs', async () => {
 				try {
 					await page.goto(base + '/src/preview/form.html');
 					await page.setContent(`<!doctype html><html data-darkmode="${appearance === 'dark'}"><head>
-					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 					<style>
 					.ob-chan-radio{display:flex;align-items:center;gap:.5em;min-width:0;cursor:pointer}
 					.ob-chan-row .ob-chan-radio input{flex:none;width:16px;height:16px;margin:0;padding:0;border:0;border-radius:50%;box-shadow:none;line-height:1;position:static;vertical-align:middle;cursor:pointer}
@@ -1306,7 +1306,7 @@ test('Open-Box channel radio dots stay inside their inputs', async () => {
 
 /* plugin adapters (styles/18-plugins.css) against markup copied from luci-app-diskman */
 const DISKMAN_FIXTURE = `<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="/src/htdocs/luci-static/carbon/carbon.css">
+<link rel="stylesheet" href="/src/htdocs/luci-static/carbon-edge/carbon.css">
 </head><body data-page="admin-system-diskman-disks"><div id="maincontent">
 <table class="table cbi-section-table"><tbody><tr><td>/dev/sda</td><td>2.38 GB</td></tr>
 <tr width="100%" style="white-space:nowrap;"><td style="margin:0px; padding:0px; border:0px; white-space:nowrap;" colspan="15">
@@ -1341,7 +1341,7 @@ function tableDropdownFixture(mount, tag, field, appearance) {
 	const row = tag === 'table' ? 'tr' : 'div';
 	const cell = tag === 'table' ? 'td' : 'div';
 	return `<!doctype html><html data-darkmode="${appearance === 'dark'}"><head><meta charset="utf-8">
-		<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+		<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 		</head><body data-page="admin-system-diskman-disks"><main id="maincontent" style="padding:24px">
 		<div class="cbi-section"><${tag} class="table cbi-section-table">
 		<${row} class="tr"><${cell} class="td">/dev/nvme0n1p1 · /boot</${cell}></${row}>
@@ -1436,7 +1436,7 @@ test('package manager controls align inputs and buttons on desktop and phone', a
 		const { page, context, errors } = await open('/src/preview/form.html', { width, height: 900, appearance });
 		try {
 			await page.setContent(`<!doctype html><html data-darkmode="${appearance === 'dark'}"><head><meta charset="utf-8">
-				<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+				<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 				<style>${PACKAGE_MANAGER_CSS}</style>
 				</head><body data-page="admin-system-package-manager"><main id="maincontent" style="padding:24px"><div id="view">
 				<div class="cbi-section"><div class="controls">
@@ -1520,7 +1520,7 @@ test('table action cells keep direct buttons compact and centred while preservin
 			const { page, context, errors } = await open('/src/preview/form.html', { width, height: 900 });
 			try {
 				await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 					<style>${PACKAGE_MANAGER_CSS}</style>
 					</head><body data-page="admin-system-package-manager"><main id="maincontent" style="padding:24px"><div id="view">
 					<div class="cbi-section">
@@ -1662,7 +1662,7 @@ test('button variants stay consistent across <button> and <input> elements, dest
 				}, { times: 1 });
 				await page.setContent(`<!doctype html><html data-darkmode="${appearance === 'dark'}"><head><meta charset="utf-8">
 					<link rel="icon" href="data:,">
-					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 					<style>.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}</style>
 					</head><body data-page="admin-services-passwall"><main id="maincontent" style="padding:24px"><div id="view">
 					<section class="cbi-section"><div class="cbi-section-node">
@@ -1827,7 +1827,7 @@ test('button variants stay consistent across <button> and <input> elements, dest
 				/* System -> Reboot page: Perform reboot button is solid red at rest and on hover */
 				await page.setContent(`<!doctype html><html data-darkmode="${appearance === 'dark'}"><head><meta charset="utf-8">
 					<link rel="icon" href="data:,">
-					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 					</head><body data-page="admin-system-reboot"><main id="maincontent" style="padding:24px"><div id="view">
 					<h2>重启</h2><p>重启设备的操作系统</p><hr>
 					<button id="reboot-btn" class="cbi-button cbi-button-action important">执行重启</button>
@@ -1848,8 +1848,8 @@ test('lease table avatars stay in the hostname column when hostnames are IP addr
 		const { page, context, errors } = await open('/src/preview/form.html', { width: 1280, height: 900 });
 		try {
 			await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-				<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
-				<script src="/${mount}/htdocs/luci-static/carbon/carbon.js?v=test"></script>
+				<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
+				<script src="/${mount}/htdocs/luci-static/carbon-edge/carbon.js?v=test"></script>
 				</head><body><div id="view">
 				<table id="status_leases" class="table">
 					<tr class="tr table-titles"><th class="th">状态</th><th class="th">主机名</th><th class="th">IPv4 地址</th><th class="th">MAC 地址</th><th class="th">剩余租期</th></tr>
@@ -2864,7 +2864,7 @@ test('overview nested DHCPv6 heading matches section heading style and spacing (
 			const { page, context, errors } = await open('/src/preview/form.html', { width, height: 900 });
 			try {
 				await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 					</head><body data-page="admin-status-overview"><main id="maincontent"><div id="view">
 					<div class="cbi-section" id="sec-dhcp">
 						<h3 id="h-v4">已分配的 DHCP 租约</h3>
@@ -2971,7 +2971,7 @@ test('mwan3 overview cards and status views override late-loaded mwan3.css (#40)
 					const expectedCardBg = dark ? 'rgba(24, 26, 34, 0.8)' : 'rgba(255, 255, 255, 0.84)';
 
 					await page.setContent(`<!doctype html><html${dark ? ' data-darkmode="true"' : ''}><head><meta charset="utf-8">
-						<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+						<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 						<style id="late-mwan3">${mwan3Css}</style>
 						</head><body data-page="admin-status-overview"><main id="maincontent" style="padding:16px"><div id="view">
 						<div class="cbi-section">
@@ -3078,7 +3078,7 @@ test('mwan3 overview cards and status views override late-loaded mwan3.css (#40)
 					assert.equal(aliasAndViews.unrelated.border, '2px', `${label}: adapter does not leak to unrelated pages`);
 
 					await page.setContent(`<!doctype html><html${dark ? ' data-darkmode="true"' : ''}><head><meta charset="utf-8">
-						<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon/carbon.css">
+						<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
 						<style id="late-mwan3">${mwan3Css}</style>
 						</head><body data-page="admin-status-mwan3-overview"><main id="maincontent" style="padding:16px"><div id="view">
 						<div id="grid" class="mwan3-grid">

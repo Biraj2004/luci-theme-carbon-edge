@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const baseclass = { extend: value => value };
-const markdown = new Function('baseclass', fs.readFileSync('htdocs/luci-static/resources/carbon/markdown.js', 'utf8'))(baseclass);
+const markdown = new Function('baseclass', fs.readFileSync('htdocs/luci-static/resources/carbon-edge/markdown.js', 'utf8'))(baseclass);
 
 test('formats real release notes including headings, lists, tables and fenced commands', () => {
 	const notes = fs.readFileSync('docs/releases/v1.1.2.md', 'utf8') + '\n\n| Firmware | File |\n|---|---|\n| APK | `carbon.apk` |\n\n```sh\nopkg install carbon.ipk\n```';
@@ -35,7 +35,7 @@ test('rejects script, data, file and encoded unsafe URLs in links and images', (
 
 test('opens safe links separately and resolves relative paths away from the router', () => {
 	const html = markdown.render('[Docs](docs/apk-install.md) [Web](https://example.com/?a=1&b=2) [Mail](mailto:test@example.com)');
-	assert.match(html, /href="https:\/\/github.com\/mrjoechen\/luci-theme-carbon\/blob\/main\/docs\/apk-install.md"/);
+	assert.match(html, /href="https:\/\/github.com\/Biraj2004\/luci-theme-carbon-edge\/blob\/main\/docs\/apk-install.md"/);
 	assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 3);
 	assert.match(html, /a=1&amp;b=2/);
 });
@@ -92,7 +92,7 @@ test('status polling keeps the notes DOM, selection and scroll when content is u
 		};
 	}
 	let current = { current: '1.1.2-r1', notes: '# First', manager: 'apk' };
-	const subject = new Function('view', 'rpc', 'poll', 'ui', 'markdown', 'document', 'E', 'L', 'window', '_', fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-update.js', 'utf8'))(
+	const subject = new Function('view', 'rpc', 'poll', 'ui', 'markdown', 'document', 'E', 'L', 'window', '_', fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-edge.js', 'utf8'))(
 		baseclass, { declare: () => async () => current }, { add() {} }, {}, markdown,
 		{ documentElement: { lang: 'zh' }, querySelectorAll: () => [] }, E, { hasViewPermission: () => true }, {}, s => s);
 	subject.render(current);

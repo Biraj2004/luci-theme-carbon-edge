@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Build luci-theme-carbon_<version>_all.ipk without the OpenWrt SDK.
+# Build luci-theme-carbon-edge_<version>_all.ipk without the OpenWrt SDK.
 #
 # The theme is architecture independent (CSS/JS/templates only), so a
 # plain tar-based .ipk works on every OpenWrt 23.05 / 24.10 device that
@@ -12,7 +12,7 @@ set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${1:-"$ROOT/dist"}
-PKG=luci-theme-carbon
+PKG=luci-theme-carbon-edge
 VER=$(sed -n 's/^PKG_VERSION:=//p' "$ROOT/Makefile")
 REL=$(sed -n 's/^PKG_RELEASE:=//p' "$ROOT/Makefile")
 FULLVER="$VER-r$REL"
@@ -31,8 +31,8 @@ mkdir -p "$DATA/www" "$DATA/usr/share/ucode/luci" "$CTRL" "$OUT"
 cp -R "$ROOT/htdocs/." "$DATA/www/"
 cp -R "$ROOT/ucode/." "$DATA/usr/share/ucode/luci/"
 cp -R "$ROOT/root/." "$DATA/"
-chmod 0755 "$DATA/etc/uci-defaults/30_luci-theme-carbon"
-chmod 0755 "$DATA/usr/libexec/rpcd/luci.carbon_update"
+chmod 0755 "$DATA/etc/uci-defaults/30_luci-theme-carbon-edge"
+chmod 0755 "$DATA/usr/libexec/rpcd/luci.carbon_edge_update"
 find "$DATA" -name '.DS_Store' -exec rm {} +
 
 SIZE=$(du -sk "$DATA" | cut -f1)
@@ -46,18 +46,18 @@ Source: $PKG
 SourceName: $PKG
 License: Apache-2.0
 Section: luci
-URL: https://github.com/openwrt/luci
+URL: https://github.com/Biraj2004/luci-theme-carbon-edge
 Architecture: all
 Installed-Size: $((SIZE * 1024))
-Description: Carbon - an Apple-style LuCI theme for everyday users.
- Simple / Pro navigation, chart based dashboard, dark mode, mobile layout.
+Description: Carbon Edge - Enhanced English LuCI theme for OpenWrt (based on Carbon by mrjoechen).
+ Simple / Pro navigation, WireGuard status, Ctrl+K search, OLED/Nord palettes, Wi-Fi walk test.
 EOF
 
 cat > "$CTRL/postinst" <<'EOF'
 #!/bin/sh
 [ -n "${IPKG_INSTROOT:-}" ] && exit 0
-if [ -f /etc/uci-defaults/30_luci-theme-carbon ]; then
-	( . /etc/uci-defaults/30_luci-theme-carbon ) && rm -f /etc/uci-defaults/30_luci-theme-carbon
+if [ -f /etc/uci-defaults/30_luci-theme-carbon-edge ]; then
+	( . /etc/uci-defaults/30_luci-theme-carbon-edge ) && rm -f /etc/uci-defaults/30_luci-theme-carbon-edge
 fi
 rm -f /tmp/luci-indexcache* 2>/dev/null
 rm -rf /tmp/luci-modulecache 2>/dev/null
@@ -69,8 +69,8 @@ cat > "$CTRL/postrm" <<'EOF'
 #!/bin/sh
 if [ "${PKG_UPGRADE:-}" = 1 ] || [ "${1:-}" = upgrade ]; then exit 0; fi
 [ -n "${IPKG_INSTROOT:-}" ] && exit 0
-uci -q delete luci.themes.Carbon
-if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon" ]; then
+uci -q delete luci.themes.CarbonEdge
+if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon-edge" ]; then
 	if [ -d /www/luci-static/bootstrap ]; then
 		uci set luci.main.mediaurlbase=/luci-static/bootstrap
 	else
@@ -78,8 +78,8 @@ if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon" ]; then
 	fi
 fi
 uci commit luci
-rm -f /etc/config/carbon
-rm -rf /www/luci-static/carbon/custom
+rm -f /etc/config/carbon_edge
+rm -rf /www/luci-static/carbon-edge/custom
 rmdir /www/luci-static/carbon 2>/dev/null
 rm -f /tmp/luci-indexcache* 2>/dev/null
 /etc/init.d/rpcd reload 2>/dev/null

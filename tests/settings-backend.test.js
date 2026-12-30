@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Theme settings backend (root/usr/libexec/rpcd/luci.carbon_update): custom
+ * Theme settings backend (root/usr/libexec/rpcd/luci.carbon_edge_update): custom
  * logo. The real shell functions run with a minimal jshn stand-in and
  * temporary paths.
  */
@@ -12,7 +12,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'root/usr/libexec/rpcd/luci.carbon_update'), 'utf8');
+const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'root/usr/libexec/rpcd/luci.carbon_edge_update'), 'utf8');
 
 const JSHN = path.join(__dirname, 'shell-stubs', 'jshn.sh');
 
@@ -41,7 +41,7 @@ test('a PNG upload becomes the logo; a later JPEG replaces it', () => {
 	const b = backend();
 	b.upload(PNG);
 	const r = b.call('set');
-	assert.match(r.logo, /^\/luci-static\/carbon\/custom\/logo\.png(\?v=\d+)?$/);
+	assert.match(r.logo, /^\/luci-static\/carbon-edge\/custom\/logo\.png(\?v=\d+)?$/);
 	assert.deepEqual(b.files(), ['logo.png']);
 	assert.equal(b.uploaded(), false, 'upload is consumed');
 	b.upload(JPEG);
@@ -75,7 +75,7 @@ test('plain SVG logos are accepted, including DOCTYPE and raster data: images', 
 	const b = backend();
 	b.upload(SVG);
 	assert.match(b.call('set').logo, /logo\.svg/);
-	b.upload(fs.readFileSync('htdocs/luci-static/carbon/logo.svg'));
+	b.upload(fs.readFileSync('htdocs/luci-static/carbon-edge/logo.svg'));
 	assert.match(b.call('set').logo, /logo\.svg/);
 	b.upload('<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,iVBORw0KGgo="/></svg>');
 	assert.match(b.call('set').logo, /logo\.svg/);
@@ -176,7 +176,7 @@ uci() {
 	esac
 }
 `;
-	fs.writeFileSync(lib, uciStub + body.replaceAll('/etc/config/carbon', '${carbon_config}') + '\n');
+	fs.writeFileSync(lib, uciStub + body.replaceAll('/etc/config/carbon_edge', '${carbon_config}') + '\n');
 	const call = (payload, extraEnv = {}) => JSON.parse(execFileSync(process.env.CARBON_TEST_SH || 'sh', ['-c', `. "${lib}"; input='${JSON.stringify(payload).replace(/'/g, "'\\''")}'; ${method}`], {
 		encoding: 'utf8',
 		env: { ...process.env, ...extraEnv }
@@ -211,18 +211,18 @@ test('set_dashboard saves validated UCI options, supports empty sections via non
 		details: 'none'
 	});
 	assert.equal(b.isCustom(), '1');
-	assert.equal(b.readUci('carbon.dashboard'), 'dashboard');
-	assert.equal(b.readUci('carbon.dashboard.hero'), '1');
-	assert.equal(b.readUci('carbon.dashboard.sections'), 'tiles monitor details');
-	assert.equal(b.readUci('carbon.dashboard.monitor'), 'traffic:auto traffic:br-lan resources');
-	assert.equal(b.readUci('carbon.dashboard.tiles'), 'wifi temp');
-	assert.equal(b.readUci('carbon.dashboard.details'), 'none');
+	assert.equal(b.readUci('carbon_edge.dashboard'), 'dashboard');
+	assert.equal(b.readUci('carbon_edge.dashboard.hero'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.sections'), 'tiles monitor details');
+	assert.equal(b.readUci('carbon_edge.dashboard.monitor'), 'traffic:auto traffic:br-lan resources');
+	assert.equal(b.readUci('carbon_edge.dashboard.tiles'), 'wifi temp');
+	assert.equal(b.readUci('carbon_edge.dashboard.details'), 'none');
 
 	const reset = b.call({ action: 'reset' });
 	assert.deepEqual(reset, { dashboard_custom: false });
 	assert.equal(b.isCustom(), '0');
-	assert.equal(b.readUci('carbon.dashboard'), null);
-	assert.equal(b.readUci('carbon.dashboard.hero'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.hero'), null);
 });
 
 test('set_dashboard rejects invalid tokens, duplicates, >4 traffic panels, unsafe names and all-empty layouts', () => {
@@ -274,8 +274,8 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		tiles: 'devices',
 		details: 'clients'
 	});
-	assert.equal(b.readUci('carbon.dashboard.topology'), '1');
-	assert.equal(b.readUci('carbon.dashboard.sections'), 'monitor topology tiles details');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.sections'), 'monitor topology tiles details');
 
 	// Topology alone counts as an enabled panel
 	const onlyTopo = b.call({
@@ -302,9 +302,9 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 	});
 	assert.equal(topoOff.dashboard_custom, true);
 	assert.equal(topoOff.topology, '0');
-	assert.equal(b.readUci('carbon.dashboard.topology'), '0');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '0');
 
-	// Subsequent legacy 3-section call clears carbon.dashboard.topology and omits topology from reply
+	// Subsequent legacy 3-section call clears carbon_edge.dashboard.topology and omits topology from reply
 	const legacy = b.call({
 		action: 'set',
 		hero: '1',
@@ -322,7 +322,7 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		details: 'none'
 	});
 	assert.equal('topology' in legacy, false);
-	assert.equal(b.readUci('carbon.dashboard.topology'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), null);
 
 	// Extra whitespace in 4-section sections is normalized before saving
 	const wsNorm = b.call({
@@ -335,9 +335,9 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		details: 'clients'
 	});
 	assert.equal(wsNorm.sections, 'monitor topology tiles details');
-	assert.equal(b.readUci('carbon.dashboard.sections'), 'monitor topology tiles details');
+	assert.equal(b.readUci('carbon_edge.dashboard.sections'), 'monitor topology tiles details');
 
-	// Explicit topology: '' is accepted for legacy 3-section and clears carbon.dashboard.topology
+	// Explicit topology: '' is accepted for legacy 3-section and clears carbon_edge.dashboard.topology
 	const emptyTopoLegacy = b.call({
 		action: 'set',
 		hero: '1',
@@ -356,9 +356,9 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		details: 'none'
 	});
 	assert.equal('topology' in emptyTopoLegacy, false);
-	assert.equal(b.readUci('carbon.dashboard.topology'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), null);
 
-	// action: 'reset' after saving topology: '1' deletes carbon.dashboard.topology
+	// action: 'reset' after saving topology: '1' deletes carbon_edge.dashboard.topology
 	b.call({
 		action: 'set',
 		hero: '1',
@@ -368,11 +368,11 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		tiles: 'devices',
 		details: 'clients'
 	});
-	assert.equal(b.readUci('carbon.dashboard.topology'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '1');
 	assert.deepEqual(b.call({ action: 'reset' }), { dashboard_custom: false });
 	assert.equal(b.isCustom(), '0');
-	assert.equal(b.readUci('carbon.dashboard'), null);
-	assert.equal(b.readUci('carbon.dashboard.topology'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), null);
 
 	// Invalid topology / mismatched section count / duplicates / all-empty with topology=0 rejected
 	const invalid = [
@@ -389,10 +389,10 @@ test('set_dashboard validates topology flag and 4-section ordering while preserv
 		assert.deepEqual(b.call(payload), { error: 'invalid_dashboard' }, JSON.stringify(payload));
 });
 
-test('luci.carbon_update list declares topology in set_dashboard RPC schema', () => {
+test('luci.carbon_edge_update list declares topology in set_dashboard RPC schema', () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'carbon-list-'));
 	try {
-		const rpc = path.join(dir, 'luci.carbon_update');
+		const rpc = path.join(dir, 'luci.carbon_edge_update');
 		fs.writeFileSync(rpc, SCRIPT.replace('. /usr/share/libubox/jshn.sh', `. "${JSHN}"`));
 		const out = execFileSync(process.env.CARBON_TEST_SH || 'sh', [rpc, 'list'], { encoding: 'utf8' });
 		const schema = JSON.parse(out);
@@ -424,13 +424,13 @@ test('set_dashboard reverts staged UCI changes when uci set, delete, or commit f
 		details: 'clients'
 	}, { UCI_FAIL_COMMIT: '1' });
 	assert.deepEqual(failCommit, { error: 'state' });
-	assert.deepEqual(b.reverts(), ['carbon.dashboard']);
+	assert.deepEqual(b.reverts(), ['carbon_edge.dashboard']);
 	assert.equal(b.isCustom(), '0');
-	assert.equal(b.readUci('carbon.dashboard'), null);
-	assert.equal(b.readUci('carbon.dashboard.hero'), null);
-	assert.equal(b.readUci('carbon.dashboard.topology'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.hero'), null);
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), null);
 
-	// 2. Commit a valid baseline, then fail mid-write on uci set carbon.dashboard.topology
+	// 2. Commit a valid baseline, then fail mid-write on uci set carbon_edge.dashboard.topology
 	const saved = b.call({
 		action: 'set',
 		hero: '1',
@@ -450,15 +450,15 @@ test('set_dashboard reverts staged UCI changes when uci set, delete, or commit f
 		monitor: 'none',
 		tiles: 'wifi',
 		details: 'none'
-	}, { UCI_FAIL_SET: 'carbon.dashboard.topology' });
+	}, { UCI_FAIL_SET: 'carbon_edge.dashboard.topology' });
 	assert.deepEqual(failSet, { error: 'state' });
-	assert.deepEqual(b.reverts(), ['carbon.dashboard', 'carbon.dashboard']);
-	assert.equal(b.readUci('carbon.dashboard.hero'), '1');
-	assert.equal(b.readUci('carbon.dashboard.topology'), '1');
-	assert.equal(b.readUci('carbon.dashboard.sections'), 'topology monitor tiles details');
-	assert.equal(b.readUci('carbon.dashboard.monitor'), 'resources');
+	assert.deepEqual(b.reverts(), ['carbon_edge.dashboard', 'carbon_edge.dashboard']);
+	assert.equal(b.readUci('carbon_edge.dashboard.hero'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.sections'), 'topology monitor tiles details');
+	assert.equal(b.readUci('carbon_edge.dashboard.monitor'), 'resources');
 
-	// 3. Legacy 3-section write failing on uci delete carbon.dashboard.topology reverts cleanly
+	// 3. Legacy 3-section write failing on uci delete carbon_edge.dashboard.topology reverts cleanly
 	const failDelete = b.call({
 		action: 'set',
 		hero: '0',
@@ -466,25 +466,25 @@ test('set_dashboard reverts staged UCI changes when uci set, delete, or commit f
 		monitor: 'none',
 		tiles: 'wifi',
 		details: 'none'
-	}, { UCI_FAIL_DELETE: 'carbon.dashboard.topology' });
+	}, { UCI_FAIL_DELETE: 'carbon_edge.dashboard.topology' });
 	assert.deepEqual(failDelete, { error: 'state' });
-	assert.deepEqual(b.reverts(), ['carbon.dashboard', 'carbon.dashboard', 'carbon.dashboard']);
-	assert.equal(b.readUci('carbon.dashboard.hero'), '1');
-	assert.equal(b.readUci('carbon.dashboard.topology'), '1');
-	assert.equal(b.readUci('carbon.dashboard.sections'), 'topology monitor tiles details');
+	assert.deepEqual(b.reverts(), ['carbon_edge.dashboard', 'carbon_edge.dashboard', 'carbon_edge.dashboard']);
+	assert.equal(b.readUci('carbon_edge.dashboard.hero'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.sections'), 'topology monitor tiles details');
 
 	// 4. uci commit failure during reset reverts deletion and preserves committed dashboard config
 	const failReset = b.call({ action: 'reset' }, { UCI_FAIL_COMMIT: '1' });
 	assert.deepEqual(failReset, { error: 'state' });
-	assert.deepEqual(b.reverts(), ['carbon.dashboard', 'carbon.dashboard', 'carbon.dashboard', 'carbon.dashboard']);
+	assert.deepEqual(b.reverts(), ['carbon_edge.dashboard', 'carbon_edge.dashboard', 'carbon_edge.dashboard', 'carbon_edge.dashboard']);
 	assert.equal(b.isCustom(), '1');
-	assert.equal(b.readUci('carbon.dashboard.topology'), '1');
+	assert.equal(b.readUci('carbon_edge.dashboard.topology'), '1');
 });
 
-test('settings ACL grants write access to set_dashboard only under luci.carbon_update', () => {
-	const acl = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'root/usr/share/rpcd/acl.d/luci-theme-carbon-update.json'), 'utf8'))['luci-theme-carbon-update'];
-	assert.ok(acl.write.ubus['luci.carbon_update'].includes('set_dashboard'));
-	assert.equal(acl.read.ubus['luci.carbon_update'].includes('set_dashboard'), false);
+test('settings ACL grants write access to set_dashboard only under luci.carbon_edge_update', () => {
+	const acl = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'root/usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json'), 'utf8'))['luci-theme-carbon-edge-update'];
+	assert.ok(acl.write.ubus['luci.carbon_edge_update'].includes('set_dashboard'));
+	assert.equal(acl.read.ubus['luci.carbon_edge_update'].includes('set_dashboard'), false);
 });
 
 function simpleMenuBackend() {
@@ -518,7 +518,7 @@ uci() {
 	esac
 }
 `;
-	fs.writeFileSync(lib, uciStub + body.replaceAll('/etc/config/carbon', '${carbon_config}') + '\n');
+	fs.writeFileSync(lib, uciStub + body.replaceAll('/etc/config/carbon_edge', '${carbon_config}') + '\n');
 	const call = (payload) => JSON.parse(execFileSync(process.env.CARBON_TEST_SH || 'sh', ['-c', `. "${lib}"; input='${JSON.stringify(payload).replace(/'/g, "'\\''")}'; set_simple_menu`], { encoding: 'utf8' }));
 	const readUci = (k) => fs.existsSync(path.join(uciDir, k)) ? fs.readFileSync(path.join(uciDir, k), 'utf8').trim() : null;
 	const isCustom = () => execFileSync(process.env.CARBON_TEST_SH || 'sh', ['-c', `. "${lib}"; simple_menu_custom`], { encoding: 'utf8' }).trim();
@@ -532,17 +532,17 @@ test('set_simple_menu saves validated UCI options, supports an empty group via n
 	const res = b.call({
 		action: 'set',
 		common: 'status/overview network/network services/openclash network/dhcp',
-		system: 'system/package-manager system/carbon-update system/reboot'
+		system: 'system/package-manager system/carbon-edge system/reboot'
 	});
 	assert.deepEqual(res, {
 		simple_menu_custom: true,
 		common: 'status/overview network/network services/openclash network/dhcp',
-		system: 'system/package-manager system/carbon-update system/reboot'
+		system: 'system/package-manager system/carbon-edge system/reboot'
 	});
 	assert.equal(b.isCustom(), '1');
-	assert.equal(b.readUci('carbon.simple_menu'), 'simple_menu');
-	assert.equal(b.readUci('carbon.simple_menu.common'), 'status/overview network/network services/openclash network/dhcp');
-	assert.equal(b.readUci('carbon.simple_menu.system'), 'system/package-manager system/carbon-update system/reboot');
+	assert.equal(b.readUci('carbon_edge.simple_menu'), 'simple_menu');
+	assert.equal(b.readUci('carbon_edge.simple_menu.common'), 'status/overview network/network services/openclash network/dhcp');
+	assert.equal(b.readUci('carbon_edge.simple_menu.system'), 'system/package-manager system/carbon-edge system/reboot');
 
 	const singleGroup = b.call({
 		action: 'set',
@@ -558,8 +558,8 @@ test('set_simple_menu saves validated UCI options, supports an empty group via n
 	const reset = b.call({ action: 'reset' });
 	assert.deepEqual(reset, { simple_menu_custom: false });
 	assert.equal(b.isCustom(), '0');
-	assert.equal(b.readUci('carbon.simple_menu'), null);
-	assert.equal(b.readUci('carbon.simple_menu.common'), null);
+	assert.equal(b.readUci('carbon_edge.simple_menu'), null);
+	assert.equal(b.readUci('carbon_edge.simple_menu.common'), null);
 });
 
 test('set_simple_menu rejects invalid paths, logout, duplicates, >32 items, oversized payloads and all-empty menus', () => {
@@ -592,10 +592,10 @@ test('set_simple_menu rejects invalid paths, logout, duplicates, >32 items, over
 	assert.equal(b.isCustom(), '0');
 });
 
-test('settings ACL grants write access to set_simple_menu only under luci.carbon_update', () => {
-	const acl = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'root/usr/share/rpcd/acl.d/luci-theme-carbon-update.json'), 'utf8'))['luci-theme-carbon-update'];
-	assert.ok(acl.write.ubus['luci.carbon_update'].includes('set_simple_menu'));
-	assert.equal(acl.read.ubus['luci.carbon_update'].includes('set_simple_menu'), false);
+test('settings ACL grants write access to set_simple_menu only under luci.carbon_edge_update', () => {
+	const acl = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'root/usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json'), 'utf8'))['luci-theme-carbon-edge-update'];
+	assert.ok(acl.write.ubus['luci.carbon_edge_update'].includes('set_simple_menu'));
+	assert.equal(acl.read.ubus['luci.carbon_edge_update'].includes('set_simple_menu'), false);
 });
 
 function updaterEnv({ withSetsid = false, manager = 'opkg', installedVersion = '1.1.8-1' } = {}) {
@@ -629,7 +629,7 @@ function updaterEnv({ withSetsid = false, manager = 'opkg', installedVersion = '
 echo "opkg $*" >> "${log}"
 case "$1" in
 	status)
-		printf 'Package: luci-theme-carbon\\nVersion: %s\\nStatus: install user installed\\n' "${installedVersion}"
+		printf 'Package: luci-theme-carbon-edge\\nVersion: %s\\nStatus: install user installed\\n' "${installedVersion}"
 		;;
 	compare-versions)
 		a=$2; op=$3; b=$4
@@ -674,7 +674,7 @@ test('tools_ready and start_job work without setsid (OpenWrt 23.05) while preser
 			const scriptCopy = path.join(env.dir, 'rpc.sh');
 			fs.writeFileSync(scriptCopy, SCRIPT
 				.replace('. /usr/share/libubox/jshn.sh', `. "${JSHN}"`)
-				.replace('state_dir=/tmp/carbon-update', `state_dir="${env.dir}/state"`)
+				.replace('state_dir=/tmp/carbon-edge-update', `state_dir="${env.dir}/state"`)
 				.replace('[ "$(ls -nd "$state_dir" | awk \'{print $3}\')" = 0 ] && ', '')
 				.replace('check_release() {', 'check_release() { echo "RAN_CHECK" > "' + env.dir + '/worker.ran"; return 0; }\norig_check_release() {'));
 			fs.chmodSync(scriptCopy, 0o755);
@@ -750,7 +750,7 @@ test('settings view treats 23.05 SDK 1.1.8-1 as matching latest 1.1.8-r1', () =>
 	const renderState = (data) => {
 		nodes.length = 0;
 		const subject = new Function('view', 'rpc', 'poll', 'ui', 'markdown', 'document', 'E', 'L', 'window', '_',
-			fs.readFileSync(path.join(__dirname, '..', 'htdocs/luci-static/resources/view/system/carbon-update.js'), 'utf8'))(
+			fs.readFileSync(path.join(__dirname, '..', 'htdocs/luci-static/resources/view/system/carbon-edge.js'), 'utf8'))(
 			{ extend: v => v }, { declare: () => async () => data }, { add() {} }, {}, { render: s => s },
 			{ documentElement: { lang: 'en' }, querySelectorAll: () => [] }, E, { hasViewPermission: () => true }, {}, s => s);
 		subject.render(data);
@@ -793,14 +793,14 @@ function releaseFallbackEnv({ manager = 'opkg', mirror = '' } = {}) {
 	makeStub('flock', '#!/bin/sh\nexit 0\n');
 	makeStub('uci', `#!/bin/sh
 [ "$1" = -q ] && shift
-if [ "$1" = get ] && [ "$2" = carbon.update.mirror ]; then
+if [ "$1" = get ] && [ "$2" = carbon_edge.update.mirror ]; then
 	[ -n "${mirror}" ] && printf '%s\\n' "${mirror}" || exit 1
 	exit 0
 fi
 exit 0
 `);
 
-	const pkgName = manager === 'apk' ? 'luci-theme-carbon-1.2.0-r1.apk' : 'luci-theme-carbon_1.2.0-r1_all.ipk';
+	const pkgName = manager === 'apk' ? 'luci-theme-carbon-edge-1.2.0-r1.apk' : 'luci-theme-carbon-edge_1.2.0-r1_all.ipk';
 	const pkgBytes = Buffer.from(`fake-${manager}-package-bytes-1.2.0-r1`);
 	const pkgHash = crypto.createHash('sha256').update(pkgBytes).digest('hex');
 	fs.writeFileSync(path.join(fixtures, 'pkg.bin'), pkgBytes);
@@ -810,8 +810,8 @@ exit 0
 		prerelease: false,
 		body: 'Release 1.2.0',
 		assets: [
-			{ name: 'luci-theme-carbon-1.2.0-r1.apk', size: pkgBytes.length, digest: 'sha256:' + pkgHash },
-			{ name: 'luci-theme-carbon_1.2.0-r1_all.ipk', size: pkgBytes.length, digest: 'sha256:' + pkgHash }
+			{ name: 'luci-theme-carbon-edge-1.2.0-r1.apk', size: pkgBytes.length, digest: 'sha256:' + pkgHash },
+			{ name: 'luci-theme-carbon-edge_1.2.0-r1_all.ipk', size: pkgBytes.length, digest: 'sha256:' + pkgHash }
 		]
 	}));
 
@@ -825,21 +825,21 @@ while [ "$#" -gt 0 ]; do
 done
 printf '%s\\n' "$url" >> "${urlLog}"
 case "$url" in
-	https://mirror.test/https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/${pkgName})
+	https://mirror.test/https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/${pkgName})
 		[ ! -f "${dir}/mirror-fail" ] || { echo 'mirror timeout' >&2; exit 28; }
 		if [ -f "${dir}/mirror-corrupt" ]; then printf corrupt > "$out"; else cp "${fixtures}/pkg.bin" "$out"; fi ;;
-	https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest)
+	https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest)
 		[ ! -f "${dir}/github-api-fail" ] || { echo 'HTTP 403 rate limit' >&2; exit 22; }
 		if [ -f "${dir}/github-api-bad" ]; then printf '<html>blocked</html>' > "$out"
 		elif [ -f "${dir}/github-api-prerelease" ]; then printf '{"tag_name":"v1.2.0","draft":false,"prerelease":true,"assets":[]}' > "$out"
 		else cp "${fixtures}/release.json" "$out"; fi ;;
-	https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/${pkgName})
+	https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/${pkgName})
 		[ ! -f "${dir}/github-pkg-fail" ] || { echo 'github timeout' >&2; exit 28; }
 		if [ -f "${dir}/github-pkg-corrupt" ]; then printf corrupt > "$out"; else cp "${fixtures}/pkg.bin" "$out"; fi ;;
-	https://mrjoechen.github.io/luci-theme-carbon/updates/latest.json)
+	https://biraj2004.github.io/luci-theme-carbon-edge/updates/latest.json)
 		[ ! -f "${dir}/pages-api-fail" ] || { echo 'pages error' >&2; exit 7; }
 		if [ -f "${dir}/pages-api-bad" ]; then printf 'not-json' > "$out"; else cp "${fixtures}/release.json" "$out"; fi ;;
-	https://mrjoechen.github.io/luci-theme-carbon/updates/v1.2.0/${pkgName})
+	https://biraj2004.github.io/luci-theme-carbon-edge/updates/v1.2.0/${pkgName})
 		[ ! -f "${dir}/pages-pkg-fail" ] || { echo 'pages pkg error' >&2; exit 7; }
 		if [ -f "${dir}/pages-pkg-corrupt" ]; then printf corrupt > "$out"; else cp "${fixtures}/pkg.bin" "$out"; fi ;;
 	*) echo "unexpected url: $url" >&2; exit 22 ;;
@@ -932,10 +932,10 @@ test('check_release prefers GitHub API and falls back to GitHub Pages on rate-li
 		const out = env.run('check_release && echo OK');
 		assert.match(out, /Checking release from github/);
 		assert.doesNotMatch(out, /Checking release from pages/);
-		assert.deepEqual(env.urls(), ['https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest']);
+		assert.deepEqual(env.urls(), ['https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest']);
 		const checked = JSON.parse(fs.readFileSync(path.join(env.stateDir, 'release.json'), 'utf8'));
 		assert.equal(checked.target, '1.2.0-r1');
-		assert.equal(checked.filename, 'luci-theme-carbon_1.2.0-r1_all.ipk');
+		assert.equal(checked.filename, 'luci-theme-carbon-edge_1.2.0-r1_all.ipk');
 	} finally { env.cleanup(); }
 
 	// 2. GitHub API rate-limited / failed -> falls back to Pages latest.json.
@@ -946,12 +946,12 @@ test('check_release prefers GitHub API and falls back to GitHub Pages on rate-li
 		assert.match(out, /Release check from github failed/);
 		assert.match(out, /Checking release from pages/);
 		assert.deepEqual(env.urls(), [
-			'https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest',
-			'https://mrjoechen.github.io/luci-theme-carbon/updates/latest.json'
+			'https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest',
+			'https://biraj2004.github.io/luci-theme-carbon-edge/updates/latest.json'
 		]);
 		const checked = JSON.parse(fs.readFileSync(path.join(env.stateDir, 'release.json'), 'utf8'));
 		assert.equal(checked.target, '1.2.0-r1');
-		assert.equal(checked.filename, 'luci-theme-carbon-1.2.0-r1.apk');
+		assert.equal(checked.filename, 'luci-theme-carbon-edge-1.2.0-r1.apk');
 	} finally { env.cleanup(); }
 
 	// 3. GitHub API returns HTTP 200 HTML/invalid metadata -> falls back to Pages latest.json.
@@ -962,8 +962,8 @@ test('check_release prefers GitHub API and falls back to GitHub Pages on rate-li
 		assert.match(out, /Invalid release metadata from github/);
 		assert.match(out, /Checking release from pages/);
 		assert.deepEqual(env.urls(), [
-			'https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest',
-			'https://mrjoechen.github.io/luci-theme-carbon/updates/latest.json'
+			'https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest',
+			'https://biraj2004.github.io/luci-theme-carbon-edge/updates/latest.json'
 		]);
 	} finally { env.cleanup(); }
 
@@ -992,13 +992,13 @@ test('install_release tries mirror -> GitHub Releases -> GitHub Pages fallback a
 	// 1. No mirror, GitHub Releases succeeds -> Pages is not requested.
 	let env = releaseFallbackEnv({ manager: 'opkg' });
 	try {
-		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon\\nVersion: 1.2.0-r1\\n'; }`));
+		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon-edge\\nVersion: 1.2.0-r1\\n'; }`));
 		assert.match(out, /Downloading from github:/);
 		assert.doesNotMatch(out, /Downloading from pages:/);
 		assert.match(out, /INSTALLED/);
 		assert.deepEqual(env.urls(), [
-			'https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest',
-			'https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk'
+			'https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest',
+			'https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk'
 		]);
 	} finally { env.cleanup(); }
 
@@ -1007,16 +1007,16 @@ test('install_release tries mirror -> GitHub Releases -> GitHub Pages fallback a
 	try {
 		env.touch('github-api-fail');
 		env.touch('github-pkg-fail');
-		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon\\nVersion: 1.2.0-r1\\n'; }`));
+		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon-edge\\nVersion: 1.2.0-r1\\n'; }`));
 		assert.match(out, /Downloading from github:/);
 		assert.match(out, /Download from github failed/);
 		assert.match(out, /Downloading from pages:/);
 		assert.match(out, /INSTALLED/);
 		assert.deepEqual(env.urls(), [
-			'https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest',
-			'https://mrjoechen.github.io/luci-theme-carbon/updates/latest.json',
-			'https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk',
-			'https://mrjoechen.github.io/luci-theme-carbon/updates/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk'
+			'https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest',
+			'https://biraj2004.github.io/luci-theme-carbon-edge/updates/latest.json',
+			'https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk',
+			'https://biraj2004.github.io/luci-theme-carbon-edge/updates/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk'
 		]);
 	} finally { env.cleanup(); }
 
@@ -1025,60 +1025,60 @@ test('install_release tries mirror -> GitHub Releases -> GitHub Pages fallback a
 	try {
 		env.touch('mirror-corrupt');
 		env.touch('github-pkg-corrupt');
-		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon\\nVersion: 1.2.0-r1\\n'; }`));
+		const out = env.run(installSnippet(`tar() { printf 'Package: luci-theme-carbon-edge\\nVersion: 1.2.0-r1\\n'; }`));
 		assert.match(out, /Size or SHA-256 mismatch from mirror/);
 		assert.match(out, /Size or SHA-256 mismatch from github/);
 		assert.match(out, /Downloading from pages:/);
 		assert.match(out, /INSTALLED/);
 		assert.deepEqual(env.urls(), [
-			'https://api.github.com/repos/mrjoechen/luci-theme-carbon/releases/latest',
-			'https://mirror.test/https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk',
-			'https://github.com/mrjoechen/luci-theme-carbon/releases/download/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk',
-			'https://mrjoechen.github.io/luci-theme-carbon/updates/v1.2.0/luci-theme-carbon_1.2.0-r1_all.ipk'
+			'https://api.github.com/repos/Biraj2004/luci-theme-carbon-edge/releases/latest',
+			'https://mirror.test/https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk',
+			'https://github.com/Biraj2004/luci-theme-carbon-edge/releases/download/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk',
+			'https://biraj2004.github.io/luci-theme-carbon-edge/updates/v1.2.0/luci-theme-carbon-edge_1.2.0-r1_all.ipk'
 		]);
 	} finally { env.cleanup(); }
 });
 
 test('homepage preference defaults off, persists both states, rejects invalid input and rolls back a failed save', () => {
 	const b = dashboardBackend('set_default_home');
-	assert.equal(b.readUci('carbon.home.enabled'), null);
+	assert.equal(b.readUci('carbon_edge.home.enabled'), null);
 	assert.deepEqual(b.call({ enabled: '1' }), { default_home: true });
-	assert.equal(b.readUci('carbon.home.enabled'), '1');
+	assert.equal(b.readUci('carbon_edge.home.enabled'), '1');
 	assert.deepEqual(b.call({ enabled: '0' }), { default_home: false });
-	assert.equal(b.readUci('carbon.home.enabled'), '0');
+	assert.equal(b.readUci('carbon_edge.home.enabled'), '0');
 	for (const enabled of ['', 'yes', '2', '1; reboot']) {
 		assert.deepEqual(b.call({ enabled }), { error: 'invalid_home' });
-		assert.equal(b.readUci('carbon.home.enabled'), '0');
+		assert.equal(b.readUci('carbon_edge.home.enabled'), '0');
 	}
 	assert.deepEqual(b.call({ enabled: '1' }, { UCI_FAIL_COMMIT: '1' }), { error: 'state' });
-	assert.equal(b.readUci('carbon.home.enabled'), '0');
-	assert.deepEqual(b.reverts(), ['carbon.home']);
+	assert.equal(b.readUci('carbon_edge.home.enabled'), '0');
+	assert.deepEqual(b.reverts(), ['carbon_edge.home']);
 });
 
 test('homepage preference writes require the existing Carbon settings write ACL', () => {
-	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-update.json', 'utf8'))['luci-theme-carbon-update'];
-	assert.ok(acl.write.ubus['luci.carbon_update'].includes('set_default_home'));
-	assert.ok(!acl.read.ubus['luci.carbon_update'].includes('set_default_home'));
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json', 'utf8'))['luci-theme-carbon-edge-update'];
+	assert.ok(acl.write.ubus['luci.carbon_edge_update'].includes('set_default_home'));
+	assert.ok(!acl.read.ubus['luci.carbon_edge_update'].includes('set_default_home'));
 });
 
 test('content width preference defaults to standard, persists both modes, rejects invalid input and rolls back a failed save', () => {
 	const b = dashboardBackend('set_content_width');
-	assert.equal(b.readUci('carbon.layout.content_width'), null);
+	assert.equal(b.readUci('carbon_edge.layout.content_width'), null);
 	assert.deepEqual(b.call({ width: 'full' }), { content_width: 'full' });
-	assert.equal(b.readUci('carbon.layout.content_width'), 'full');
+	assert.equal(b.readUci('carbon_edge.layout.content_width'), 'full');
 	assert.deepEqual(b.call({ width: 'standard' }), { content_width: 'standard' });
-	assert.equal(b.readUci('carbon.layout.content_width'), 'standard');
+	assert.equal(b.readUci('carbon_edge.layout.content_width'), 'standard');
 	for (const width of ['', 'wide', 'none', '1480px', 'full; reboot']) {
 		assert.deepEqual(b.call({ width }), { error: 'invalid_width' });
-		assert.equal(b.readUci('carbon.layout.content_width'), 'standard');
+		assert.equal(b.readUci('carbon_edge.layout.content_width'), 'standard');
 	}
 	assert.deepEqual(b.call({ width: 'full' }, { UCI_FAIL_COMMIT: '1' }), { error: 'state' });
-	assert.equal(b.readUci('carbon.layout.content_width'), 'standard');
-	assert.deepEqual(b.reverts(), ['carbon.layout']);
+	assert.equal(b.readUci('carbon_edge.layout.content_width'), 'standard');
+	assert.deepEqual(b.reverts(), ['carbon_edge.layout']);
 });
 
 test('content width preference writes require the existing Carbon settings write ACL', () => {
-	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-update.json', 'utf8'))['luci-theme-carbon-update'];
-	assert.ok(acl.write.ubus['luci.carbon_update'].includes('set_content_width'));
-	assert.ok(!acl.read.ubus['luci.carbon_update'].includes('set_content_width'));
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json', 'utf8'))['luci-theme-carbon-edge-update'];
+	assert.ok(acl.write.ubus['luci.carbon_edge_update'].includes('set_content_width'));
+	assert.ok(!acl.read.ubus['luci.carbon_edge_update'].includes('set_content_width'));
 });

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('htdocs/luci-static/resources/carbon/traffic.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/carbon-edge/traffic.js', 'utf8');
 const empty = { columns: ['mac', 'rx_bytes', 'tx_bytes'], data: [] };
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -116,7 +116,7 @@ test('nlbwmon failure falls back to nft and recovery restores nlbwmon priority',
 });
 
 test('traffic permissions grant only fixed counter reads and read-only collector configuration', () => {
-	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon.json'))['luci-theme-carbon'];
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-edge.json'))['luci-theme-carbon-edge'];
 	assert.deepEqual(acl.read.file['/usr/sbin/nlbw -c json -g mac -n'], ['exec']);
 	assert.deepEqual(acl.read.file['/usr/sbin/nft -j list counters table inet carbon_acct'], ['exec']);
 	assert.deepEqual(Object.entries(acl.read.file).filter(([, rights]) => rights.includes('exec')).map(([name]) => name),

@@ -2,10 +2,10 @@
 #
 # Carbon theme installer for OpenWrt / ImmortalWrt (LuCI 23.05 and later).
 #
-#   sh carbon-install.sh               install or upgrade
-#   sh carbon-install.sh --trust-key   also trust Carbon's APK key for LuCI package uploads
-#   sh carbon-install.sh --files       only copy files (no package record, no online updates)
-#   sh carbon-install.sh uninstall     remove the theme
+#   sh carbon-edge-install.sh               install or upgrade
+#   sh carbon-edge-install.sh --trust-key   also trust Carbon's APK key for LuCI package uploads
+#   sh carbon-edge-install.sh --files       only copy files (no package record, no online updates)
+#   sh carbon-edge-install.sh uninstall     remove the theme
 #
 # The installer embeds the release's signed .apk, its .ipk and Carbon's public
 # key, and installs through the system package manager (apk or opkg), so
@@ -19,28 +19,28 @@
 set -e
 
 VERSION="@VERSION@"
-PKG=luci-theme-carbon
+PKG=luci-theme-carbon-edge
 ROOT="${CARBON_ROOT:-}"                             # tests only: alternate root with stub tools on PATH
 DEPS="${CARBON_DEPS-luci-base curl ca-bundle flock}"   # tests only: override the dependency list
 # Files written by the --files mode (and by installers before v1.1.3).
 FILE_PATHS="
 /www/luci-static/carbon
-/www/luci-static/resources/menu-carbon.js
+/www/luci-static/resources/menu-carbon-edge.js
 /www/luci-static/resources/carbon
-/www/luci-static/resources/view/system/carbon-update.js
+/www/luci-static/resources/view/system/carbon-edge.js
 /usr/share/ucode/luci/template/themes/carbon
-/usr/share/rpcd/acl.d/luci-theme-carbon.json
-/usr/share/rpcd/acl.d/luci-theme-carbon-update.json
-/usr/share/rpcd/ucode/luci.carbon_topology
-/usr/share/rpcd/ucode/luci.carbon_names
-/usr/share/luci/menu.d/luci-theme-carbon.json
-/usr/share/carbon
-/usr/libexec/rpcd/luci.carbon_update
-/lib/upgrade/keep.d/luci-theme-carbon
+/usr/share/rpcd/acl.d/luci-theme-carbon-edge.json
+/usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json
+/usr/share/rpcd/ucode/luci.carbon_edge_topology
+/usr/share/rpcd/ucode/luci.carbon_edge_names
+/usr/share/luci/menu.d/luci-theme-carbon-edge.json
+/usr/share/carbon-edge
+/usr/libexec/rpcd/luci.carbon_edge_update
+/lib/upgrade/keep.d/luci-theme-carbon-edge
 "
 # User data under the theme directory: the custom logo. Kept when a script-only
 # install becomes a package; removed on uninstall.
-CUSTOM_DIR=/www/luci-static/carbon/custom
+CUSTOM_DIR=/www/luci-static/carbon-edge/custom
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
@@ -48,7 +48,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 usage() {
 	say "Usage: sh $0 [install|uninstall] [--trust-key] [--files]"
-	say "  install      install or upgrade Carbon $VERSION through apk/opkg (default)"
+	say "  install      install or upgrade Carbon Edge $VERSION through apk/opkg (default)"
 	say "  --trust-key  also add Carbon's public key to /etc/apk/keys for LuCI uploads"
 	say "  --files      copy files only; online updates are not available"
 	say "  uninstall    remove the theme"
@@ -61,7 +61,7 @@ trap 'exit 1' HUP INT TERM
 
 unpack() {
 	line=$(awk '/^__CARBON_PAYLOAD__$/ { print NR + 1; exit 0 }' "$0")
-	[ -n "$line" ] || die "embedded payload not found (file damaged? run it as: sh carbon-install.sh)"
+	[ -n "$line" ] || die "embedded payload not found (file damaged? run it as: sh carbon-edge-install.sh)"
 	WORK=$(mktemp -d "${TMPDIR:-/tmp}/carbon-install.XXXXXX") || die "cannot create a temporary directory"
 	tail -n +"$line" "$0" | tar -xzf - -C "$WORK" || die "failed to unpack the installer (file damaged?)"
 }
@@ -125,7 +125,7 @@ install_files() {
 # using our Carbon-signed 0-package empty index, keeping apk add offline and
 # verified against Carbon's key alone.
 apk_repos_file() {
-	_index="$WORK/pkg/carbon-empty.adb"
+	_index="$WORK/pkg/carbon-edge-empty.adb"
 	[ -s "$_index" ] && [ -r "$ROOT/etc/apk/world" ] || { echo /dev/null; return 0; }
 	_tags=$(sed '/^[[:space:]]*#/d' "$ROOT/etc/apk/world" |
 		tr ' \t\r' '\n\n\n' |
@@ -163,9 +163,9 @@ install_native() {
 
 	if [ "$mgr" = apk ]; then
 		mkdir -p "$WORK/keys"
-		cp "$WORK/pkg/carbon-apk.pem" "$WORK/keys/carbon-apk.pem"
+		cp "$WORK/pkg/carbon-edge-apk.pem" "$WORK/keys/carbon-edge-apk.pem"
 		apk --keys-dir "$WORK/keys" --repositories-file /dev/null --no-network verify "$pkg" >/dev/null 2>&1 ||
-			die "APK signature verification failed. Nothing was installed; download carbon-install.sh again."
+			die "APK signature verification failed. Nothing was installed; download carbon-edge-install.sh again."
 	fi
 
 	missing=''
@@ -200,18 +200,41 @@ install_native() {
 trust_key() {
 	[ "$1" = apk ] || { warn "--trust-key only applies to apk based firmware"; return 0; }
 	mkdir -p "$ROOT/etc/apk/keys"
-	cp "$WORK/pkg/carbon-apk.pem" "$ROOT/etc/apk/keys/carbon-apk.pem"
-	chmod 644 "$ROOT/etc/apk/keys/carbon-apk.pem"
-	say "Trusted Carbon's APK key for LuCI package uploads: /etc/apk/keys/carbon-apk.pem"
+	cp "$WORK/pkg/carbon-edge-apk.pem" "$ROOT/etc/apk/keys/carbon-edge-apk.pem"
+	chmod 644 "$ROOT/etc/apk/keys/carbon-edge-apk.pem"
+	say "Trusted Carbon's APK key for LuCI package uploads: /etc/apk/keys/carbon-edge-apk.pem"
 }
 
 activate() {
 	have_uci || return 0
 	{
-		uci set luci.themes.Carbon=/luci-static/carbon &&
-		uci set luci.main.mediaurlbase=/luci-static/carbon &&
+		uci set luci.themes.CarbonEdge=/luci-static/carbon-edge &&
+		uci set luci.main.mediaurlbase=/luci-static/carbon-edge &&
 		uci commit luci
-	} || warn "could not select the Carbon theme; choose it in System → System → Language and Style"
+	} || warn "could not select the Carbon Edge theme; choose it in System → System → Language and Style"
+	if [ -z "$ROOT" ]; then
+		[ -f /etc/config/carbon_edge ] || touch /etc/config/carbon_edge
+		if ! uci -q get carbon_edge.update >/dev/null 2>&1; then uci set carbon_edge.update=update; fi
+		if ! uci -q get carbon_edge.dashboard >/dev/null 2>&1; then
+			uci set carbon_edge.dashboard=dashboard
+			uci set carbon_edge.dashboard.hero='1'
+			uci set carbon_edge.dashboard.topology='1'
+			uci set carbon_edge.dashboard.sections='topology monitor tiles details'
+			if uci -q get network.wg_pia >/dev/null 2>&1; then
+				uci set carbon_edge.dashboard.monitor='traffic:wan traffic:wg_pia resources'
+			else
+				uci set carbon_edge.dashboard.monitor='traffic:auto resources'
+			fi
+			uci set carbon_edge.dashboard.tiles='devices connections load uptime wifi temp'
+			uci set carbon_edge.dashboard.details='clients wireless interfaces'
+		fi
+		if ! uci -q get carbon_edge.simple_menu >/dev/null 2>&1; then
+			uci set carbon_edge.simple_menu=simple_menu
+			uci set carbon_edge.simple_menu.common='status/overview status/realtime network/wireless network/network status/wireguard network/pbr'
+			uci set carbon_edge.simple_menu.system='system/package-manager system/carbon-edge system/admin system/flash system/reboot'
+		fi
+		uci commit carbon_edge || true
+	fi
 }
 
 do_install() {
@@ -268,11 +291,11 @@ do_uninstall() {
 	fi
 	remove_files all
 	rm -rf "${ROOT}${CUSTOM_DIR}"
-	rm -f "$ROOT/etc/config/carbon"
+	rm -f "$ROOT/etc/config/carbon_edge"
 
 	if have_uci; then
-		uci -q delete luci.themes.Carbon || true
-		if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon" ]; then
+		uci -q delete luci.themes.CarbonEdge || true
+		if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon-edge" ]; then
 			fallback=""
 			for t in bootstrap argon material openwrt-2020; do
 				if [ -d "$ROOT/www/luci-static/$t" ]; then fallback="/luci-static/$t"; break; fi
@@ -287,7 +310,7 @@ do_uninstall() {
 	fi
 
 	refresh_luci
-	[ ! -f "$ROOT/etc/apk/keys/carbon-apk.pem" ] || say "Carbon's APK key stays trusted; remove /etc/apk/keys/carbon-apk.pem to revoke it."
+	[ ! -f "$ROOT/etc/apk/keys/carbon-edge-apk.pem" ] || say "Carbon's APK key stays trusted; remove /etc/apk/keys/carbon-edge-apk.pem to revoke it."
 	say "Done. Refresh the LuCI page."
 }
 

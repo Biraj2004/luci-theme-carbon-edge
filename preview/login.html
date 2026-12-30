@@ -4,20 +4,23 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="theme-color" content="#f2f2f7">
-	<title>Login — Carbon Demo</title>
-	<script src="lang.js" data-i18n="../htdocs/luci-static/carbon/i18n/"></script>
-	<link rel="stylesheet" href="../htdocs/luci-static/carbon/carbon.css">
+	<title>Login — Carbon Edge Preview</title>
+	<script src="lang.js" data-i18n="../htdocs/luci-static/carbon-edge/i18n/"></script>
+	<link rel="stylesheet" href="../htdocs/luci-static/carbon-edge/carbon.css">
 	<link rel="stylesheet" href="demo.css">
-	<link rel="icon" href="../htdocs/luci-static/carbon/logo.svg" type="image/svg+xml">
-	<script src="../htdocs/luci-static/carbon/carbon.js"></script>
+	<link rel="icon" href="../htdocs/luci-static/carbon-edge/logo.svg" type="image/svg+xml">
+	<script src="../htdocs/luci-static/carbon-edge/carbon.js"></script>
 </head>
 <body class="cb-login" data-page="admin">
 	<div class="cb-login-wrap">
 		<div class="cb-login-brand">
-			<img class="cb-login-logo" src="../htdocs/luci-static/carbon/logo.svg" alt="Carbon">
+			<img class="cb-login-logo" src="../htdocs/luci-static/carbon-edge/logo.svg" alt="Carbon Edge">
+			<div class="cb-login-badge">Carbon Edge</div>
 			<h1>OpenWrt</h1>
+			<p class="cb-login-model">JioRouter AX6000 JIDU6J01</p>
 		</div>
 		<div id="maincontent" class="cb-login-card">
+			<div class="cb-login-meta" aria-hidden="true"><span>OpenWrt 25.12</span><span>v1.0.0-r1</span></div>
 			<form id="demo-login" action="index.html" method="get">
 				<div class="cbi-map">
 					<h2 id="login-title">Carbon 演示</h2>
@@ -32,13 +35,13 @@
 			</form>
 			<noscript>Enable JavaScript / 请启用 JavaScript</noscript>
 		</div>
-		<p class="cb-login-foot">OpenWrt 24.10.0 · Carbon Demo</p>
+		<p class="cb-login-foot">Carbon Edge · Based on Carbon by mrjoechen · OpenWrt 25.12</p>
 	</div>
 	<script>
 		const en = !/^zh/i.test(document.documentElement.lang);
 		document.getElementById('login-lang').value = en ? 'en' : 'zh-Hans';
 		if (en) {
-			Object.entries({ 'login-title': 'Carbon Demo', 'login-note': 'No account or password needed. Enter the demo directly.', 'user-label': 'Username', 'password-label': 'Demo password', 'login-button': 'Enter demo' }).forEach(([id, text]) => { document.getElementById(id).textContent = text; });
+			Object.entries({ 'login-title': 'Carbon Edge Preview', 'login-note': 'No account or password needed. Enter the preview directly.', 'user-label': 'Username', 'password-label': 'Demo password', 'login-button': 'Enter preview' }).forEach(([id, text]) => { document.getElementById(id).textContent = text; });
 		}
 	</script>
 </body>

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Register the Carbon Edge theme and make it the default on first install.
+
+changed=0
+
+if ! uci -q get luci.themes.CarbonEdge >/dev/null 2>&1; then
+	uci set luci.themes.CarbonEdge=/luci-static/carbon-edge
+	changed=1
+fi
+
+if [ "$PKG_UPGRADE" != 1 ] && [ "$changed" = 1 ]; then
+	uci set luci.main.mediaurlbase=/luci-static/carbon-edge
+fi
+
+[ "$changed" = 1 ] && uci commit luci
+
+# Carbon Edge settings & sensible initial layout (kept across upgrades).
+[ -f /etc/config/carbon_edge ] || touch /etc/config/carbon_edge
+cfg_changed=0
+if ! uci -q get carbon_edge.update >/dev/null 2>&1; then
+	uci set carbon_edge.update=update
+	cfg_changed=1
+fi
+if ! uci -q get carbon_edge.dashboard >/dev/null 2>&1; then
+	uci set carbon_edge.dashboard=dashboard
+	uci set carbon_edge.dashboard.hero='1'
+	uci set carbon_edge.dashboard.topology='1'
+	uci set carbon_edge.dashboard.sections='topology monitor tiles details'
+	if uci -q get network.wg_pia >/dev/null 2>&1; then
+		uci set carbon_edge.dashboard.monitor='traffic:wan traffic:wg_pia resources'
+	else
+		uci set carbon_edge.dashboard.monitor='traffic:auto resources'
+	fi
+	uci set carbon_edge.dashboard.tiles='devices connections load uptime wifi temp'
+	uci set carbon_edge.dashboard.details='clients wireless interfaces'
+	cfg_changed=1
+fi
+if ! uci -q get carbon_edge.simple_menu >/dev/null 2>&1; then
+	uci set carbon_edge.simple_menu=simple_menu
+	uci set carbon_edge.simple_menu.common='status/overview status/realtime network/wireless network/network status/wireguard network/pbr'
+	uci set carbon_edge.simple_menu.system='system/package-manager system/carbon-edge system/admin system/flash system/reboot'
+	cfg_changed=1
+fi
+[ "$cfg_changed" = 1 ] && uci commit carbon_edge
+
+exit 0

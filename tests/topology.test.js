@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon/carbon.js', 'utf8');
-const topoPath = 'htdocs/luci-static/carbon/topology.js';
+const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+const topoPath = 'htdocs/luci-static/carbon-edge/topology.js';
 
 function createEnv({
 	lang = 'en',
@@ -282,7 +282,7 @@ function createEnv({
 	};
 
 	const document = {
-		currentScript: { src: '/luci-static/carbon/carbon.js?v=1.2.0' },
+		currentScript: { src: '/luci-static/carbon-edge/carbon.js?v=1.2.0' },
 		documentElement: rootEl,
 		body,
 		get hidden() { return state.hidden; },
@@ -1834,13 +1834,13 @@ test('TopologyPanel updates DOM in-place without rebuilding skeleton, uses .cb-t
 	assert.equal(panel.statusEl.className, 'cb-pill sm off');
 
 	// Custom brand logo uses <img> instead of C.logo()
-	const customEnv = createEnv({ customLogoSrc: '/luci-static/carbon/custom-logo.png' });
+	const customEnv = createEnv({ customLogoSrc: '/luci-static/carbon-edge/custom-logo.png' });
 	const customPanel = new customEnv.C.TopologyPanel();
 	customPanel.render(samplePanelModel(customEnv.C.topologyModel, { extraWan: false, tunnel: false }));
 	const logoWrap = oneByClass(customPanel.el, 'cb-topo-logo');
 	assert.ok(logoWrap.classList.contains('custom'));
 	assert.equal(logoWrap.children[0].tagName, 'IMG');
-	assert.equal(logoWrap.children[0].getAttribute('src'), '/luci-static/carbon/custom-logo.png');
+	assert.equal(logoWrap.children[0].getAttribute('src'), '/luci-static/carbon-edge/custom-logo.png');
 
 	panel.destroy();
 	customPanel.destroy();
@@ -2147,8 +2147,8 @@ test('TopologyPanel validates custom brand logo src and syncs logo in-place with
 
 	// Safe custom URLs & safe data:image/* URIs switch in-place without skeleton rebuild
 	for (const goodSrc of [
-		'/luci-static/carbon/custom-logo.png',
-		'/luci-static/carbon/custom-logo-2.webp?v=2',
+		'/luci-static/carbon-edge/custom-logo.png',
+		'/luci-static/carbon-edge/custom-logo-2.webp?v=2',
 		'data:image/png;base64,iVBORw0KGgo=',
 		'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>'
 	]) {

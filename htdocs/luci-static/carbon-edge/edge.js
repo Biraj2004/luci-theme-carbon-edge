@@ -1,0 +1,991 @@
+/*!
+ * Carbon Edge — lightweight, zero-daemon enhancements for Carbon on OpenWrt.
+ * Licensed under the Apache License 2.0.
+ *
+ * Adds:
+ *   - Quick Search (Ctrl+K / mobile toolbar button) with typo-tolerant fuzzy search
+ *   - Palette switcher (Default / OLED Black / Nord) + Privacy Mask toggle
+ *   - Read-only WireGuard tunnel & VPN status card (hidden if no tunnels)
+ *   - Phone-first Wi-Fi Walk Test sheet with BSSID/AP roaming tracking
+ */
+(function (window, document) {
+	'use strict';
+
+	const C = window.Carbon;
+	if (!C) return;
+
+	const PALETTES = ['', 'oled', 'nord'];
+	const PALETTE_LABEL = { '': 'Default', oled: 'OLED', nord: 'Nord' };
+	const PALETTE_KEY = 'carbon.palette';
+	const PRIVACY_KEY = 'carbon.privacy';
+
+	const getStore = (k, def) => {
+		try { return window.localStorage.getItem(k) ?? def; } catch (e) { return def; }
+	};
+	const setStore = (k, v) => {
+		try {
+			if (v == null || v === '') window.localStorage.removeItem(k);
+			else window.localStorage.setItem(k, String(v));
+		} catch (e) { /* ignore */ }
+	};
+
+	const el = (tag, attrs, children) => {
+		const n = document.createElement(tag);
+		if (attrs) {
+			Object.keys(attrs).forEach((k) => {
+				const v = attrs[k];
+				if (v == null) return;
+				if (k === 'text') n.textContent = v;
+				else if (k === 'html') n.innerHTML = v;
+				else if (k === 'class') n.className = v;
+				else if (k.indexOf('on') === 0 && typeof v === 'function') n.addEventListener(k.slice(2).toLowerCase(), v);
+				else n.setAttribute(k, v);
+			});
+		}
+		if (children) {
+			(Array.isArray(children) ? children : [children]).forEach((ch) => {
+				if (ch == null) return;
+				n.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+			});
+		}
+		return n;
+	};
+
+	/* Icons: reuse Carbon's native C.icon(...) strokes (24x24, stroke-width 1.9);
+	   eyeOff mirrors Carbon's eye arc geometry exactly. */
+	const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 18.5c-6 0-9.5-6.5-9.5-6.5a19.7 19.7 0 0 1 5.06-5.4M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a19.6 19.6 0 0 1-2.16 3.05M14.12 14.12a2.8 2.8 0 0 1-3.96-3.96"/><path d="M3.5 3.5l17 17"/></svg>';
+	const ico = (name) => (name === 'eyeOff' ? EYE_OFF_SVG : C.icon(name));
+	const icoSpan = (name) => el('span', { class: 'cb-tool-ico', 'aria-hidden': 'true', html: ico(name) });
+
+	/* ---- Background scroll lock (hidden scrollbar + 0px layout shift) ---- */
+	let lockDepth = 0;
+	function lockPageScroll(on) {
+		const root = document.documentElement;
+		const body = document.body;
+		if (!root || !body) return;
+		if (on) {
+			if (lockDepth === 0) {
+				const sbw = Math.max(0, (window.innerWidth || 0) - (root.clientWidth || 0));
+				root.style.setProperty('--cb-sbw', sbw + 'px');
+				root.classList.add('cb-scroll-lock');
+				body.classList.add('cb-scroll-lock');
+			}
+			lockDepth++;
+		} else if (lockDepth > 0) {
+			lockDepth--;
+			if (lockDepth === 0) {
+				root.classList.remove('cb-scroll-lock');
+				body.classList.remove('cb-scroll-lock');
+				root.style.removeProperty('--cb-sbw');
+			}
+		}
+	}
+
+	function trapOverlayScroll(scrim, scrollEl) {
+		let lastY = 0;
+		scrim.addEventListener('wheel', (e) => {
+			if (!scrollEl || !scrollEl.contains(e.target)) {
+				e.preventDefault();
+				return;
+			}
+			const max = scrollEl.scrollHeight - scrollEl.clientHeight;
+			if (max <= 0 || (e.deltaY < 0 && scrollEl.scrollTop <= 0) || (e.deltaY > 0 && scrollEl.scrollTop >= max)) {
+				e.preventDefault();
+			}
+		}, { passive: false });
+		scrim.addEventListener('touchstart', (e) => {
+			if (e.touches && e.touches.length) lastY = e.touches[0].clientY;
+		}, { passive: true });
+		scrim.addEventListener('touchmove', (e) => {
+			if (!scrollEl || !scrollEl.contains(e.target)) {
+				e.preventDefault();
+				return;
+			}
+			const max = scrollEl.scrollHeight - scrollEl.clientHeight;
+			if (max <= 0) {
+				e.preventDefault();
+				return;
+			}
+			const curY = e.touches && e.touches.length ? e.touches[0].clientY : lastY;
+			const dy = lastY - curY;
+			lastY = curY;
+			if ((dy < 0 && scrollEl.scrollTop <= 0) || (dy > 0 && scrollEl.scrollTop >= max)) {
+				e.preventDefault();
+			}
+		}, { passive: false });
+	}
+
+	/* ---- Typo-tolerant, spelling-normalized fuzzy search engine ---- */
+	const SYNONYM_GROUPS = [
+		['wifi', 'wireless', 'wlan', 'ssid', 'radio', 'ap', 'band', 'channel'],
+		['vpn', 'wireguard', 'wg', 'pia', 'tunnel'],
+		['pbr', 'policy', 'routing', 'route', 'bypass'],
+		['firewall', 'fw', 'port', 'forward', 'nat', 'zone'],
+		['sqm', 'qos', 'cake', 'bufferbloat', 'queue'],
+		['dhcp', 'dns', 'dnsmasq', 'lease', 'static'],
+		['software', 'packages', 'package', 'apk', 'opkg', 'install'],
+		['backup', 'flash', 'sysupgrade', 'firmware', 'restore', 'upgrade'],
+		['system', 'admin', 'password', 'ssh', 'dropbear', 'reboot', 'startup'],
+		['walk', 'survey', 'dbm', 'roam', 'roaming', 'mesh', 'signal'],
+		['privacy', 'mask', 'blur', 'hide', 'screenshot', 'redact'],
+		['palette', 'theme', 'oled', 'nord', 'color', 'dark'],
+		['devices', 'clients', 'lan', 'hosts', 'mac']
+	];
+	const SYNONYMS = {};
+	SYNONYM_GROUPS.forEach((grp) => {
+		grp.forEach((term) => {
+			if (!SYNONYMS[term]) SYNONYMS[term] = [];
+			grp.forEach((other) => {
+				if (other !== term && SYNONYMS[term].indexOf(other) < 0) SYNONYMS[term].push(other);
+			});
+		});
+	});
+	const SYNONYM_KEYS = Object.keys(SYNONYMS);
+
+	function normText(s) {
+		return String(s || '')
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/[-_/.:]+/g, ' ')
+			.replace(/[^a-z0-9\s]+/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+	}
+
+	function collapseRepeats(s) {
+		return String(s || '').replace(/(.)\1+/g, '$1');
+	}
+
+	function damerau(a, b) {
+		const m = a.length, n = b.length;
+		if (!m) return n;
+		if (!n) return m;
+		if (Math.abs(m - n) > 3) return Math.abs(m - n);
+		const d = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+		for (let i = 0; i <= m; i++) d[i][0] = i;
+		for (let j = 0; j <= n; j++) d[0][j] = j;
+		for (let i = 1; i <= m; i++) {
+			for (let j = 1; j <= n; j++) {
+				const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+				let v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+				if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+					v = Math.min(v, d[i - 2][j - 2] + 1);
+				}
+				d[i][j] = v;
+			}
+		}
+		return d[m][n];
+	}
+
+	function isSubseq(q, w) {
+		if (q.length < 3 || q.length > w.length || q.length < Math.ceil(w.length * 0.6)) return false;
+		let i = 0;
+		for (let j = 0; j < w.length && i < q.length; j++) {
+			if (w[j] === q[i]) i++;
+		}
+		return i === q.length;
+	}
+
+	function tokenMatchScore(qt, words, weight, allowSubseq) {
+		const qCol = collapseRepeats(qt);
+		let best = 0;
+		for (let i = 0; i < words.length; i++) {
+			const w = words[i];
+			const wCol = collapseRepeats(w);
+			if (w === qt) return 100 * weight;
+			if (w.indexOf(qt) === 0 || (qCol.length >= 3 && wCol.indexOf(qCol) === 0)) {
+				best = Math.max(best, 80 * weight);
+				continue;
+			}
+			if (w.indexOf(qt) > 0 || (qCol.length >= 3 && wCol.indexOf(qCol) > 0)) {
+				best = Math.max(best, 60 * weight);
+				continue;
+			}
+			const maxDist = qt.length >= 6 ? 2 : (qt.length >= 4 ? 1 : 0);
+			if (maxDist > 0) {
+				const dist = Math.min(damerau(qt, w), damerau(qCol, wCol));
+				if (dist <= maxDist) {
+					best = Math.max(best, (dist === 1 ? 52 : 34) * weight);
+					continue;
+				}
+				// Allow typo match against prefix of longer candidate word
+				if (w.length > qt.length) {
+					const prefDist = damerau(qt, w.slice(0, qt.length + 1));
+					if (prefDist <= 1) {
+						best = Math.max(best, 44 * weight);
+						continue;
+					}
+				}
+			}
+			if (allowSubseq !== false && qt[0] === w[0] && isSubseq(qt, w)) {
+				best = Math.max(best, 22 * weight);
+			}
+		}
+		return best;
+	}
+
+	function expandQueryToken(qt) {
+		const out = new Set([qt]);
+		if (SYNONYMS[qt]) SYNONYMS[qt].forEach((s) => out.add(s));
+		const qCol = collapseRepeats(qt);
+		if (qt.length >= 3) {
+			SYNONYM_KEYS.forEach((sk) => {
+				if (sk === qt) return;
+				if (sk.indexOf(qt) === 0) {
+					out.add(sk);
+					SYNONYMS[sk].forEach((s) => out.add(s));
+				} else if (!SYNONYMS[qt] && sk.length >= 4) {
+					const maxDist = qt.length >= 6 ? 2 : 1;
+					if (Math.min(damerau(qt, sk), damerau(qCol, collapseRepeats(sk))) <= maxDist) {
+						out.add(sk);
+						SYNONYMS[sk].forEach((s) => out.add(s));
+					}
+				}
+			});
+		}
+		return Array.from(out);
+	}
+
+	function prepareSearchItem(it) {
+		const tNorm = normText(it.title);
+		const sNorm = normText(it.sub);
+		const kNorm = normText(it.kind);
+		const extraNorm = normText(it.search);
+		const tWords = tNorm ? tNorm.split(' ') : [];
+		const tBigrams = [];
+		for (let i = 0; i < tWords.length - 1; i++) {
+			tBigrams.push(tWords[i] + tWords[i + 1]);
+		}
+		return Object.assign({}, it, {
+			_tNorm: tNorm,
+			_tCompact: tNorm.replace(/\s+/g, ''),
+			_tWords: tWords.concat(tBigrams),
+			_sWords: (sNorm + ' ' + kNorm + ' ' + extraNorm).trim().split(/\s+/).filter(Boolean),
+			_allCompact: (tNorm + sNorm + kNorm + extraNorm).replace(/\s+/g, '')
+		});
+	}
+
+	function scoreSearchItem(query, rawItem) {
+		const it = rawItem._tWords ? rawItem : prepareSearchItem(rawItem);
+		const qNorm = normText(query);
+		if (!qNorm) return 1;
+		const qTokens = qNorm.split(' ').filter(Boolean);
+		if (!qTokens.length) return 1;
+
+		let total = 0;
+		const qCompact = qNorm.replace(/\s+/g, '');
+
+		// Exact phrase / compact boost
+		if (it._tNorm === qNorm) total += 260;
+		else if (it._tNorm.indexOf(qNorm) === 0) total += 160;
+		else if (it._tCompact.indexOf(qCompact) >= 0) total += 130;
+
+		for (let i = 0; i < qTokens.length; i++) {
+			const qt = qTokens[i];
+			let bestTok = Math.max(
+				tokenMatchScore(qt, it._tWords, 1.5, true),
+				tokenMatchScore(qt, it._sWords, 0.9, false)
+			);
+			if (!bestTok && qCompact.length >= 4 && it._allCompact.indexOf(qt) >= 0) {
+				bestTok = 45;
+			}
+			if (!bestTok) {
+				const expanded = expandQueryToken(qt);
+				for (let j = 0; j < expanded.length; j++) {
+					const syn = expanded[j];
+					if (syn === qt) continue;
+					const synScore = Math.max(
+						tokenMatchScore(syn, it._tWords, 0.9, false),
+						tokenMatchScore(syn, it._sWords, 0.65, false)
+					);
+					if (synScore > bestTok) bestTok = synScore;
+				}
+			}
+			if (bestTok <= 0) return 0;
+			total += bestTok;
+		}
+		return total;
+	}
+
+	function rankSearchItems(query, items, limit) {
+		const max = limit || 16;
+		const q = String(query || '').trim();
+		if (!q) return items.slice(0, max);
+		return items
+			.map((it, idx) => ({ it, idx, score: scoreSearchItem(q, it) }))
+			.filter((x) => x.score > 0)
+			.sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+			.slice(0, max)
+			.map((x) => x.it);
+	}
+
+	C._edgeSearchScore = scoreSearchItem;
+	C._edgeSearchFilter = rankSearchItems;
+
+	/* ---- Palette & Privacy controls ---- */
+	function applyPalette(pal) {
+		const clean = PALETTES.indexOf(pal) >= 0 ? pal : '';
+		if (clean) document.documentElement.setAttribute('data-palette', clean);
+		else document.documentElement.removeAttribute('data-palette');
+		if (clean === 'oled' && C.appearance && C.appearance.get() === 'light') {
+			C.appearance.set('dark');
+		}
+		setStore(PALETTE_KEY, clean);
+		const btn = document.getElementById('cb-edge-palette');
+		if (btn) {
+			btn.classList.toggle('active', !!clean);
+			const lbl = btn.querySelector('.cb-tool-label');
+			if (lbl) lbl.textContent = PALETTE_LABEL[clean];
+			btn.title = 'Palette: ' + PALETTE_LABEL[clean] + ' (click to cycle)';
+		}
+	}
+
+	function applyPrivacy(on) {
+		const flag = !!on;
+		document.body.classList.toggle('cb-privacy', flag);
+		setStore(PRIVACY_KEY, flag ? '1' : '0');
+		const btn = document.getElementById('cb-edge-privacy');
+		if (btn) {
+			btn.classList.toggle('active', flag);
+			btn.setAttribute('aria-pressed', flag ? 'true' : 'false');
+			const iconHolder = btn.querySelector('.cb-tool-ico');
+			if (iconHolder) iconHolder.innerHTML = ico(flag ? 'eyeOff' : 'eye');
+			const lbl = btn.querySelector('.cb-tool-label');
+			if (lbl) lbl.textContent = flag ? 'Masked' : 'Privacy';
+			btn.title = flag ? 'Privacy mask ON (IPs, MACs, SSIDs blurred)' : 'Privacy mask OFF (click to mask IPs/MACs/SSIDs)';
+		}
+	}
+
+	applyPalette(getStore(PALETTE_KEY, ''));
+
+	/* ---- Quick Search Modal (Ctrl+K / mobile button) ---- */
+	let searchOpen = false;
+	function openSearch() {
+		if (searchOpen) return;
+		searchOpen = true;
+		const items = [];
+
+		const cats = (Array.isArray(C._edgeCategories) && C._edgeCategories.length)
+			? C._edgeCategories
+			: (C._navModel && Array.isArray(C._navModel.categories) ? C._navModel.categories : []);
+		cats.forEach((cat) => {
+			(cat.children || []).forEach((ch) => {
+				items.push(prepareSearchItem({
+					kind: cat.title || 'Page',
+					title: ch.title || ch.name,
+					sub: ch.path,
+					search: (cat.title || '') + ' ' + (ch.title || '') + ' ' + (ch.path || ''),
+					run: () => { if (ch.url) window.location.assign(ch.url); }
+				}));
+			});
+		});
+
+		if (!items.length) {
+			document.querySelectorAll('#topmenu a[href]').forEach((a) => {
+				const title = (a.textContent || '').trim();
+				if (!title) return;
+				items.push(prepareSearchItem({
+					kind: 'Page',
+					title: title,
+					sub: a.getAttribute('href'),
+					search: title,
+					run: () => window.location.assign(a.href)
+				}));
+			});
+		}
+
+		items.push(
+			prepareSearchItem({
+				kind: 'Action',
+				title: 'Wi-Fi Walk Test (Room Signal & AP Roaming)',
+				sub: 'Live dBm survey for phone & mesh/AP handoff',
+				search: 'wifi wireless walk test signal dbm roaming mesh ap survey',
+				run: () => openWalkTest()
+			}),
+			prepareSearchItem({
+				kind: 'Action',
+				title: 'Toggle Privacy Mask',
+				sub: 'Blur WAN/LAN IPs, MACs, and Wi-Fi SSIDs for screenshots',
+				search: 'privacy mask blur hide ip mac ssid screenshot',
+				run: () => applyPrivacy(!document.body.classList.contains('cb-privacy'))
+			}),
+			prepareSearchItem({
+				kind: 'Action',
+				title: 'Switch Color Palette (' + PALETTE_LABEL[getStore(PALETTE_KEY, '')] + ')',
+				sub: 'Cycle Default, OLED Black, and Nord palettes',
+				search: 'palette theme oled nord dark color appearance',
+				run: () => {
+					const cur = getStore(PALETTE_KEY, '');
+					applyPalette(PALETTES[(PALETTES.indexOf(cur) + 1) % PALETTES.length]);
+				}
+			})
+		);
+
+		const devs = C._edgeDash && C._edgeDash.st && Array.isArray(C._edgeDash.st.devices) ? C._edgeDash.st.devices : [];
+		devs.forEach((d) => {
+			const name = d.alias || d.hostname || d.ipaddr || d.macaddr || 'Device';
+			const ip = d.ipaddr || d.ip6addr || '';
+			const mac = (d.macaddr || '').toUpperCase();
+			const wifi = d.wifi ? ('Wi-Fi ' + (d.wifi.band || '') + (d.wifi.signal != null ? ' ' + d.wifi.signal + ' dBm' : '')) : (d.port ? 'Wired ' + d.port : 'Device');
+			items.push(prepareSearchItem({
+				kind: 'Device',
+				title: name,
+				sub: [ip, mac, wifi].filter(Boolean).join(' · '),
+				search: name + ' ' + (d.hostname || '') + ' ' + ip + ' ' + mac + ' ' + wifi,
+				run: () => {
+					const devUrl = C._edgeUrls && C._edgeUrls.devices;
+					if (devUrl) window.location.assign(devUrl);
+				}
+			}));
+		});
+
+		let activeIdx = 0;
+		let filtered = items.slice(0, 12);
+
+		const input = el('input', {
+			class: 'cb-cmd-input',
+			type: 'search',
+			placeholder: 'Search LuCI pages, WireGuard, Wireless, devices…',
+			'aria-label': 'Quick Search'
+		});
+		const closeBtn = el('button', {
+			type: 'button',
+			class: 'cb-cmd-close',
+			'aria-label': 'Close search',
+			html: ico('close')
+		});
+		const listEl = el('div', { class: 'cb-cmd-list', role: 'listbox' });
+		const scrim = el('div', { class: 'cb-cmd-scrim' }, [
+			el('div', { class: 'cb-cmd-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quick Search' }, [
+				el('div', { class: 'cb-cmd-head' }, [
+					icoSpan('search'),
+					input,
+					el('span', { class: 'cb-kbd-hint', text: 'ESC' }),
+					closeBtn
+				]),
+				listEl
+			])
+		]);
+
+		const close = () => {
+			if (!searchOpen) return;
+			searchOpen = false;
+			document.removeEventListener('keydown', onKey);
+			lockPageScroll(false);
+			scrim.remove();
+		};
+
+		const paint = () => {
+			listEl.innerHTML = '';
+			if (!filtered.length) {
+				listEl.appendChild(el('div', { class: 'cb-empty', text: 'No matching pages or devices' }));
+				return;
+			}
+			filtered.forEach((it, idx) => {
+				const btn = el('button', {
+					type: 'button',
+					class: 'cb-cmd-item' + (idx === activeIdx ? ' active' : ''),
+					onClick: () => { close(); it.run(); }
+				}, [
+					el('div', { class: 'cb-cmd-item-main' }, [
+						el('span', { class: 'cb-cmd-item-title', text: it.title }),
+						it.sub ? el('span', { class: 'cb-cmd-item-sub', text: it.sub }) : null
+					]),
+					el('div', { class: 'cb-cmd-item-right' }, [
+						el('span', { class: 'cb-cmd-kind', text: it.kind }),
+						el('span', { class: 'cb-cmd-item-arrow', 'aria-hidden': 'true', html: ico('chevron') })
+					])
+				]);
+				listEl.appendChild(btn);
+			});
+		};
+
+		input.addEventListener('input', () => {
+			const q = input.value.trim();
+			filtered = q ? rankSearchItems(q, items, 16) : items.slice(0, 12);
+			activeIdx = 0;
+			paint();
+		});
+
+		const onKey = (e) => {
+			if (e.key === 'Escape') { e.preventDefault(); close(); }
+			else if (e.key === 'ArrowDown' && filtered.length) {
+				e.preventDefault(); activeIdx = (activeIdx + 1) % filtered.length; paint();
+				const act = listEl.children[activeIdx]; if (act) act.scrollIntoView({ block: 'nearest' });
+			}
+			else if (e.key === 'ArrowUp' && filtered.length) {
+				e.preventDefault(); activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; paint();
+				const act = listEl.children[activeIdx]; if (act) act.scrollIntoView({ block: 'nearest' });
+			}
+			else if (e.key === 'Enter' && filtered[activeIdx]) {
+				e.preventDefault(); const pick = filtered[activeIdx]; close(); pick.run();
+			}
+		};
+
+		closeBtn.addEventListener('click', close);
+		scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
+		trapOverlayScroll(scrim, listEl);
+		document.addEventListener('keydown', onKey);
+		lockPageScroll(true);
+		document.body.appendChild(scrim);
+		paint();
+		input.focus();
+	}
+
+	/* ---- Phone-first Wi-Fi Walk Test (uses Carbon's .cb-sheet bottom-sheet) ---- */
+	function signalTier(dbm) {
+		if (dbm == null) return { label: '—', cls: 'off' };
+		if (dbm >= -60) return { label: 'Excellent', cls: 'ok' };
+		if (dbm >= -70) return { label: 'Good', cls: 'ok' };
+		if (dbm >= -80) return { label: 'Fair', cls: 'off' };
+		return { label: 'Weak', cls: 'bad' };
+	}
+
+	function openWalkTest() {
+		const P = C._edgeProvider || (C._edgeDash && C._edgeDash.P);
+		if (!P || typeof P.wireless !== 'function' || typeof P.stations !== 'function') {
+			window.alert('Wi-Fi Walk Test requires LuCI wireless telemetry.');
+			return;
+		}
+
+		const rooms = ['Living Room', 'Bedroom', 'Study', 'Kitchen', 'Balcony'];
+		let selectedRoom = rooms[0];
+		let selectedMac = '';
+		let autoTimer = null;
+		let lastBssid = '';
+		let logs = [];
+		let latestReading = null;
+
+		const scrim = el('div', { class: 'cb-sheet-scrim show' });
+		const statusDbm = el('div', { class: 'cb-walk-dbm', html: '—<small>dBm</small>' });
+		const statusTier = el('span', { class: 'cb-pill off', text: 'Scanning…' });
+		const statusMeta = el('div', { class: 'cb-wg-sub', text: 'Connect your phone to Wi-Fi and walk between rooms.' });
+		const clientLb = typeof C.listbox === 'function'
+			? C.listbox({
+				options: [{ value: '', label: 'Scanning Wi-Fi clients…' }],
+				value: '',
+				label: 'Track Wi-Fi client',
+				className: 'cb-walk-select',
+				matchWidth: true,
+				onChange: (v) => { selectedMac = v; sampleOnce(); }
+			})
+			: null;
+		const clientSel = clientLb ? clientLb.el : el('select', { class: 'cb-walk-select', 'aria-label': 'Track Wi-Fi client' });
+		const roomsWrap = el('div', { class: 'cb-walk-rooms' });
+		const logWrap = el('div', { class: 'cb-walk-log' });
+		const autoBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Auto-track: Off' });
+		const logBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-apply', text: 'Log Room Sample' });
+		const exportBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Export JSON' });
+		const clearBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-reset', text: 'Clear' });
+		const closeBtn = el('button', { type: 'button', class: 'cb-sheet-close', 'aria-label': 'Close', html: ico('close') });
+		const bodyEl = el('div', { class: 'cb-sheet-body' }, [
+			el('div', { class: 'cb-walk-live' }, [
+				el('div', { style: 'min-width:0' }, [statusDbm, statusMeta]),
+				statusTier
+			]),
+			el('div', { class: 'cb-walk-select-wrap' }, [clientSel]),
+			roomsWrap,
+			el('div', { class: 'cb-walk-actions' }, [logBtn, autoBtn, exportBtn, clearBtn]),
+			logWrap
+		]);
+
+		const sheet = el('div', { class: 'cb-sheet show', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Wi-Fi Walk Test' }, [
+			el('div', { class: 'cb-sheet-head' }, [
+				el('h3', { text: 'Wi-Fi Walk Test' }),
+				closeBtn
+			]),
+			bodyEl
+		]);
+
+		const paintRooms = () => {
+			roomsWrap.innerHTML = '';
+			rooms.forEach((r) => {
+				roomsWrap.appendChild(el('button', {
+					type: 'button',
+					class: 'cb-walk-room' + (r === selectedRoom ? ' active' : ''),
+					text: r,
+					onClick: () => { selectedRoom = r; paintRooms(); }
+				}));
+			});
+			roomsWrap.appendChild(el('button', {
+				type: 'button',
+				class: 'cb-walk-room',
+				text: '+ Room',
+				onClick: () => {
+					const name = window.prompt('Room name:', 'Hallway');
+					if (name && name.trim()) {
+						const clean = name.trim().slice(0, 32);
+						if (rooms.indexOf(clean) < 0) rooms.push(clean);
+						selectedRoom = clean;
+						paintRooms();
+					}
+				}
+			}));
+		};
+
+		const paintLogs = () => {
+			logWrap.innerHTML = '';
+			if (!logs.length) {
+				logWrap.appendChild(el('p', { class: 'cb-empty', text: 'Tap "Log Room Sample" in each room to record signal strength and AP/mesh handoff.' }));
+				return;
+			}
+			logs.slice().reverse().forEach((entry) => {
+				const tier = signalTier(entry.signal);
+				logWrap.appendChild(el('div', { class: 'cb-walk-entry' }, [
+					el('div', { style: 'min-width:0' }, [
+						el('div', { style: 'font-weight:600;font-size:13px' }, [
+							entry.room,
+							entry.roamed ? el('span', { class: 'cb-walk-roam', text: 'AP Roamed' }) : null
+						]),
+						el('div', { class: 'cb-wg-sub', text: [entry.band, entry.ssid, entry.rate, entry.bssid ? 'AP ' + entry.bssid : ''].filter(Boolean).join(' · ') })
+					]),
+					el('span', { class: 'cb-pill sm ' + tier.cls, text: entry.signal + ' dBm' })
+				]));
+			});
+		};
+
+		const recordCurrent = (auto) => {
+			if (!latestReading) return;
+			const roamed = !!(lastBssid && latestReading.bssid && lastBssid !== latestReading.bssid);
+			lastBssid = latestReading.bssid || lastBssid;
+			if (auto && !roamed && logs.length && logs[logs.length - 1].room === selectedRoom && Math.abs(logs[logs.length - 1].signal - latestReading.signal) < 3)
+				return;
+			logs.push({
+				room: selectedRoom,
+				signal: latestReading.signal,
+				band: latestReading.band,
+				ssid: latestReading.ssid,
+				bssid: latestReading.bssid,
+				rate: latestReading.rate,
+				roamed: roamed,
+				at: new Date().toISOString()
+			});
+			paintLogs();
+		};
+
+		let pollActive = true;
+		const sampleOnce = async () => {
+			if (!pollActive) return;
+			try {
+				const w = await P.wireless();
+				const ifaces = [];
+				const ifaceMeta = {};
+				Object.keys(w || {}).forEach((rk) => {
+					const rad = w[rk] || {};
+					const band = (rad.config && rad.config.band) ? (String(rad.config.band).toUpperCase().replace('2G', '2.4 GHz').replace('5G', '5 GHz').replace('6G', '6 GHz')) : '';
+					(rad.interfaces || []).forEach((it) => {
+						if (!it || !it.ifname) return;
+						ifaces.push(it.ifname);
+						ifaceMeta[it.ifname] = {
+							ssid: (it.config && it.config.ssid) || '',
+							bssid: (it.iwinfo && it.iwinfo.bssid) || '',
+							band: band || ((it.iwinfo && it.iwinfo.frequency >= 5000) ? '5 GHz' : '2.4 GHz')
+						};
+					});
+				});
+				const stations = ifaces.length ? await P.stations(ifaces) : [];
+				const list = Array.isArray(stations) ? stations : [];
+				const devList = (C._edgeDash && C._edgeDash.st && C._edgeDash.st.devices) || [];
+				const nameByMac = {};
+				devList.forEach((d) => {
+					if (d && d.macaddr) nameByMac[String(d.macaddr).toLowerCase()] = d.alias || d.hostname || d.ipaddr || d.macaddr;
+				});
+
+				const curVal = selectedMac;
+				if (!list.length) {
+					if (clientLb) clientLb.setOptions([{ value: '', label: 'No active Wi-Fi clients found' }], '');
+					else {
+						clientSel.innerHTML = '';
+						clientSel.appendChild(el('option', { value: '', text: 'No active Wi-Fi clients found' }));
+					}
+					latestReading = null;
+					statusDbm.innerHTML = '—<small>dBm</small>';
+					statusTier.className = 'cb-pill off';
+					statusTier.textContent = 'No client';
+					statusMeta.textContent = 'Connect a phone or laptop over Wi-Fi to measure.';
+					return;
+				}
+				const opts = list.map((st) => {
+					const mac = String(st.mac || '').toLowerCase();
+					const meta = ifaceMeta[st.ifname] || {};
+					return {
+						value: mac,
+						label: (nameByMac[mac] || mac.toUpperCase()) + ' (' + (meta.band || st.ifname) + ' · ' + st.signal + ' dBm)'
+					};
+				});
+				if (curVal && list.some((s) => String(s.mac || '').toLowerCase() === curVal))
+					selectedMac = curVal;
+				else
+					selectedMac = String(list[0].mac || '').toLowerCase();
+				if (clientLb) {
+					clientLb.setOptions(opts, selectedMac);
+				} else {
+					clientSel.innerHTML = '';
+					opts.forEach((o) => clientSel.appendChild(el('option', { value: o.value, text: o.label })));
+					clientSel.value = selectedMac;
+				}
+
+				const picked = list.find((s) => String(s.mac || '').toLowerCase() === selectedMac) || list[0];
+				const meta = ifaceMeta[picked.ifname] || {};
+				const txMbps = picked.tx && picked.tx.rate ? Math.round(picked.tx.rate / 1000) : (picked.tx_rate ? Math.round(picked.tx_rate / 1000) : null);
+				const rxMbps = picked.rx && picked.rx.rate ? Math.round(picked.rx.rate / 1000) : (picked.rx_rate ? Math.round(picked.rx_rate / 1000) : null);
+				const rateStr = (txMbps || rxMbps) ? ((rxMbps || '—') + '/' + (txMbps || '—') + ' Mbps') : '';
+				latestReading = {
+					mac: selectedMac,
+					signal: picked.signal,
+					band: meta.band || '',
+					ssid: meta.ssid || '',
+					bssid: meta.bssid || '',
+					rate: rateStr
+				};
+				const tier = signalTier(picked.signal);
+				statusDbm.innerHTML = picked.signal + '<small>dBm</small>';
+				statusTier.className = 'cb-pill ' + tier.cls;
+				statusTier.textContent = tier.label;
+				statusMeta.textContent = [meta.ssid, meta.band, rateStr, meta.bssid ? 'BSSID ' + meta.bssid : ''].filter(Boolean).join(' · ');
+				if (autoTimer) recordCurrent(true);
+			} catch (e) {
+				statusMeta.textContent = 'Unable to read Wi-Fi stations.';
+			}
+		};
+
+		if (!clientLb) clientSel.addEventListener('change', () => { selectedMac = clientSel.value; sampleOnce(); });
+		logBtn.addEventListener('click', () => recordCurrent(false));
+		clearBtn.addEventListener('click', () => { logs = []; lastBssid = ''; paintLogs(); });
+		autoBtn.addEventListener('click', () => {
+			if (autoTimer) {
+				clearInterval(autoTimer);
+				autoTimer = null;
+				autoBtn.textContent = 'Auto-track: Off';
+				autoBtn.classList.remove('cbi-button-positive');
+			} else {
+				autoTimer = setInterval(sampleOnce, 2500);
+				autoBtn.textContent = 'Auto-track: On (2.5s)';
+				autoBtn.classList.add('cbi-button-positive');
+			}
+		});
+		exportBtn.addEventListener('click', () => {
+			const payload = JSON.stringify({ generated: new Date().toISOString(), samples: logs.map((l) => ({ room: l.room, signal: l.signal, band: l.band, roamed: l.roamed, rate: l.rate, at: l.at })) }, null, 2);
+			const blob = new Blob([payload], { type: 'application/json' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = 'wifi-walk-test.json';
+			a.click();
+			URL.revokeObjectURL(a.href);
+		});
+
+		const close = () => {
+			pollActive = false;
+			if (autoTimer) clearInterval(autoTimer);
+			clearInterval(liveTimer);
+			if (clientLb && typeof clientLb.close === 'function') clientLb.close();
+			document.removeEventListener('keydown', onKey);
+			lockPageScroll(false);
+			scrim.remove();
+			sheet.remove();
+			document.body.classList.remove('cb-sheet-open');
+		};
+		const onKey = (e) => { if (e.key === 'Escape') close(); };
+		closeBtn.addEventListener('click', close);
+		scrim.addEventListener('click', close);
+		trapOverlayScroll(scrim, bodyEl);
+		document.addEventListener('keydown', onKey);
+
+		paintRooms();
+		paintLogs();
+		lockPageScroll(true);
+		document.body.appendChild(scrim);
+		document.body.appendChild(sheet);
+		document.body.classList.add('cb-sheet-open');
+		sampleOnce();
+		const liveTimer = setInterval(sampleOnce, 2500);
+	}
+
+	/* ---- WireGuard Tunnels Card (read-only via luci.wireguard.getWgInstances) ---- */
+	function fmtAge(epochSec) {
+		if (!epochSec || epochSec <= 0) return 'No handshake';
+		const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(epochSec));
+		if (diff < 60) return diff + 's ago';
+		if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+		return Math.floor(diff / 3600) + 'h ago';
+	}
+
+	function decorateCardLinks(root) {
+		const scope = root || document;
+		scope.querySelectorAll('.cb-card-link').forEach((lnk) => {
+			if (lnk.querySelector('.cb-link-arrow')) return;
+			lnk.appendChild(el('span', { class: 'cb-link-arrow', 'aria-hidden': 'true', html: ico('chevron') }));
+		});
+	}
+
+	function mountWireGuard(ctx) {
+		const P = C._edgeProvider;
+		if (!P || typeof P.wireguard !== 'function' || !ctx || !ctx.dash) return;
+		const list = el('ul', { class: 'cb-wg-list' });
+		const vpnLink = (C._edgeUrls && (C._edgeUrls.wireguard || C._edgeUrls.pbr))
+			? el('a', { class: 'cb-card-link', href: C._edgeUrls.wireguard || C._edgeUrls.pbr, text: 'Manage' })
+			: null;
+		const cardEl = el('div', { class: 'cb-card span-12 hidden', id: 'cb-edge-wg-card' }, [
+			el('div', { class: 'cb-card-head' }, [
+				el('h3', { text: 'WireGuard VPN' }),
+				vpnLink
+			]),
+			list
+		]);
+
+		const firstDetail = ctx.dash.querySelector('.cb-clients, .cb-wireless, .cb-interfaces');
+		if (firstDetail) ctx.dash.insertBefore(cardEl, firstDetail);
+		else ctx.dash.appendChild(cardEl);
+		decorateCardLinks(cardEl);
+
+		const paintWg = async () => {
+			if (document.hidden || !document.body.contains(cardEl)) return;
+			try {
+				const raw = await P.wireguard();
+				const entries = (raw && typeof raw === 'object') ? Object.keys(raw).map((k) => Object.assign({ _name: k }, raw[k] || {})) : [];
+				if (!entries.length) {
+					cardEl.classList.add('hidden');
+					return;
+				}
+				cardEl.classList.remove('hidden');
+				list.innerHTML = '';
+				entries.forEach((wg) => {
+					const peers = Array.isArray(wg.peers) ? wg.peers : [];
+					const peer = peers[0] || null;
+					const hs = peer ? Number(peer.latest_handshake || 0) : 0;
+					const ageSec = hs > 0 ? Math.max(0, Math.floor(Date.now() / 1000) - hs) : Infinity;
+					const up = hs > 0 && ageSec < 300;
+					const rx = peer && peer.transfer_rx != null ? ctx.fmt.bytesStr(Number(peer.transfer_rx)) : '0 B';
+					const tx = peer && peer.transfer_tx != null ? ctx.fmt.bytesStr(Number(peer.transfer_tx)) : '0 B';
+					const ep = peer && peer.endpoint ? peer.endpoint : '';
+					const name = wg.name || wg._name || 'wg0';
+					const subParts = [
+						ep ? ep : null,
+						fmtAge(hs),
+						'↓ ' + rx + ' · ↑ ' + tx
+					].filter(Boolean);
+					list.appendChild(el('li', null, [
+						el('div', { class: 'cb-wg-main' }, [
+							el('span', { class: 'cb-wg-title' }, [
+								el('span', { text: name }),
+								el('span', { class: 'cb-pill sm ' + (up ? 'ok' : 'off'), text: up ? 'Connected' : 'Idle' })
+							]),
+							el('span', { class: 'cb-wg-sub cb-mask', text: subParts.join(' · ') })
+						]),
+						el('div', { class: 'cb-wg-aside' }, [
+							peers.length ? el('span', { class: 'cb-card-note', text: peers.length + (peers.length === 1 ? ' peer' : ' peers') }) : null
+						])
+					]));
+				});
+			} catch (e) {
+				cardEl.classList.add('hidden');
+			}
+		};
+
+		paintWg();
+		setInterval(paintWg, 10000);
+	}
+
+	/* ---- Lifecycle hooks called by carbon.js ---- */
+	C._edgeInitShell = function () {
+		applyPrivacy(getStore(PRIVACY_KEY, '0') === '1');
+		const toolbar = document.querySelector('.cb-toolbar');
+		if (!toolbar || document.getElementById('cb-edge-tools')) return;
+
+		const curPal = getStore(PALETTE_KEY, '');
+		const isPriv = document.body.classList.contains('cb-privacy');
+
+		const searchBtn = el('button', {
+			type: 'button', id: 'cb-edge-search', class: 'cb-tool-btn',
+			title: 'Quick Search (Ctrl+K)', 'aria-label': 'Quick Search',
+			onClick: openSearch
+		}, [
+			icoSpan('search'),
+			el('span', { class: 'cb-tool-label', text: 'Search' })
+		]);
+
+		const palBtn = el('button', {
+			type: 'button', id: 'cb-edge-palette', class: 'cb-tool-btn' + (curPal ? ' active' : ''),
+			title: 'Palette: ' + PALETTE_LABEL[curPal] + ' (click to cycle)', 'aria-label': 'Color Palette',
+			onClick: () => {
+				const c = getStore(PALETTE_KEY, '');
+				applyPalette(PALETTES[(PALETTES.indexOf(c) + 1) % PALETTES.length]);
+			}
+		}, [
+			icoSpan('palette'),
+			el('span', { class: 'cb-tool-label', text: PALETTE_LABEL[curPal] })
+		]);
+
+		const privBtn = el('button', {
+			type: 'button', id: 'cb-edge-privacy', class: 'cb-tool-btn' + (isPriv ? ' active' : ''),
+			'aria-pressed': isPriv ? 'true' : 'false',
+			title: isPriv ? 'Privacy mask ON (IPs, MACs, SSIDs blurred)' : 'Privacy mask OFF (click to mask IPs/MACs/SSIDs)',
+			'aria-label': 'Toggle Privacy Mask',
+			onClick: () => applyPrivacy(!document.body.classList.contains('cb-privacy'))
+		}, [
+			icoSpan(isPriv ? 'eyeOff' : 'eye'),
+			el('span', { class: 'cb-tool-label', text: isPriv ? 'Masked' : 'Privacy' })
+		]);
+
+		const box = el('div', { id: 'cb-edge-tools', class: 'cb-edge-tools' }, [searchBtn, palBtn, privBtn]);
+		const appearance = document.getElementById('cb-appearance');
+		if (appearance && appearance.parentNode === toolbar) {
+			toolbar.insertBefore(box, appearance);
+		} else {
+			toolbar.appendChild(box);
+		}
+
+		if (!C._edgeKeyBound) {
+			C._edgeKeyBound = true;
+			document.addEventListener('keydown', (e) => {
+				if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+					e.preventDefault();
+					openSearch();
+				}
+			});
+		}
+	};
+
+	function attachWalkButton(ctx) {
+		const wirelessHead = ctx && ctx.view && ctx.view.wireless && ctx.view.wireless.el
+			? ctx.view.wireless.el.querySelector('.cb-card-head')
+			: null;
+		if (wirelessHead && !wirelessHead.querySelector('.cb-walk-btn')) {
+			const walkBtn = el('button', {
+				type: 'button',
+				class: 'cb-walk-btn',
+				title: 'Open phone-first Wi-Fi Walk Test',
+				onClick: openWalkTest
+			}, [
+				icoSpan('wifi'),
+				el('span', { text: 'Walk Test' })
+			]);
+			const existingLink = wirelessHead.querySelector('.cb-card-link');
+			let actions = wirelessHead.querySelector('.cb-card-actions');
+			if (!actions) {
+				actions = el('div', { class: 'cb-card-actions' });
+				actions.appendChild(walkBtn);
+				if (existingLink) actions.appendChild(existingLink);
+				wirelessHead.appendChild(actions);
+			} else {
+				actions.insertBefore(walkBtn, actions.firstChild);
+			}
+		}
+	}
+
+	C._edgeRender = function (view, dash) {
+		if (C._edgeDash) {
+			C._edgeDash.view = view || C._edgeDash.view;
+			C._edgeDash.dash = dash || C._edgeDash.dash;
+			attachWalkButton(C._edgeDash);
+			decorateCardLinks(C._edgeDash.dash || document);
+		}
+	};
+
+	C._edgeMount = function (ctx) {
+		mountWireGuard(ctx);
+		attachWalkButton(ctx);
+		decorateCardLinks((ctx && ctx.dash) || document);
+	};
+})(window, document);

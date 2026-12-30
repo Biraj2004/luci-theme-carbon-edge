@@ -5,11 +5,11 @@
 
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=Carbon Theme (Apple-style, beginner friendly)
+LUCI_TITLE:=Carbon Edge Theme (Enhanced English LuCI UI)
 LUCI_DEPENDS:=+luci-base +curl +ca-bundle +flock
 LUCI_PKGARCH:=all
 
-PKG_VERSION:=1.2.6
+PKG_VERSION:=1.0.0
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 
@@ -18,12 +18,12 @@ PKG_LICENSE:=Apache-2.0
 CONFIG_LUCI_CSSTIDY:=
 CONFIG_LUCI_JSMIN:=
 
-define Package/luci-theme-carbon/postrm
+define Package/luci-theme-carbon-edge/postrm
 #!/bin/sh
 if [ "$${PKG_UPGRADE}" = 1 ] || [ "$$1" = upgrade ]; then exit 0; fi
 [ -n "$${IPKG_INSTROOT}" ] || {
-	uci -q delete luci.themes.Carbon
-	if [ "$$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon" ]; then
+	uci -q delete luci.themes.CarbonEdge
+	if [ "$$(uci -q get luci.main.mediaurlbase)" = "/luci-static/carbon-edge" ]; then
 		if [ -d /www/luci-static/bootstrap ]; then
 			uci set luci.main.mediaurlbase=/luci-static/bootstrap
 		else
@@ -31,8 +31,8 @@ if [ "$${PKG_UPGRADE}" = 1 ] || [ "$$1" = upgrade ]; then exit 0; fi
 		fi
 	fi
 	uci commit luci
-	rm -f /etc/config/carbon
-	rm -rf /www/luci-static/carbon/custom
+	rm -f /etc/config/carbon_edge
+	rm -rf /www/luci-static/carbon-edge/custom
 	rmdir /www/luci-static/carbon 2>/dev/null
 }
 exit 0

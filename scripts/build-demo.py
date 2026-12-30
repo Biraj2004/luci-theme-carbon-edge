@@ -5,7 +5,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "dist" / "demo"
-THEME_PREFIX = "../htdocs/luci-static/carbon/"
+THEME_PREFIX = "../htdocs/luci-static/carbon-edge/"
 VERSION = (ROOT / "root" / "usr" / "share" / "carbon" / "version").read_text(encoding="utf-8").strip()
 
 

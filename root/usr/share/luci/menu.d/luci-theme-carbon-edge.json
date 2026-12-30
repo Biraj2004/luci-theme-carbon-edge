@@ -1,0 +1,8 @@
+{
+  "admin/system/carbon-edge": {
+    "title": "Carbon Edge Settings",
+    "order": 95,
+    "action": { "type": "view", "path": "system/carbon-edge" },
+    "depends": { "acl": [ "luci-theme-carbon-edge-update" ] }
+  }
+}

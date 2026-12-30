@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carbon navigation regressions</title>
-<link rel="stylesheet" href="../htdocs/luci-static/carbon/carbon.css">
+<link rel="stylesheet" href="../htdocs/luci-static/carbon-edge/carbon.css">
 <script>
 const carbonReady = new Promise((resolve, reject) => {
 	const script = document.createElement('script');
-	script.src = '../htdocs/luci-static/carbon/carbon.js?test=' + Date.now();
+	script.src = '../htdocs/luci-static/carbon-edge/carbon.js?test=' + Date.now();
 	script.onload = resolve; script.onerror = reject; document.head.append(script);
 });
 </script>

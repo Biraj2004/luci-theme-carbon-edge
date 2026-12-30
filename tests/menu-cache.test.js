@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 
 function fixture({ stamp, memory = false, fail = false } = {}) {
 	const oldMenu = { title: 'Carbon Update' };

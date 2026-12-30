@@ -119,3 +119,60 @@
 	color-scheme: dark;
 }
 
+/* Carbon Edge palettes: OLED Black (pure dark surfaces) & Nord */
+:root[data-darkmode="true"][data-palette="oled"] {
+	--cb-bg: #000000;
+	--cb-card: rgba(12, 12, 15, .92);
+	--cb-card-solid: #0a0a0d;
+	--cb-card-2: rgba(255, 255, 255, .04);
+	--cb-card-edge: rgba(255, 255, 255, .10);
+	--cb-field: rgba(255, 255, 255, .06);
+	--cb-btn-bg: rgba(255, 255, 255, .08);
+	--cb-toolbar: rgba(0, 0, 0, .82);
+	--cb-popover: rgba(16, 16, 20, .95);
+	--cb-glass: rgba(8, 8, 12, .78);
+	--cb-glass-solid: #050507;
+	--cb-glass-edge: rgba(255, 255, 255, .10);
+}
+
+:root[data-palette="nord"] {
+	--cb-accent: #5e81ac;
+	--cb-accent-strong: #4c6a92;
+	--cb-accent-t: rgba(94, 129, 172, .14);
+	--cb-focus: rgba(94, 129, 172, .28);
+	--cb-bg: #eceff4;
+	--cb-card: rgba(255, 255, 255, .86);
+	--cb-card-solid: #f8fafc;
+	--cb-text: #2e3440;
+	--cb-text-2: rgba(46, 52, 64, .66);
+	--cb-toolbar: rgba(236, 239, 244, .78);
+	--cb-glass: rgba(248, 250, 252, .68);
+	--cb-glass-solid: #e5e9f0;
+}
+
+:root[data-darkmode="true"][data-palette="nord"] {
+	--cb-accent: #88c0d0;
+	--cb-accent-strong: #a3d4e0;
+	--cb-accent-t: rgba(136, 192, 208, .16);
+	--cb-focus: rgba(136, 192, 208, .30);
+	--cb-on-accent: #1d222b;
+	--cb-blue: #81a1c1;
+	--cb-green: #a3be8c;
+	--cb-orange: #ebcb8b;
+	--cb-red: #bf616a;
+	--cb-purple: #b48ead;
+	--cb-teal: #8fbcbb;
+	--cb-bg: #242933;
+	--cb-card: rgba(46, 52, 64, .84);
+	--cb-card-solid: #2e3440;
+	--cb-card-edge: rgba(216, 222, 233, .09);
+	--cb-field: rgba(59, 66, 82, .72);
+	--cb-btn-bg: rgba(67, 76, 94, .65);
+	--cb-text: #eceff4;
+	--cb-text-2: rgba(229, 233, 240, .68);
+	--cb-toolbar: rgba(36, 41, 51, .78);
+	--cb-popover: rgba(46, 52, 64, .94);
+	--cb-glass: rgba(46, 52, 64, .66);
+	--cb-glass-solid: #2e3440;
+}
+

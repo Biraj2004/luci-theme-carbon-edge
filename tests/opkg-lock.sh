@@ -10,7 +10,7 @@ mkdir "$probe/bin" "$probe/state"
 
 # Exercise the production wrapper with real flock and an external opkg stand-in.
 # The stand-in holds a mock native lock long enough for concurrent calls to meet.
-sed -n '/^opkg_call() (/,/^)/p' "$repo/root/usr/libexec/rpcd/luci.carbon_update" > "$probe/function.sh"
+sed -n '/^opkg_call() (/,/^)/p' "$repo/root/usr/libexec/rpcd/luci.carbon_edge_update" > "$probe/function.sh"
 test -s "$probe/function.sh"
 cat > "$probe/bin/opkg" <<'EOF'
 #!/bin/sh

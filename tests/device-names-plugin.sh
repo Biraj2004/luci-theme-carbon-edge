@@ -1,10 +1,10 @@
 #!/bin/sh
 # Syntax/bytecode check and stubbed behavioral tests for the ucode rpcd plugin
-# root/usr/share/rpcd/ucode/luci.carbon_names (run inside OpenWrt containers).
+# root/usr/share/rpcd/ucode/luci.carbon_edge_names (run inside OpenWrt containers).
 set -eu
 
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-PLUGIN="$repo/root/usr/share/rpcd/ucode/luci.carbon_names"
+PLUGIN="$repo/root/usr/share/rpcd/ucode/luci.carbon_edge_names"
 
 fail() {
 	echo "FAIL: $*" >&2
@@ -29,7 +29,7 @@ if (type(global.__dn_fs) != 'object')
 export const state = global.__dn_fs;
 
 export function access(path) {
-	if (path == '/var/run/uci/carbon')
+	if (path == '/var/run/uci/carbon_edge')
 		return state.override;
 
 	return (path in state.files);
@@ -83,7 +83,7 @@ export function cursor() {
 
 	return {
 		load: (cfg) => {
-			if (state.load_fail || cfg != '/etc/config/carbon')
+			if (state.load_fail || cfg != '/etc/config/carbon_edge')
 				return false;
 
 			staged = clone_sections();
@@ -92,7 +92,7 @@ export function cursor() {
 		},
 
 		foreach: (cfg, stype, cb) => {
-			if (cfg != 'carbon' || !staged)
+			if (cfg != 'carbon_edge' || !staged)
 				return;
 
 			for (let sid in [ ...staged_order ]) {
@@ -110,7 +110,7 @@ export function cursor() {
 		},
 
 		set: (cfg, sid, opt, val) => {
-			if (cfg != 'carbon' || !staged)
+			if (cfg != 'carbon_edge' || !staged)
 				return false;
 
 			if (val == null) {
@@ -129,7 +129,7 @@ export function cursor() {
 		},
 
 		delete: (cfg, sid, opt) => {
-			if (cfg != 'carbon' || !staged || !(sid in staged))
+			if (cfg != 'carbon_edge' || !staged || !(sid in staged))
 				return false;
 
 			if (opt == null) {
@@ -143,13 +143,13 @@ export function cursor() {
 		},
 
 		commit: (cfg) => {
-			if (state.commit_fail || cfg != 'carbon' || !staged)
+			if (state.commit_fail || cfg != 'carbon_edge' || !staged)
 				return false;
 
 			state.sections = staged;
 			state.order = staged_order;
 			state.commits++;
-			fs_state.files['/etc/config/carbon'] = sprintf('rev-%d', state.commits);
+			fs_state.files['/etc/config/carbon_edge'] = sprintf('rev-%d', state.commits);
 			return true;
 		}
 	};
@@ -178,19 +178,19 @@ const fn = loadfile(ARGV[0], {
 	raw_mode: true,
 	module_search_path: [ ARGV[1] + '/*.uc' ]
 });
-check(type(fn) == 'function', 'loadfile compiled luci.carbon_names');
+check(type(fn) == 'function', 'loadfile compiled luci.carbon_edge_names');
 
 const reg = fn();
-check(type(reg) == 'object' && type(reg['luci.carbon_names']) == 'object', 'exports luci.carbon_names');
-const m = reg['luci.carbon_names'];
+check(type(reg) == 'object' && type(reg['luci.carbon_edge_names']) == 'object', 'exports luci.carbon_edge_names');
+const m = reg['luci.carbon_edge_names'];
 
 // 1. Missing config returns empty list cleanly, and delete/reset do not create an empty file
 let r = m.list.call();
 check(r.count == 0 && r.max == 256 && length(keys(r.devices)) == 0, 'missing file returns empty list');
 r = m.set.call({ args: { mac: '02:11:22:33:44:55', name: '', type: '' } });
-check(r.ok && r.op == 'none' && r.count == 0 && !('/etc/config/carbon' in fs_state.files), 'delete on missing file does not create config');
+check(r.ok && r.op == 'none' && r.count == 0 && !('/etc/config/carbon_edge' in fs_state.files), 'delete on missing file does not create config');
 r = m.reset.call();
-check(r.ok && r.count == 0 && !('/etc/config/carbon' in fs_state.files), 'reset on missing file does not create config');
+check(r.ok && r.count == 0 && !('/etc/config/carbon_edge' in fs_state.files), 'reset on missing file does not create config');
 
 // 2. Add UTF-8 Chinese name + icon (creates missing config file cleanly)
 r = m.set.call({ args: { mac: 'AA-BB-CC-DD-EE-FF', name: '  客厅\u3000Apple   TV ', type: 'tv' } });
@@ -230,7 +230,7 @@ check(m.set.call({ args: { mac: '02:11:22:33:44:55', name: 'ok', type: 'spaceshi
 // 7. Concurrent file modification retries cleanly
 let bumped = 0;
 fs_state.on_read = (p) => {
-	if (p == '/etc/config/carbon' && bumped == 1) {
+	if (p == '/etc/config/carbon_edge' && bumped == 1) {
 		fs_state.files[p] = 'concurrent-bump';
 	}
 	bumped++;
@@ -275,4 +275,4 @@ EOF
 
 out=$(ucode -L "$TMP/*.uc" "$TMP/harness.uc" "$PLUGIN" "$TMP")
 [ "$out" = "OK" ] || fail "unexpected output: $out"
-echo "luci.carbon_names ucode plugin tests passed"
+echo "luci.carbon_edge_names ucode plugin tests passed"

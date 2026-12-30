@@ -17,13 +17,42 @@ body.cb-login {
 .cb-login-wrap { width: 100%; max-width: 380px; }
 .cb-login-brand { text-align: center; margin-bottom: 22px; }
 .cb-login-logo {
+	display: block;
+	margin: 0 auto;
 	width: 72px;
 	height: 72px;
 	border-radius: 25%;
 	box-shadow: 0 12px 30px -8px rgba(79, 91, 234, .55);
 }
 .cb-login-logo[data-custom] { object-fit: contain; box-shadow: none; }
-.cb-login-brand h1 { margin: 16px 0 0; font-size: 24px; font-weight: 700; }
+.cb-login-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 12px auto 0;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var(--cb-accent-t);
+	color: var(--cb-accent-strong);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+.cb-login-brand h1 { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
+.cb-login-model { margin: 4px 0 0; color: var(--cb-text-2); font-size: 13px; font-weight: 500; }
+.cb-login-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: -4px 0 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--cb-sep);
+	color: var(--cb-text-2);
+	font-size: 11.5px;
+	font-weight: 500;
+}
 
 .cb-login-card {
 	padding: 22px 22px 18px;

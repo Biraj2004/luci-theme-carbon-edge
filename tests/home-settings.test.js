@@ -8,7 +8,7 @@ const getChildren = node => Object.entries(node?.children || {})
 	.filter(([, child]) => child.satisfied !== false)
 	.map(([name, child]) => ({ ...child, name }))
 	.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
-const homeFile = 'htdocs/luci-static/resources/carbon/home.js';
+const homeFile = 'htdocs/luci-static/resources/carbon-edge/home.js';
 const home = vm.runInNewContext('(function(){' + fs.readFileSync(homeFile, 'utf8') + '})()', {
 	baseclass: { extend: value => value }, ui: { menu: { getChildren } }
 });
@@ -64,17 +64,17 @@ function settings({ tree = menu({ dashboard: custom }), enabled = false, content
 			}
 		}
 	} : {};
-	const source = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-update.js', 'utf8');
+	const source = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-edge.js', 'utf8');
 	const subject = new Function('view', 'rpc', 'poll', 'ui', 'markdown', 'home', 'document', 'E', 'L', 'window', '_', source)(
 		{ extend: value => value }, { declare: spec => async (...args) => {
 			if (spec.method === 'status') return { default_home: enabled, content_width: contentWidth };
-			if (spec.object === 'luci.carbon_names' && spec.method === 'list')
+			if (spec.object === 'luci.carbon_edge_names' && spec.method === 'list')
 				return { devices: deviceNames, count: Object.keys(deviceNames).length, max: 256 };
 			writes.push([spec.method, ...args]);
 			if (failure instanceof Error) throw failure;
 			if (failure) return { error: failure };
 			if (spec.method === 'set_content_width') return { content_width: args[0] === 'full' ? 'full' : 'standard' };
-			if (spec.object === 'luci.carbon_names' && spec.method === 'reset') return { ok: true, count: 0 };
+			if (spec.object === 'luci.carbon_edge_names' && spec.method === 'reset') return { ok: true, count: 0 };
 			return { default_home: args[0] === '1' };
 		} }, { add() {} }, { menu: { load: async () => tree } }, { render: s => s }, home,
 		{ querySelectorAll: () => [], documentElement }, E, { hasViewPermission: () => writable }, win, s => s

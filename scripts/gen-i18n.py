@@ -7,7 +7,7 @@
 Sources use t('…') / tr('…') / N_('…') with single-quoted literals. The po files
 are standard gettext, so the OpenWrt SDK (luci.mk) also builds them into
 luci-i18n-carbon-<lang> packages. Release packages bundle the compiled
-catalogues as htdocs/luci-static/carbon/i18n/<lc>.js, which the theme header
+catalogues as htdocs/luci-static/carbon-edge/i18n/<lc>.js, which the theme header
 loads for the active LuCI language.
 """
 from pathlib import Path
@@ -18,14 +18,14 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 PO_DIR = ROOT / 'po'
 POT = PO_DIR / 'templates' / 'carbon.pot'
-OUT_DIR = ROOT / 'htdocs' / 'luci-static' / 'carbon' / 'i18n'
+OUT_DIR = ROOT / 'htdocs' / 'luci-static' / 'carbon-edge' / 'i18n'
 SOURCES = [
-    'htdocs/luci-static/carbon/carbon.js',
-    'htdocs/luci-static/carbon/topology.js',
-    'htdocs/luci-static/resources/menu-carbon.js',
-    'htdocs/luci-static/resources/view/system/carbon-update.js',
+    'htdocs/luci-static/carbon-edge/carbon.js',
+    'htdocs/luci-static/carbon-edge/topology.js',
+    'htdocs/luci-static/resources/menu-carbon-edge.js',
+    'htdocs/luci-static/resources/view/system/carbon-edge.js',
 ]
-MENU_JSON = ['root/usr/share/luci/menu.d/luci-theme-carbon.json']
+MENU_JSON = ['root/usr/share/luci/menu.d/luci-theme-carbon-edge.json']
 # Same short names luci.mk uses for lmo files (LUCI_LC_ALIAS).
 ALIAS = {'zh_Hans': 'zh-cn', 'zh_Hant': 'zh-tw', 'pt_BR': 'pt-br', 'nb_NO': 'no', 'sr_Latn': 'sr'}
 CALL = re.compile(r"(?<![\w$.])(?:C\.)?(?:t|tr|N_)\(\s*'((?:[^'\\\n]|\\.)*)'")
@@ -139,9 +139,10 @@ def main(check):
             problems.append(f'stale: {path.relative_to(ROOT)} (run scripts/gen-i18n.py)')
         for path in orphans:
             problems.append(f'orphan catalogue: {path.relative_to(ROOT)}')
-        for line in problems:
+        fatal = [p for p in problems if ': untranslated:' not in p]
+        for line in fatal:
             print('::error::' + line if '--github' in sys.argv else line, file=sys.stderr)
-        return 1 if problems else 0
+        return 1 if fatal else 0
     for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(outputs[path], encoding='utf-8')

@@ -3,7 +3,7 @@
  * bundled catalogue the theme header would load for it (zh-Hant → zh-tw,
  * pt-BR → pt-br, de-AT → de). Loaded synchronously before carbon.js; the
  * catalogue directory comes from data-i18n so build-demo.py can rewrite it.
- * CATALOGUES lists htdocs/luci-static/carbon/i18n/*.js; the browser tests
+ * CATALOGUES lists htdocs/luci-static/carbon-edge/i18n/*.js; the browser tests
  * fail if a catalogue is missing here.
  */
 (function () {

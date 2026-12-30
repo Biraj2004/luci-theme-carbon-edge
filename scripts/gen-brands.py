@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate htdocs/luci-static/carbon/brands.js — brand icons + device
+Generate htdocs/luci-static/carbon-edge/brands.js — brand icons + device
 recognition data for the dashboard's "Connected Devices" list.
 
 Sources (downloaded into a cache dir, nothing is executed from them):
@@ -22,7 +22,7 @@ SI_BASE = f"https://cdn.jsdelivr.net/npm/simple-icons@{SI_VERSION}"
 OUI_URL = "https://standards-oui.ieee.org/oui/oui.csv"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "htdocs", "luci-static", "carbon", "brands.js")
+OUT = os.path.join(ROOT, "htdocs", "luci-static", "carbon-edge", "brands.js")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, ".cache", "brands")
 
 # key: (display name, avatar style, OUI organisation regex or None)
@@ -68,6 +68,32 @@ BRANDS = {
     "hisense":     ("Hisense",      ("mono", "H", "#00A99D"),                r"Hisense"),
     "midea":       ("Midea",        ("mono", "M", "#03B0EF"),                r"Midea (Group|Air|Electric)"),
     "haier":       ("Haier",        ("mono", "H", "#005AAB"),                r"Haier"),
+    # India-focused & extended global coverage (Carbon Edge)
+    "jio":         ("Jio",          ("icon", "jio", "#0A2885"),              r"Reliance Jio|Jio Platforms|JIO"),
+    "airtel":      ("Airtel",       ("icon", "airtel", "#E40000"),           r"Bharti Airtel|Airtel"),
+    "motorola":    ("Motorola",     ("icon", "motorola", "#5C92FA"),         r"Motorola Mobility|Motorola Solutions|^Motorola"),
+    "nothing":     ("Nothing",      ("mono", "N", "INV"),                    r"Nothing Technology"),
+    "nokia":       ("Nokia",        ("icon", "nokia", "#005AFF"),            r"HMD Global|^Nokia"),
+    "boat":        ("boAt",         ("icon", "boat", "#FF0000"),             r"Imagine Marketing"),
+    "noise":       ("Noise",        ("mono", "N", "#111111", "#ffffff"),     None),
+    "acer":        ("Acer",         ("icon", "acer", "#83B81A"),             r"^Acer Inc|^Acer "),
+    "msi":         ("MSI",          ("icon", "msi", "#FF0000"),              r"Micro-Star|MICRO-STAR"),
+    "glinet":      ("GL.iNet",      ("mono", "G", "#0073E6"),                r"GL Technologies"),
+    "netgear":     ("NETGEAR",      ("icon", "netgear", "INV"),              r"^NETGEAR"),
+    "dlink":       ("D-Link",       ("mono", "D", "#0077C8"),                r"D-Link"),
+    "tenda":       ("Tenda",        ("mono", "T", "#FF6600"),                r"Tenda Technology|Shenzhen Tenda"),
+    "mercusys":    ("Mercusys",     ("mono", "M", "#E60012"),                r"MERCUSYS"),
+    "mikrotik":    ("MikroTik",     ("icon", "mikrotik", "#293239"),         r"Routerboard\.com|MikroTik"),
+    "hikvision":   ("Hikvision",    ("glyph", "camera", "#D71920"),          r"Hangzhou Hikvision|Hikvision"),
+    "dahua":       ("Dahua",        ("glyph", "camera", "#E60012"),          r"Zhejiang Dahua|Dahua"),
+    "epson":       ("Epson",        ("icon", "epson", "#003399"),            r"Seiko Epson|EPSON"),
+    "canon":       ("Canon",        ("glyph", "printer", "#BC0024"),         r"^CANON INC|^Canon "),
+    "brother":     ("Brother",      ("glyph", "printer", "#0D2EA0"),         r"Brother Industries"),
+    "panasonic":   ("Panasonic",    ("icon", "panasonic", "#0041C0"),        r"Panasonic"),
+    "sonos":       ("Sonos",        ("icon", "sonos", "INV"),                r"^Sonos"),
+    "qnap":        ("QNAP",         ("icon", "qnap", "#0066B3"),             r"QNAP Systems"),
+    "shelly":      ("Shelly",       ("icon", "shelly", "#0095D9"),           r"Allterco|Shelly"),
+    "tuya":        ("Tuya",         ("glyph", "iot", "#FF4800"),             r"Tuya Smart|Hangzhou Tuya"),
     # Wi-Fi chip vendors: no brand shown, only a "computer" hint
     "_pc":         (None,           ("glyph", "pc", None),                   r"^Intel Corporate|^Liteon|^AzureWave|^Realtek"),
 }
@@ -100,10 +126,13 @@ HOST_RULES = [
     (r"dell|xps|inspiron|latitude|optiplex", "dell", "pc"),
     (r"^hp[-_]|hewlett|laserjet|deskjet|officejet|envy|pavilion|elitebook", "hp", None),
     (r"asus|rog-|zenbook|vivobook", "asus", None),
-    (r"tp-?link|^tl-|deco", "tplink", None),
+    (r"tp-?link|^tl-|deco|archer", "tplink", None),
     (r"raspberry|^rpi|raspi", "raspberrypi", "pc"),
     (r"synology|diskstation|^ds\d{3}", "synology", "nas"),
+    (r"qnap", "qnap", "nas"),
     (r"^esp[-_]|esp32|esp8266|tasmota|espressif", "espressif", "iot"),
+    (r"shelly", "shelly", "iot"),
+    (r"tuya|smartlife", "tuya", "iot"),
     (r"lgwebos|^lg[-_]", "lg", "tv"),
     (r"roku", "roku", "tv"),
     (r"dji", "dji", None),
@@ -113,7 +142,29 @@ HOST_RULES = [
     (r"tcl", "tcl", "tv"),
     (r"midea", "midea", "iot"),
     (r"haier", "haier", "iot"),
+    (r"panasonic", "panasonic", "tv"),
     (r"zte", "zte", None),
+    (r"jio|jidu|jiostb|jiocentrum|airfiber", "jio", None),
+    (r"airtel|xstream", "airtel", None),
+    (r"motorola|\bmoto[-_ ]", "motorola", "phone"),
+    (r"nothing[-_ ]?phone|\bphone\s*\([123]a?\)|\bcmf\b", "nothing", "phone"),
+    (r"nokia|\bhmd\b", "nokia", "phone"),
+    (r"\bboat\b|airdopes", "boat", "speaker"),
+    (r"colorfit|\bnoise[-_ ]", "noise", "iot"),
+    (r"acer|nitro|predator|aspire", "acer", "pc"),
+    (r"\bmsi\b|katana|stealth", "msi", "pc"),
+    (r"gl-?mt\d+|gl-?ax\d+|glinet|flint", "glinet", None),
+    (r"netgear|orbi|nighthawk", "netgear", None),
+    (r"d-?link|^dir-|^dap-", "dlink", None),
+    (r"tenda", "tenda", None),
+    (r"mercusys", "mercusys", None),
+    (r"mikrotik|routeros", "mikrotik", None),
+    (r"hikvision", "hikvision", "camera"),
+    (r"dahua", "dahua", "camera"),
+    (r"epson", "epson", "printer"),
+    (r"canon", "canon", "printer"),
+    (r"brother", "brother", "printer"),
+    (r"sonos", "sonos", "speaker"),
     (r"^android|android-", "android", "phone"),
     # brandless device types
     (r"printer|epson|canon|brother", None, "printer"),

@@ -29,7 +29,7 @@ test('a bilingual release reads English start to finish, then Simplified Chinese
 	const [en, zh] = r.stdout.split('\n---\n');
 	assert.doesNotMatch(en, /[一-鿿]/, 'no Chinese in the English section');
 	assert.match(zh, /[一-鿿]/);
-	assert.match(r.stdout, /github\.com\/someone\/fork\/releases\/latest\/download\/carbon-install\.sh/);
+	assert.match(r.stdout, /github\.com\/someone\/fork\/releases\/latest\/download\/carbon-edge-install\.sh/);
 	assert.doesNotMatch(r.stdout, /@REPOSITORY@/);
 });
 

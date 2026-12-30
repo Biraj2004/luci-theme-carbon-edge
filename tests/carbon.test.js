@@ -7,10 +7,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('htdocs/luci-static/carbon/carbon.js', 'utf8');
-const brands = fs.readFileSync('htdocs/luci-static/carbon/brands.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+const brands = fs.readFileSync('htdocs/luci-static/carbon-edge/brands.js', 'utf8');
 
-function load({ lang = 'en', src = '/luci-static/carbon/carbon.js?v=1.2.3-r4', catalogue = null, luciTr = null, location, storage = null } = {}) {
+function load({ lang = 'en', src = '/luci-static/carbon-edge/carbon.js?v=1.2.3-r4', catalogue = null, luciTr = null, location, storage = null } = {}) {
 	const classes = new Set();
 	const element = () => ({
 		setAttribute() {}, getAttribute: () => null, classList: { toggle() {}, contains: () => false, add() {}, remove() {} },
@@ -45,7 +45,7 @@ function load({ lang = 'en', src = '/luci-static/carbon/carbon.js?v=1.2.3-r4', c
 
 test('version comes from the ?v= parameter the theme header adds', () => {
 	assert.equal(load().version, '1.2.3-r4');
-	assert.equal(load({ src: '/luci-static/carbon/carbon.js' }).version, 'dev');
+	assert.equal(load({ src: '/luci-static/carbon-edge/carbon.js' }).version, 'dev');
 	assert.equal(load({ src: '/x/carbon.js?v=<script>' }).version, 'dev');
 });
 
@@ -704,7 +704,7 @@ test('inline hero logo stays in sync with logo.svg and uses unique defs IDs per 
 	const C = load();
 	const first = C.logo();
 	const second = C.logo();
-	const file = fs.readFileSync('htdocs/luci-static/carbon/logo.svg', 'utf8').trim();
+	const file = fs.readFileSync('htdocs/luci-static/carbon-edge/logo.svg', 'utf8').trim();
 	const ids = (svg) => [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 	const refs = (svg) => [...svg.matchAll(/\burl\(#([^)]+)\)/g)].map((m) => m[1]);
 	const normalize = (svg) => svg
@@ -974,7 +974,7 @@ test('simpleMenu validates paths, resolves defaults and opkg/package-manager ali
 		'admin/status/overview': { path: 'admin/status/overview', title: 'Overview' },
 		'admin/network/network': { path: 'admin/network/network', title: 'Interfaces' },
 		'admin/system/opkg': { path: 'admin/system/opkg', title: 'Software' },
-		'admin/system/carbon-update': { path: 'admin/system/carbon-update', title: 'Carbon Theme Settings' },
+		'admin/system/carbon-edge': { path: 'admin/system/carbon-edge', title: 'Carbon Theme Settings' },
 		'admin/system/admin': { path: 'admin/system/admin', title: 'Administration' },
 		'admin/system/flash': { path: 'admin/system/flash', title: 'Backup / Flash Firmware' },
 		'admin/system/reboot': { path: 'admin/system/reboot', title: 'Reboot' }
@@ -982,7 +982,7 @@ test('simpleMenu validates paths, resolves defaults and opkg/package-manager ali
 	const def24 = plain(M.defaultConfig(known24, 'admin'));
 	assert.deepEqual(def24, {
 		common: ['status/overview', 'network/network'],
-		system: ['system/opkg', 'system/carbon-update', 'system/admin', 'system/flash', 'system/reboot']
+		system: ['system/opkg', 'system/carbon-edge', 'system/admin', 'system/flash', 'system/reboot']
 	});
 	assert.equal(M.isDefault(def24, known24, 'admin'), true);
 	assert.equal(M.isDefault({ common: ['status/overview'], system: def24.system }, known24, 'admin'), false);
@@ -1028,7 +1028,7 @@ test('simpleMenu validates paths, resolves defaults and opkg/package-manager ali
 	assert.equal(M.parseAttr('bogus=status/overview'), null);
 });
 
-const topologySource = fs.readFileSync('htdocs/luci-static/carbon/topology.js', 'utf8');
+const topologySource = fs.readFileSync('htdocs/luci-static/carbon-edge/topology.js', 'utf8');
 
 function createDashboardEnv({ withTopology = true, reducedMotion = false } = {}) {
 	let nowMs = 1000000;
@@ -1272,7 +1272,7 @@ function createDashboardEnv({ withTopology = true, reducedMotion = false } = {})
 	};
 
 	const document = {
-		currentScript: { src: '/luci-static/carbon/carbon.js?v=1.5.0' },
+		currentScript: { src: '/luci-static/carbon-edge/carbon.js?v=1.5.0' },
 		documentElement: docEl,
 		body,
 		head,
@@ -1442,7 +1442,7 @@ test('Dashboard.mount backs off topology backend for 60s on ubus denied/not-foun
 		topologyWired: () => {
 			wiredCalls++;
 			return failBackend
-				? Promise.reject(new Error('RPC call to luci.carbon_topology/wired failed with ubus code 6: Access denied'))
+				? Promise.reject(new Error('RPC call to luci.carbon_edge_topology/wired failed with ubus code 6: Access denied'))
 				: Promise.resolve({ hosts: [{ mac: 'e4:c7:67:12:7d:c4', port: 'lan1', bridge: 'br-lan', seen: 1 }], crowded: false });
 		},
 		topologyRoutes: () => {

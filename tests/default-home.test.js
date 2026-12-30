@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 
 function fixture({ pathname, initialPath = pathname, dispatched = 'admin/dashboard', overview = true, enabled = false, base = '/cgi-bin/luci' }) {
 	const navigations = [], brand = { href: base + '/' };

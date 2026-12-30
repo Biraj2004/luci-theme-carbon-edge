@@ -1,0 +1,18 @@
+{
+  "luci-theme-carbon-edge-update": {
+    "description": "Carbon theme settings: check releases, install verified theme updates, choose a download mirror and set a custom logo",
+    "read": {
+      "ubus": {
+        "luci.carbon_edge_update": [ "status", "check" ],
+        "luci.carbon_edge_names": [ "list" ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "luci.carbon_edge_update": [ "upgrade", "configure", "logo", "set_default_home", "set_content_width", "set_dashboard", "set_simple_menu" ],
+        "luci.carbon_edge_names": [ "set", "reset" ]
+      },
+      "file": { "/tmp/carbon-edge-logo.upload": [ "write" ] }
+    }
+  }
+}

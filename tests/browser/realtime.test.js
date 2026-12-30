@@ -20,8 +20,8 @@ const fixture = (name) => fs.readFileSync(path.join(ROOT, 'tests/fixtures/luci-r
 let server, base, browser;
 
 test.before(async () => {
-	const source = fs.readFileSync(path.join(ROOT, 'htdocs/luci-static/carbon/carbon.js'), 'utf8');
-	const css = fs.readFileSync(path.join(ROOT, 'htdocs/luci-static/carbon/carbon.css'), 'utf8');
+	const source = fs.readFileSync(path.join(ROOT, 'htdocs/luci-static/carbon-edge/carbon.js'), 'utf8');
+	const css = fs.readFileSync(path.join(ROOT, 'htdocs/luci-static/carbon-edge/carbon.css'), 'utf8');
 	const minified = (await transform(source, { minify: true, loader: 'js' })).code;
 	server = http.createServer((req, res) => {
 		const url = new URL(req.url, 'http://localhost');
