@@ -586,13 +586,27 @@
 		if (document.body) attach();
 		else document.addEventListener('DOMContentLoaded', attach, { once: true });
 
-		const SCROLLER_SEL = '.cb-sidebar .cb-nav, .cb-sheet-body, .cb-dev-dialog-body, .cb-cmd-list, #modal_overlay .modal, pre, textarea, ul.dropdown';
+		const OVERLAY_PANEL_SEL = '#modal_overlay, .cb-sidebar, .cb-sheet, .cb-dev-dialog, #cb-cmd-modal';
 		function canScrollInner(el, dy) {
 			if (!el) return false;
 			if (el.scrollHeight <= el.clientHeight + 1) return false;
 			if (dy < 0 && el.scrollTop <= 0) return false;
 			if (dy > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) return false;
 			return true;
+		}
+		function hasScrollableAncestor(target, dy) {
+			const panel = target && target.closest ? target.closest(OVERLAY_PANEL_SEL) : null;
+			if (!panel) return false;
+			if (panel.matches('.cb-sidebar') && document.body && !document.body.classList.contains('cb-nav-open')) return false;
+			for (let cur = target; cur && cur !== document.documentElement; cur = cur.parentElement) {
+				if (cur.nodeType === 1) {
+					const st = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(cur) : null;
+					const ov = st ? st.overflowY : '';
+					if ((ov === 'auto' || ov === 'scroll' || ov === 'overlay') && canScrollInner(cur, dy)) return true;
+				}
+				if (cur === panel) break;
+			}
+			return false;
 		}
 		let touchStartY = 0;
 		document.addEventListener('touchstart', (e) => {
@@ -601,21 +615,17 @@
 		document.addEventListener('touchmove', (e) => {
 			if (!overlayLocked) return;
 			const target = e.target && e.target.nodeType === 1 ? e.target : null;
-			const inner = target && target.closest(SCROLLER_SEL);
-			if (!inner) {
-				if (e.cancelable) e.preventDefault();
-				return;
-			}
 			const dy = e.touches && e.touches.length === 1 ? (touchStartY - e.touches[0].clientY) : 0;
-			if (dy !== 0 && !canScrollInner(inner, dy) && e.cancelable) e.preventDefault();
+			if (dy === 0) {
+				const panel = target && target.closest ? target.closest(OVERLAY_PANEL_SEL) : null;
+				if (panel) return;
+			}
+			if (!hasScrollableAncestor(target, dy) && e.cancelable) e.preventDefault();
 		}, { passive: false });
 		document.addEventListener('wheel', (e) => {
 			if (!overlayLocked) return;
 			const target = e.target && e.target.nodeType === 1 ? e.target : null;
-			const inner = target && target.closest(SCROLLER_SEL);
-			if (!inner || !canScrollInner(inner, e.deltaY)) {
-				if (e.cancelable) e.preventDefault();
-			}
+			if (!hasScrollableAncestor(target, e.deltaY) && e.cancelable) e.preventDefault();
 		}, { passive: false });
 	})();
 

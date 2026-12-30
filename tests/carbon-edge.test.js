@@ -19,6 +19,9 @@ test('brands.js preserves core brands and adds Indian and global coverage', () =
 test('header.ut, footer.ut, and settings page include Carbon Edge identity and upstream credit', () => {
 	const hdr = fs.readFileSync('ucode/template/themes/carbon-edge/header.ut', 'utf8');
 	const ftr = fs.readFileSync('ucode/template/themes/carbon-edge/footer.ut', 'utf8');
+	const loginCss = fs.readFileSync('styles/04-login.css', 'utf8');
+	assert.match(loginCss, /height:\s*100dvh/);
+	assert.match(loginCss, /body\.cb-login[\s\S]*overflow:\s*hidden/);
 	const view = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-edge.js', 'utf8');
 	const menu = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 	assert.match(hdr, /cb-login-badge">Carbon Edge<\/div>/);
@@ -59,6 +62,7 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.match(cssSrc, /\.table \+ \.right/);
 	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return \(isStaticPreview\(\)\s*&&\s*!\(typeof window !== 'undefined' && window\.CarbonDemoDefaultOled\)\)\s*\?\s*'default'\s*:\s*'oled';\s*\}/);
 	assert.match(edgeSrc, /syncOverlayLock/);
+	assert.match(edgeSrc, /hasScrollableAncestor/);
 	assert.match(builtCss, /\.cb-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
 	assert.match(builtCss, /\.cb-sheet-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
 	assert.match(demoScript, /CarbonDemoDefaultOled\s*=\s*true/);

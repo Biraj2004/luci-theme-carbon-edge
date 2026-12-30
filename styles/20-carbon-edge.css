@@ -667,13 +667,14 @@ html {
 	}
 }
 
-/* Unified mobile, tablet & modal/popup polish for Carbon Edge */
-.cb-sheet .cb-sheet-body,
-#modal_overlay {
+/* Keep background scrollbars hidden on lock while inner modal/sheet containers scroll cleanly */
+.cb-sheet .cb-sheet-body {
 	scrollbar-width: none;
 	-ms-overflow-style: none;
 }
-#modal_overlay::-webkit-scrollbar { display: none; width: 0; height: 0; }
+#modal_overlay {
+	scrollbar-width: thin;
+}
 .cb-walk-live .cb-wg-sub {
 	white-space: normal;
 	overflow: visible;

@@ -30,7 +30,7 @@ body.modal-overlay-active #modal_overlay { opacity: 1; visibility: visible; }
 	max-width: 600px;
 	min-width: 270px;
 	min-height: 32px;
-	margin: 9vh auto 5vh;
+	margin: clamp(16px, 5vh, 64px) auto;
 	padding: 22px 24px 18px;
 	border-radius: 20px;
 	background: var(--cb-card);

@@ -51,10 +51,10 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r14`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r15`) |
 |---|---|---|---|
 | **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r14`)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r15`)** |
 | **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
@@ -63,8 +63,8 @@ flowchart LR
 | **Read-Only WireGuard VPN Card (`wg_pia` + Standby Detection)** | No | No | **Yes (Shows live peers or `Standby` if uplink down)** |
 | **Phone-First Wi-Fi Walk Test & AP Roaming Drawer** | No | No | **Yes (`iwinfo` live `dBm` survey + JSON export)** |
 | **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs (incl. Jio, Airtel, Nothing, boAt, Noise, Nokia, Motorola, MikroTik, GL.iNet, etc.)** |
-| **Login Card Attribution & Browser Password Autofill** | Basic text | Basic card | **2-line footer + `Carbon Edge` badge + standard `autocomplete` tags** |
-| **Wide Plugin Table Overflow Fix & Mobile/Tablet UI Polish** | Table stretches | Table stretches | **All-popup `8px` blur + zero-shift scroll lock, tablet table horizontal scroll, unclipped mobile Wi-Fi/Interfaces cards** |
+| **Login Card, Single-Screen Fit & Password Autofill** | Basic text | Basic card | **Dynamic `100dvh` single-screen centered non-scrollable login + 2-line footer + `Carbon Edge` badge + `autocomplete` tags** |
+| **Wide Plugin Table Overflow Fix & Mobile/Tablet UI Polish** | Table stretches | Table stretches | **All-popup `8px` blur + zero-shift scroll lock (scrollable inner modals, locked backdrop), tablet table scroll, unclipped mobile Wi-Fi/Interfaces cards** |
 
 ---
 
@@ -88,6 +88,9 @@ rm -rf /tmp/luci-modulecache /tmp/luci-indexcache
 ```
 
 Log out once and log back in so `rpcd` ACL permissions take effect immediately.
+
+> [!NOTE]
+> **Package search (`System → Software`):** OpenWrt `apk` stores downloaded repository indexes in `/var/cache/apk` (RAM), which clears on reboot. Click **Update lists...** (with WAN internet active) to populate the **Available** tab, or switch directly to the **Installed** tab to search already-installed packages (such as `kmod-usb-net-rndis`).
 
 ### 2. Package Upload in LuCI
 

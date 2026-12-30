@@ -962,11 +962,21 @@ form.inline { display: inline; margin: 0; }
    4. Login page
    ========================================================================== */
 
+html:has(> body.cb-login) {
+	height: 100%;
+	overflow: hidden;
+}
+
 body.cb-login {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 24px 16px;
+	height: 100vh;
+	height: 100dvh;
+	max-height: 100dvh;
+	min-height: 0;
+	overflow: hidden;
+	padding: clamp(10px, 2.4dvh, 24px) 16px;
 	background:
 		radial-gradient(900px 620px at 10% 0%, var(--cb-amb-1), transparent 65%),
 		radial-gradient(800px 640px at 95% 100%, var(--cb-amb-2), transparent 65%),
@@ -974,13 +984,20 @@ body.cb-login {
 		var(--cb-bg);
 	background-attachment: fixed;
 }
-.cb-login-wrap { width: 100%; max-width: 380px; }
-.cb-login-brand { text-align: center; margin-bottom: 22px; }
+.cb-login-wrap {
+	width: 100%;
+	max-width: 380px;
+	max-height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.cb-login-brand { text-align: center; margin-bottom: clamp(10px, 2.2dvh, 20px); }
 .cb-login-logo {
 	display: block;
 	margin: 0 auto;
-	width: 72px;
-	height: 72px;
+	width: clamp(50px, 8dvh, 72px);
+	height: clamp(50px, 8dvh, 72px);
 	border-radius: 25%;
 	box-shadow: 0 12px 30px -8px rgba(79, 91, 234, .55);
 }
@@ -989,7 +1006,7 @@ body.cb-login {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	margin: 12px auto 0;
+	margin: clamp(6px, 1.2dvh, 12px) auto 0;
 	padding: 3px 10px;
 	border-radius: 999px;
 	background: var(--cb-accent-t);
@@ -999,15 +1016,15 @@ body.cb-login {
 	letter-spacing: .04em;
 	text-transform: uppercase;
 }
-.cb-login-brand h1 { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
-.cb-login-model { margin: 4px 0 0; color: var(--cb-text-2); font-size: 13px; font-weight: 500; }
+.cb-login-brand h1 { margin: clamp(4px, 1dvh, 8px) 0 0; font-size: clamp(20px, 2.8dvh, 24px); font-weight: 700; }
+.cb-login-model { margin: 3px 0 0; color: var(--cb-text-2); font-size: clamp(12px, 1.6dvh, 13px); font-weight: 500; }
 .cb-login-meta {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin: -4px 0 14px;
-	padding-bottom: 10px;
+	margin: -2px 0 clamp(8px, 1.4dvh, 14px);
+	padding-bottom: clamp(6px, 1dvh, 10px);
 	border-bottom: 1px solid var(--cb-sep);
 	color: var(--cb-text-2);
 	font-size: 11.5px;
@@ -1015,7 +1032,7 @@ body.cb-login {
 }
 
 .cb-login-card {
-	padding: 22px 22px 18px;
+	padding: clamp(16px, 2.4dvh, 22px) clamp(18px, 3vw, 22px) clamp(14px, 2dvh, 18px);
 	border-radius: 22px;
 	background: var(--cb-popover);
 	box-shadow: var(--cb-shadow-pop);
@@ -1028,19 +1045,19 @@ body.cb-login {
 }
 .cb-login-card .cbi-map { margin: 0; }
 .cb-login-card .cbi-map > h2 { display: none; }
-.cb-login-card .cbi-map-descr { margin: 0 0 14px; text-align: center; color: var(--cb-text-2); font-size: 13px; }
+.cb-login-card .cbi-map-descr { margin: 0 0 clamp(8px, 1.4dvh, 14px); text-align: center; color: var(--cb-text-2); font-size: 13px; }
 .cb-login-card .cbi-section { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
 .cb-login-card .cbi-section-node { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0; }
 .cb-login-card .cbi-value {
 	display: block;
 	padding: 0;
-	margin: 0 0 12px;
+	margin: 0 0 clamp(8px, 1.3dvh, 12px);
 	border: 0 !important;
 }
 .cb-login-card .cbi-value-title {
 	display: block;
 	width: auto !important;
-	padding: 0 0 5px 2px !important;
+	padding: 0 0 4px 2px !important;
 	text-align: left !important;
 	font-size: 12.5px;
 	color: var(--cb-text-2);
@@ -1048,7 +1065,7 @@ body.cb-login {
 .cb-login-card .cbi-value-field { margin: 0; }
 .cb-login-card .cbi-value-field input:where(:not([type="checkbox"]):not([type="radio"])) {
 	width: 100%;
-	height: 42px;
+	height: clamp(38px, 5dvh, 42px);
 	font-size: 15px;
 	border-radius: 10px;
 }
@@ -1057,7 +1074,7 @@ body.cb-login {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	margin: 18px 0 0;
+	margin: clamp(12px, 1.9dvh, 18px) 0 0;
 	padding: 0;
 	background: none;
 	border: 0;
@@ -1067,15 +1084,26 @@ body.cb-login {
 }
 .cb-login-card .cbi-page-actions .cbi-button {
 	width: 100%;
-	height: 42px;
+	height: clamp(38px, 5dvh, 42px);
 	margin: 0;
 	font-size: 15px;
 	border-radius: 10px;
 }
 .cb-login-card .cbi-page-actions .cbi-button-reset { display: none; }
-.cb-login-card .alert-message { margin-bottom: 14px; animation: cb-shake .4s var(--cb-ease); }
-.cb-login-foot { margin: 18px 0 0; text-align: center; color: var(--cb-text-3); font-size: 12px; line-height: 1.5; }
+.cb-login-card .alert-message { margin-bottom: clamp(8px, 1.3dvh, 14px); animation: cb-shake .4s var(--cb-ease); }
+.cb-login-foot { margin: clamp(10px, 1.8dvh, 18px) 0 0; text-align: center; color: var(--cb-text-3); font-size: clamp(11px, 1.4dvh, 12px); line-height: 1.45; }
 .cb-login-foot-line { display: block; }
+
+@media (max-height: 540px) {
+	.cb-login-wrap {
+		justify-content: flex-start;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+	}
+	.cb-login-wrap::-webkit-scrollbar { display: none; width: 0; height: 0; }
+	.cb-login-logo { width: 42px; height: 42px; }
+}
 
 @keyframes cb-shake {
 	0%, 100% { transform: translateX(0); }
@@ -2453,7 +2481,7 @@ body.modal-overlay-active #modal_overlay { opacity: 1; visibility: visible; }
 	max-width: 600px;
 	min-width: 270px;
 	min-height: 32px;
-	margin: 9vh auto 5vh;
+	margin: clamp(16px, 5vh, 64px) auto;
 	padding: 22px 24px 18px;
 	border-radius: 20px;
 	background: var(--cb-card);
@@ -6055,13 +6083,14 @@ html {
 	}
 }
 
-/* Unified mobile, tablet & modal/popup polish for Carbon Edge */
-.cb-sheet .cb-sheet-body,
-#modal_overlay {
+/* Keep background scrollbars hidden on lock while inner modal/sheet containers scroll cleanly */
+.cb-sheet .cb-sheet-body {
 	scrollbar-width: none;
 	-ms-overflow-style: none;
 }
-#modal_overlay::-webkit-scrollbar { display: none; width: 0; height: 0; }
+#modal_overlay {
+	scrollbar-width: thin;
+}
 .cb-walk-live .cb-wg-sub {
 	white-space: normal;
 	overflow: visible;
