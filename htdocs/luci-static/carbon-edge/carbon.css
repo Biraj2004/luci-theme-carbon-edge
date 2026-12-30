@@ -5781,7 +5781,7 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 }
 
 /* Keep wide plugin tables (e.g. PBR Policies) scrollable inside cards without pushing page width */
-.cbi-section {
+.cbi-section:has(.cbi-section-table) {
 	max-width: 100%;
 	overflow-x: auto;
 }

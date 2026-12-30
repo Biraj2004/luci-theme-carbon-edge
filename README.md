@@ -51,10 +51,10 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r5`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r6`) |
 |---|---|---|---|
 | **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (100% preserved + `Pro` mode)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r6`)** |
 | **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **Shipping Default Light / Dark / Auto + OLED Black toggle** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |

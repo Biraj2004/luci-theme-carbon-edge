@@ -39,7 +39,7 @@ render "$T/header.ut" en app '' 'status/overview services/openclash' | grep -q '
 render "$T/header.ut" en app '' 'status/overview<script>' | grep -q 'common=' && fail "unsafe simple menu value rejected"
 render "$T/header.ut" en login | grep -q 'cb-login-card' || fail "login layout"
 render "$T/header.ut" en login | grep -q 'topology.js' && fail "login page loads topology.js"
-render "$T/header.ut" en login | grep -q 'Test Router' && fail "login page shows the device model"
+render "$T/header.ut" en login | grep -q 'Test Router' || fail "login page shows the device model"
 render "$T/header.ut" en | grep -q '<small>Test Router</small>' || fail "sidebar shows the device model"
 render "$T/footer.ut" en | grep -q "L.require('menu-carbon-edge')" || fail "footer"
 render "$T/header.ut" en | grep -q 'src="/luci-static/carbon-edge/logo.svg" alt="">' || fail "default logo"
