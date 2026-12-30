@@ -24,10 +24,10 @@ def build():
             content = content.replace('assets/carbon-edge/carbon.js"', f'assets/carbon-edge/carbon.js?v={VERSION}"')
             content = content.replace('assets/carbon-edge/topology.js"', f'assets/carbon-edge/topology.js?v={VERSION}"')
             content = content.replace('assets/carbon-edge/edge.js"', f'assets/carbon-edge/edge.js?v={VERSION}"')
-        if name == "index.html":
+            # Static GitHub Pages demo defaults to English + OLED Black + hides the language bar.
             content = content.replace(
-                '<script src="demo.js"></script>',
-                '<script>window.CarbonHideLanguageSwitch = true;</script>\n\t<script src="demo.js"></script>'
+                f'<script src="assets/carbon-edge/carbon.js?v={VERSION}"></script>',
+                f'<script>window.CarbonHideLanguageSwitch = true; window.CarbonDemoDefaultOled = true;</script>\n\t<script src="assets/carbon-edge/carbon.js?v={VERSION}"></script>'
             )
         (OUTPUT / name).write_text(content, encoding="utf-8")
     assets = OUTPUT / "assets" / "carbon-edge"

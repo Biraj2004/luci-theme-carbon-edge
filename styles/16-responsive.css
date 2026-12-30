@@ -40,10 +40,19 @@
 		position: fixed;
 		z-index: 250;
 		inset: 0;
-		background: rgba(0, 0, 0, .3);
+		background: rgba(15, 23, 42, .24);
+		overscroll-behavior: contain;
+		touch-action: none;
 		opacity: 0;
 		visibility: hidden;
 		transition: opacity .25s var(--cb-ease), visibility .25s;
+	}
+	:root[data-darkmode="true"] .cb-scrim { background: rgba(10, 14, 26, .45); }
+	@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+		.cb-scrim {
+			-webkit-backdrop-filter: blur(8px);
+			backdrop-filter: blur(8px);
+		}
 	}
 	body.cb-nav-open .cb-scrim { opacity: 1; visibility: visible; }
 	.cb-main { margin-left: 0; }
@@ -169,7 +178,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: flex-start;
-		padding: 8px 4px;
+		gap: 2px 0;
+		padding: 12px 4px;
 		border-top: .5px solid var(--cb-sep);
 	}
 	.table .tr:first-child,
@@ -181,12 +191,24 @@
 		display: block;
 		flex: 1 1 50%;
 		min-width: 0;
-		padding: 4px 10px;
+		padding: 5px 10px;
 		border-top: 0 !important;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow: visible;
+		white-space: normal;
+		overflow-wrap: anywhere;
 		word-wrap: break-word;
 	}
+	/* Cards / interface status / wireless / multi-line metadata rows span full width cleanly instead of squeezing 50/50 */
+	.table .td:first-child:has(> .ifacebox),
+	.table .td:first-child:has(> .ifacebadge),
+	.network-status-table .td,
+	[data-page="admin-network-wireless"] .table .td,
+	.table .td:has(> br),
+	.table .td:has(> strong) {
+		flex: 1 1 100%;
+		max-width: 100%;
+	}
+	[data-page="admin-network-wireless"] .table .td:first-child { padding-bottom: 2px; }
 	/* Plugin cells may contain a dropdown without LuCI's .cbi-value-field,
 	   so they never receive the .cbi-dropdown-open helper class. */
 	.table .td.cbi-dropdown-open,
@@ -253,7 +275,9 @@
 	.col-10 { flex: 10 10 300px !important; }
 	.hide-sm, .hide-xs { display: none !important; }
 
-	.modal { width: 94%; margin-top: 6vh; padding: 18px; }
+	.modal { width: calc(100vw - 24px); max-width: calc(100vw - 24px); margin: 6vh auto; padding: 18px; }
+	.modal > .right,
+	.modal > .button-row { gap: 6px; }
 }
 
 @media (max-width: 480px) {

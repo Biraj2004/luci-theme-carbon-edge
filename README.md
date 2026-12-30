@@ -51,10 +51,10 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r13`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r14`) |
 |---|---|---|---|
 | **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r13`)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r14`)** |
 | **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
@@ -64,7 +64,7 @@ flowchart LR
 | **Phone-First Wi-Fi Walk Test & AP Roaming Drawer** | No | No | **Yes (`iwinfo` live `dBm` survey + JSON export)** |
 | **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs (incl. Jio, Airtel, Nothing, boAt, Noise, Nokia, Motorola, MikroTik, GL.iNet, etc.)** |
 | **Login Card Attribution & Browser Password Autofill** | Basic text | Basic card | **2-line footer + `Carbon Edge` badge + standard `autocomplete` tags** |
-| **Wide Plugin Table Overflow Fix (e.g. PBR Policies) & Mobile Toolbar Wrap** | Table stretches | Table stretches | **Zero horizontal overflow (`overflow-x: auto` scoped) + crisp mobile title** |
+| **Wide Plugin Table Overflow Fix & Mobile/Tablet UI Polish** | Table stretches | Table stretches | **All-popup `8px` blur + zero-shift scroll lock, tablet table horizontal scroll, unclipped mobile Wi-Fi/Interfaces cards** |
 
 ---
 

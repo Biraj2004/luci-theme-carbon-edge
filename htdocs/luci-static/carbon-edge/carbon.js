@@ -564,7 +564,8 @@
 
 	C.appearance = {
 		get() {
-			const v = store.get('carbon.appearance', 'auto');
+			const raw = store.get('carbon.appearance', null);
+			const v = raw || ((typeof window !== 'undefined' && window.CarbonDemoDefaultOled) ? 'dark' : 'auto');
 			return (v === 'light' || v === 'dark') ? v : 'auto';
 		},
 		set(v) {
@@ -576,6 +577,10 @@
 			const dark = v === 'dark' || (v === 'auto' && !!(mq && mq.matches));
 			rootEl.setAttribute('data-appearance', v);
 			rootEl.setAttribute('data-darkmode', dark ? 'true' : 'false');
+			if (typeof window !== 'undefined' && window.CarbonDemoDefaultOled && dark) {
+				const savedPal = store.get('carbon.palette', '');
+				if (savedPal === 'oled' || !savedPal) rootEl.setAttribute('data-palette', 'oled');
+			}
 			const meta = document.querySelector('meta[name="theme-color"]');
 			if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
 		}

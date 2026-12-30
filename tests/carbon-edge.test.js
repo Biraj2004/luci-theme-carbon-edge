@@ -40,6 +40,8 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
 	const tokensSrc = fs.readFileSync('styles/01-tokens.css', 'utf8');
 	const cssSrc = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const builtCss = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.css', 'utf8');
+	const demoScript = fs.readFileSync('scripts/build-demo.py', 'utf8');
 	const mockSrc = fs.readFileSync('preview/mock.js', 'utf8');
 	const loginSrc = fs.readFileSync('preview/login.html', 'utf8');
 	assert.match(edgeSrc, /C\._edgeInitShell\s*=/);
@@ -55,7 +57,12 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.match(cssSrc, /\.cb-scroll-lock/);
 	assert.match(cssSrc, /\.cb-crumb-sep\s*\{[^}]*display:\s*inline-flex/);
 	assert.match(cssSrc, /\.table \+ \.right/);
-	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return isStaticPreview\(\)\s*\?\s*'default'\s*:\s*'oled';\s*\}/);
+	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return \(isStaticPreview\(\)\s*&&\s*!\(typeof window !== 'undefined' && window\.CarbonDemoDefaultOled\)\)\s*\?\s*'default'\s*:\s*'oled';\s*\}/);
+	assert.match(edgeSrc, /syncOverlayLock/);
+	assert.match(builtCss, /\.cb-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
+	assert.match(builtCss, /\.cb-sheet-scrim\s*\{[\s\S]{0,200}backdrop-filter:\s*blur\(8px\)/);
+	assert.match(demoScript, /CarbonDemoDefaultOled\s*=\s*true/);
+	assert.match(carbonSrc, /CarbonDemoDefaultOled/);
 	assert.match(cssSrc, /--cb-sbw/);
 	assert.match(cssSrc, /\.cb-hold-btn::before/);
 	assert.doesNotMatch(cssSrc, /\.cb-hold-btn::after/);
@@ -329,6 +336,8 @@ test('Simple menu hides Carbon Edge Settings by default and Overview details sta
 	assert.match(menuSrc, /C\.detailsToggle\(host,\s*false,/);
 	assert.match(carbonSrc, /scrollIntoView\(\{\s*behavior:[^}]*block:\s*'start'/);
 	const cssSrc = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const builtCss = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.css', 'utf8');
+	const demoScript = fs.readFileSync('scripts/build-demo.py', 'utf8');
 	const tabsCss = fs.readFileSync('styles/10-tabs.css', 'utf8');
 	assert.match(cssSrc, /scroll-padding-top:\s*calc\(var\(--cb-toolbar-h/);
 	assert.doesNotMatch(cssSrc, /scroll-margin-top:\s*calc\(var\(--cb-toolbar-h/);

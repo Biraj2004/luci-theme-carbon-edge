@@ -75,7 +75,7 @@
 	.cb-toolbar { flex-wrap: wrap; height: auto; min-height: 52px; gap: 6px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); }
 	.cb-title { flex: 1 1 88px; min-width: 88px; font-size: 14px; gap: 4px; }
 	.cb-toolbar #indicators:not(:empty) { order: 1; flex-basis: 100%; min-width: 0; justify-content: flex-start; }
-	.cb-edge-tools { gap: 1px; }
+	.cb-edge-tools { gap: 2px; }
 	.cb-tool-btn { min-width: 26px; height: 24px; padding: 0 5px; }
 	.cb-tool-ico svg,
 	.cb-tool-btn svg,
@@ -665,4 +665,102 @@ html {
 		min-width: 78px;
 		justify-content: center;
 	}
+}
+
+/* Unified mobile, tablet & modal/popup polish for Carbon Edge */
+.cb-sheet .cb-sheet-body,
+#modal_overlay {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+#modal_overlay::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.cb-walk-live .cb-wg-sub {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+	line-height: 1.35;
+}
+select,
+.cbi-select select {
+	padding-right: 32px;
+	text-overflow: ellipsis;
+}
+.ifacebox { max-width: 100%; overflow: hidden; }
+.ifacebox .ifacebox-body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	max-width: 100%;
+	word-break: break-word;
+}
+.ifacebox .ifacebox-body > div,
+.ifacebox .ifacebox-body > span {
+	max-width: 100%;
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+}
+.ifacebox .ifacebadge { max-width: 100%; }
+[data-page="admin-services-pbr"] .cbi-value-field > div:has(> .cbi-button) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+[data-page="admin-services-pbr"] .cbi-value-field > div:has(> .cbi-button) > * { margin: 0 !important; }
+@media (min-width: 761px) and (max-width: 1240px) {
+	.cbi-section:has(> .table),
+	.cbi-section-node:has(> .table) {
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior-x: contain;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: thin;
+	}
+	.cbi-section:has(> .table):has(.cbi-dropdown[open]),
+	.cbi-section-node:has(> .table):has(.cbi-dropdown[open]) { overflow: visible; }
+	.table .th { white-space: nowrap; }
+	.table .td {
+		overflow-wrap: break-word;
+		word-break: normal;
+	}
+	.table .cb-host-name,
+	.table .td .ifacebadge,
+	.table .td.cbi-section-actions { white-space: nowrap; overflow-wrap: normal; }
+}
+@media (max-width: 760px) {
+	.ifacebox { width: 100%; min-width: 0; }
+	.table .tr:not(.table-titles):not(.cbi-section-table-titles):has(> .td .ifacebox, > .td .ifacebadge) > .td.cbi-value-field,
+	[data-page="admin-network-wireless"] .table .tr > .td.cbi-value-field[data-widget],
+	.cbi-section-node > .table > .tr:not(.placeholder) > .td:not([data-title]):not(:has(> .ifacebox)):not(:has(> .ifacebadge)):not(.cbi-section-actions) {
+		flex: 1 1 100%;
+		max-width: 100%;
+	}
+	.cbi-value-title { overflow-wrap: break-word; word-break: normal; }
+	.cb-tile-head { gap: 8px; }
+	.cb-tile-title { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+	.cb-walk-live { gap: 10px; padding: 12px 14px; }
+	.cb-walk-actions { gap: 6px; }
+}
+@media (max-width: 480px) {
+	.cbi-page-actions {
+		gap: 6px;
+		padding: 8px 10px;
+		border-radius: 16px;
+	}
+	.cbi-page-actions > :is(.btn, .cbi-button, .cbi-dropdown, button) + :is(.btn, .cbi-button, .cbi-dropdown, button) {
+		margin-left: 0;
+	}
+	.cbi-page-actions .btn,
+	.cbi-page-actions .cbi-button {
+		min-height: 34px;
+		padding: 0 11px;
+		font-size: 13px;
+	}
+	.cbi-page-actions .cbi-dropdown.btn > .open { width: 28px; }
+	.cbi-page-actions .cbi-dropdown.btn > ul.dropdown { min-width: 170px; }
 }

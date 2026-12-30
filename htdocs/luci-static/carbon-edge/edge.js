@@ -334,7 +334,7 @@
 	function hasStoredKey(k) {
 		try { return window.localStorage.getItem(k) !== null; } catch (e) { return false; }
 	}
-	function defaultPalette() { return isStaticPreview() ? 'default' : 'oled'; }
+	function defaultPalette() { return (isStaticPreview() && !(typeof window !== 'undefined' && window.CarbonDemoDefaultOled)) ? 'default' : 'oled'; }
 	function syncPaletteButton(pal) {
 		const rootEl = document.documentElement;
 		const btn = document.getElementById('cb-edge-palette');
@@ -527,6 +527,97 @@
 			attachHoldAction(out, { hintText: 'Hold to log out', nudgeLabel: 'Hold…' });
 		});
 	}
+
+	/* ---- Unified overlay scroll-lock + backdrop touch/wheel trap ---- */
+	function hasOpenOverlay() {
+		if (searchOpen) return true;
+		if (document.body && (document.body.classList.contains('cb-nav-open') || document.body.classList.contains('modal-overlay-active'))) return true;
+		return !!document.querySelector('#cb-cmd-scrim, .cb-sheet-scrim.show, .cb-sheet.show, .cb-dialog-scrim.show, .cb-dev-dialog.show');
+	}
+	let overlayLocked = false;
+	function syncOverlayLock() {
+		const shouldLock = hasOpenOverlay();
+		if (shouldLock === overlayLocked) {
+			if (shouldLock && !document.documentElement.classList.contains('cb-scroll-lock')) {
+				document.documentElement.classList.add('cb-scroll-lock');
+				document.body.classList.add('cb-scroll-lock');
+			}
+			return;
+		}
+		overlayLocked = shouldLock;
+		if (shouldLock) {
+			const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+			document.documentElement.style.setProperty('--cb-sbw', sbw + 'px');
+			document.documentElement.classList.add('cb-scroll-lock');
+			document.body.classList.add('cb-scroll-lock');
+		} else {
+			document.documentElement.classList.remove('cb-scroll-lock');
+			document.body.classList.remove('cb-scroll-lock');
+			document.documentElement.style.removeProperty('--cb-sbw');
+		}
+	}
+	(function initUniversalOverlayLock() {
+		if (typeof document === 'undefined' || typeof window === 'undefined' || typeof MutationObserver === 'undefined') return;
+		const childObs = new MutationObserver(() => syncOverlayLock());
+		const observed = new WeakSet();
+		function watchChild(n) {
+			if (!n || n.nodeType !== 1 || observed.has(n)) return;
+			if (n.matches && n.matches('#cb-cmd-scrim, .cb-sheet-scrim, .cb-sheet, .cb-dialog-scrim, .cb-dev-dialog, #modal_overlay')) {
+				observed.add(n);
+				childObs.observe(n, { attributes: true, attributeFilter: ['class'] });
+			}
+		}
+		const bodyObs = new MutationObserver((muts) => {
+			muts.forEach((m) => {
+				if (m.type === 'childList') m.addedNodes.forEach(watchChild);
+			});
+			syncOverlayLock();
+		});
+		const htmlObs = new MutationObserver(() => {
+			if (overlayLocked && !document.documentElement.classList.contains('cb-scroll-lock')) syncOverlayLock();
+		});
+		function attach() {
+			if (!document.body) return;
+			Array.prototype.forEach.call(document.body.children, watchChild);
+			bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+			htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+			syncOverlayLock();
+		}
+		if (document.body) attach();
+		else document.addEventListener('DOMContentLoaded', attach, { once: true });
+
+		const SCROLLER_SEL = '.cb-sidebar .cb-nav, .cb-sheet-body, .cb-dev-dialog-body, .cb-cmd-list, #modal_overlay .modal, pre, textarea, ul.dropdown';
+		function canScrollInner(el, dy) {
+			if (!el) return false;
+			if (el.scrollHeight <= el.clientHeight + 1) return false;
+			if (dy < 0 && el.scrollTop <= 0) return false;
+			if (dy > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) return false;
+			return true;
+		}
+		let touchStartY = 0;
+		document.addEventListener('touchstart', (e) => {
+			if (e.touches && e.touches.length === 1) touchStartY = e.touches[0].clientY;
+		}, { passive: true });
+		document.addEventListener('touchmove', (e) => {
+			if (!overlayLocked) return;
+			const target = e.target && e.target.nodeType === 1 ? e.target : null;
+			const inner = target && target.closest(SCROLLER_SEL);
+			if (!inner) {
+				if (e.cancelable) e.preventDefault();
+				return;
+			}
+			const dy = e.touches && e.touches.length === 1 ? (touchStartY - e.touches[0].clientY) : 0;
+			if (dy !== 0 && !canScrollInner(inner, dy) && e.cancelable) e.preventDefault();
+		}, { passive: false });
+		document.addEventListener('wheel', (e) => {
+			if (!overlayLocked) return;
+			const target = e.target && e.target.nodeType === 1 ? e.target : null;
+			const inner = target && target.closest(SCROLLER_SEL);
+			if (!inner || !canScrollInner(inner, e.deltaY)) {
+				if (e.cancelable) e.preventDefault();
+			}
+		}, { passive: false });
+	})();
 
 	/* Initial palette is applied inside _edgeInitShell after page/preview setup completes. */
 
@@ -1114,9 +1205,10 @@
 			window.addEventListener('resize', syncToolbarHeight);
 		}
 
-		const firstRouterBoot = !isStaticPreview() && !hasStoredKey(PALETTE_KEY) && !hasStoredKey('carbon.appearance');
+		const isDemoOled = typeof window !== 'undefined' && !!window.CarbonDemoDefaultOled;
+		const firstRouterBoot = (!isStaticPreview() || isDemoOled) && !hasStoredKey(PALETTE_KEY) && !hasStoredKey('carbon.appearance');
 		const defPal = defaultPalette();
-		const initialPal = firstRouterBoot ? 'oled' : getStore(PALETTE_KEY, isStaticPreview() ? 'default' : (document.documentElement.getAttribute('data-darkmode') === 'true' ? 'oled' : 'default'));
+		const initialPal = firstRouterBoot ? 'oled' : getStore(PALETTE_KEY, (defPal === 'oled' && document.documentElement.getAttribute('data-darkmode') === 'true') ? 'oled' : 'default');
 		applyPalette(initialPal, { syncAppearance: firstRouterBoot, restoreAppearance: false });
 		const curPal = PALETTES.indexOf(getStore(PALETTE_KEY, defPal)) >= 0 ? getStore(PALETTE_KEY, defPal) : defPal;
 		const isPriv = document.body.classList.contains('cb-privacy');
