@@ -87,6 +87,13 @@
 	opacity: 0;
 	overflow: hidden;
 }
+[data-tab-title]:not([data-tab-active="true"]) {
+	margin: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	border-top-width: 0 !important;
+	border-bottom-width: 0 !important;
+}
 [data-tab-active="true"] {
 	opacity: 1;
 	height: auto;

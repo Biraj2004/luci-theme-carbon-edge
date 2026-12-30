@@ -329,6 +329,129 @@ test('Simple menu hides Carbon Edge Settings by default and Overview details sta
 	assert.match(menuSrc, /C\.detailsToggle\(host,\s*false,/);
 	assert.match(carbonSrc, /scrollIntoView\(\{\s*behavior:[^}]*block:\s*'start'/);
 	const cssSrc = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const tabsCss = fs.readFileSync('styles/10-tabs.css', 'utf8');
 	assert.match(cssSrc, /scroll-padding-top:\s*calc\(var\(--cb-toolbar-h/);
 	assert.doesNotMatch(cssSrc, /scroll-margin-top:\s*calc\(var\(--cb-toolbar-h/);
+	assert.match(tabsCss, /\[data-tab-title\]:not\(\[data-tab-active="true"\]\)\s*\{[^}]*margin:\s*0\s*!important/);
+	assert.match(cssSrc, /\.cbi-page-actions\s+\.cbi-dropdown\[open\]\s*>\s*ul\.dropdown\s*\{[^}]*overflow-y:\s*hidden\s*!important/);
+	assert.match(cssSrc, /\[data-page="admin-network-wireless"\]\s+\.td\.cbi-section-actions\s*>\s*div:has/);
+});
+
+test('edge.js persists explicit Light and Auto appearance across page reloads without resetting to OLED', () => {
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const store = new Map();
+	const attrs = new Map();
+	const nodesById = {};
+	const appListeners = [];
+	const makeMockNode = (tag) => {
+		const cls = new Set();
+		const listeners = {};
+		const node = {
+			tag, id: '', className: '', title: '', children: [],
+			classList: {
+				add(c) { cls.add(c); },
+				remove(c) { cls.delete(c); },
+				toggle(c, f) { if (f === undefined ? !cls.has(c) : f) cls.add(c); else cls.delete(c); },
+				contains(c) { return cls.has(c); }
+			},
+			setAttribute(k, v) { if (k === 'id' && v) { this.id = v; nodesById[v] = proxy; } },
+			addEventListener(ev, fn) {
+				listeners[ev] = fn;
+				if (this.id === 'cb-appearance' && ev === 'click') appListeners.push(fn);
+			},
+			_emit(ev) { if (listeners[ev]) listeners[ev](); },
+			appendChild(ch) { this.children.push(ch); return ch; },
+			querySelector() { return null; },
+			querySelectorAll() { return []; }
+		};
+		const proxy = new Proxy(node, {
+			set(obj, prop, val) {
+				obj[prop] = val;
+				if (prop === 'id' && val) nodesById[val] = proxy;
+				return true;
+			}
+		});
+		return proxy;
+	};
+	const runBoot = (initialApp) => {
+		const docEl = {
+			setAttribute(k, v) { attrs.set(k, v); },
+			getAttribute(k) { return attrs.get(k) ?? null; },
+			removeAttribute(k) { attrs.delete(k); }
+		};
+		let appearance = initialApp;
+		const appEl = makeMockNode('div');
+		appEl.id = 'cb-appearance';
+		nodesById['cb-appearance'] = appEl;
+		const toolbar = makeMockNode('div');
+		const C = {
+			icon: () => '<svg></svg>',
+			appearance: {
+				get: () => appearance,
+				set: (v) => {
+					appearance = v;
+					store.set('carbon.appearance', v);
+					attrs.set('data-appearance', v);
+					attrs.set('data-darkmode', v === 'dark' ? 'true' : 'false');
+				}
+			}
+		};
+		if (store.has('carbon.appearance')) C.appearance.set(store.get('carbon.appearance'));
+		else { attrs.set('data-appearance', initialApp); attrs.set('data-darkmode', initialApp === 'dark' ? 'true' : 'false'); }
+		const sandbox = {
+			Carbon: C,
+			window: {
+				localStorage: {
+					getItem: (k) => (store.has(k) ? store.get(k) : null),
+					setItem: (k, v) => store.set(k, String(v)),
+					removeItem: (k) => store.delete(k)
+				},
+				addEventListener() {},
+				setTimeout: (fn) => { fn(); return 0; },
+				clearTimeout() {},
+				requestAnimationFrame: (fn) => { fn(); return 0; }
+			},
+			document: {
+				documentElement: docEl,
+				body: makeMockNode('body'),
+				createElement: (tag) => makeMockNode(tag),
+				querySelector: (sel) => (sel === '.cb-toolbar' ? toolbar : null),
+				querySelectorAll: () => [],
+				getElementById: (id) => nodesById[id] || null,
+				addEventListener() {}
+			},
+			Node: function Node() {},
+			CustomEvent: function CustomEvent() {}
+		};
+		sandbox.window.Carbon = C;
+		sandbox.window.document = sandbox.document;
+		vm.runInNewContext(edgeSrc, sandbox);
+		C._edgeInitShell();
+		return { C, palBtn: nodesById['cb-edge-palette'], appEl };
+	};
+
+	// Fresh router boot -> OLED ON
+	let boot = runBoot('auto');
+	assert.equal(attrs.get('data-palette'), 'oled');
+	assert.equal(attrs.get('data-darkmode'), 'true');
+
+	// Switch to Light via topbar appearance control, then navigate (re-run boot)
+	boot.C.appearance.set('light');
+	boot.appEl._emit('click');
+	assert.equal(store.get('carbon.palette'), 'default');
+	assert.equal(attrs.get('data-darkmode'), 'false');
+
+	boot = runBoot(store.get('carbon.appearance'));
+	assert.equal(attrs.get('data-darkmode'), 'false', 'Light stays light after navigation');
+	assert.equal(attrs.get('data-palette'), undefined, 'OLED stays off after navigation');
+
+	// Turn OLED back ON, navigate -> stays OLED ON; then click OLED OFF, navigate -> stays OFF
+	boot.palBtn._emit('click');
+	assert.equal(attrs.get('data-palette'), 'oled');
+	boot = runBoot(store.get('carbon.appearance'));
+	assert.equal(attrs.get('data-palette'), 'oled');
+	boot.palBtn._emit('click');
+	assert.equal(attrs.get('data-palette'), undefined);
+	boot = runBoot(store.get('carbon.appearance'));
+	assert.equal(attrs.get('data-palette'), undefined, 'OLED OFF persists across navigation');
 });

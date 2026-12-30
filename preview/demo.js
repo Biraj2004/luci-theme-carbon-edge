@@ -60,11 +60,11 @@
 	document.title = P.title(active).filter(Boolean).join(' · ') + ' — Carbon Edge';
 	document.querySelector('.cb-brand').href = P.url(overview);
 	document.querySelector('.cb-brand-text strong').textContent = P.settings.hostname;
-	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE</strong>' + T('Explore Carbon Edge with simulated data (based on Carbon).', '使用模拟数据体验 Carbon Edge 主题效果。') + '</span><div class="demo-links">' + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
+	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE v' + esc(P.meta.themeVersion) + '</strong>' + T('Explore Carbon Edge (forked from Carbon) with OLED Black, Ctrl+K Search, and Privacy Mask.', '使用模拟数据体验 Carbon Edge 主题效果。') + '</span><div class="demo-links">' + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
 	document.getElementById('indicators').textContent = T('Demo', '演示模式');
 	C.initShell({
 		logoutUrl: 'login.html?lang=' + document.documentElement.lang,
-		language: {
+		language: window.CarbonHideLanguageSwitch ? null : {
 			current: document.documentElement.lang,
 			/* every bundled catalogue, as LuCI lists installed languages (code → ?lang=) */
 			load: () => Promise.resolve({
@@ -140,8 +140,8 @@
 		if (active === 'admin/system/system') {
 			view.innerHTML = intro(T('System', '系统设置'), T('Preview the system configuration form.', '体验系统设置表单的样式与保存反馈。')) + section(T('General settings', '常规设置'), form('system-form',
 			field(T('Hostname', '主机名'), 'hostname', input('hostname', P.settings.hostname, 'required maxlength="63" pattern="[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?"')) +
-				field(T('Model', '型号'), 'model', input('model', 'Xiaomi Redmi Router AX6000', 'readonly')) +
-				field(T('Timezone', '时区'), 'timezone', input('timezone', 'Asia/Shanghai', 'readonly'))
+				field(T('Model', '型号'), 'model', input('model', 'Carbon Edge AX6000 Demo', 'readonly')) +
+				field(T('Timezone', '时区'), 'timezone', input('timezone', 'Asia/Kolkata', 'readonly'))
 			));
 			document.getElementById('system-form').onsubmit = (e) => {
 				e.preventDefault(); P.save({ hostname: new FormData(e.target).get('hostname') });
@@ -176,7 +176,7 @@
 			}; draw();
 		}
 		if (active === 'admin/system/flash') {
-			view.innerHTML = intro(T('Backup & Upgrade', '备份与升级'), T('Explore the backup controls with a sample configuration file.', '体验备份操作，下载当前演示配置的示例文件。')) + section(T('Backup configuration', '备份配置'), '<div class="cbi-section-node"><p>' + T('The JSON download contains only demo settings. It is not an OpenWrt backup.', '下载的 JSON 仅包含演示设置，不是 OpenWrt 系统备份。') + '</p><div class="demo-tools">' + button(T('Download demo backup', '下载演示备份'), 'backup', 'apply') + button(T('Reset demo settings', '重置演示设置'), 'reset', 'reset') + '</div></div>') + section(T('Firmware', '固件升级'), '<div class="cbi-section-node"><p>OpenWrt 24.10.0 · ARMv8 · Xiaomi Redmi Router AX6000</p><p class="demo-muted">' + T('Firmware upload is unavailable in this static demo.', '静态演示不提供固件上传功能。') + '</p><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Download Carbon Edge releases ↗', '下载 Carbon Edge 发布版本 ↗') + '</a></div>');
+			view.innerHTML = intro(T('Backup & Upgrade', '备份与升级'), T('Explore the backup controls with a sample configuration file.', '体验备份操作，下载当前演示配置的示例文件。')) + section(T('Backup configuration', '备份配置'), '<div class="cbi-section-node"><p>' + T('The JSON download contains only demo settings. It is not an OpenWrt backup.', '下载的 JSON 仅包含演示设置，不是 OpenWrt 系统备份。') + '</p><div class="demo-tools">' + button(T('Download demo backup', '下载演示备份'), 'backup', 'apply') + button(T('Reset demo settings', '重置演示设置'), 'reset', 'reset') + '</div></div>') + section(T('Firmware', '固件升级'), '<div class="cbi-section-node"><p>OpenWrt 25.12-SNAPSHOT · ARMv8 · Carbon Edge AX6000 Demo</p><p class="demo-muted">' + T('Firmware upload is unavailable in this static demo.', '静态演示不提供固件上传功能。') + '</p><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Download Carbon Edge releases ↗', '下载 Carbon Edge 发布版本 ↗') + '</a></div>');
 			view.querySelector('[data-action="backup"]').onclick = () => { download('carbon-demo-backup.json', JSON.stringify({ demo: true, settings: P.settings }, null, 2)); toast(T('Demo backup downloaded.', '演示备份已下载。')); };
 			view.querySelector('[data-action="reset"]').onclick = () => confirmDemo(T('Reset demo settings?', '重置演示设置？'), T('Restore the sample configuration and package list for this tab.', '恢复当前标签页的示例配置和软件包列表。'), () => {
 				try { sessionStorage.removeItem('carbon.demo.settings'); sessionStorage.removeItem('carbon.demo.packages'); } catch (e) { /* no persisted data */ }

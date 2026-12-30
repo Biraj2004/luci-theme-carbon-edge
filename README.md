@@ -51,10 +51,10 @@ flowchart LR
 
 ### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r12`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r13`) |
 |---|---|---|---|
 | **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r12`)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r13`)** |
 | **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (verified on MT7986A / `JIDU6J01`)** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
 | **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
@@ -121,6 +121,21 @@ Download the release asset matching your firmware from [**Releases**](https://gi
   - **Router Model & Hostname:** Read live from `ubus.call('system', 'board')` (`boardinfo.hostname` & `boardinfo.model` from OpenWrt `/etc/board.json` / Device Tree), so any compatible OpenWrt router automatically shows its own name and model.
   - **Client Devices:** Merged by MAC from `/etc/config/carbon_edge` custom aliases (`luci.carbon_edge_names`), DHCPv4/v6 leases, LuCI host hints, Wi-Fi stations, and `/proc/net/arp`, then matched against 10,387 IEEE OUIs (`brands.js`) with randomized Private MAC detection.
 - **Simple vs Pro Navigation Defaults:** **Carbon Edge Settings** stays hidden from default **Simple** mode (located under **Pro → System → Carbon Edge Settings** and Quick Search), user sidebar edits persist permanently in `/etc/config/carbon_edge`, and **Show detailed status** starts unexpanded by default on Overview.
+
+---
+
+## Resource Costing & Footprint (Measured Live on `JioRouter AX6000 JIDU6J01`)
+
+Carbon Edge runs zero background daemons (`0%` idle CPU overhead); all UI enhancement runs client-side in your browser.
+
+| Metric | Stock `Bootstrap` | `Carbon Edge` (Live Unminified `--files`) | `Carbon Edge` Release Package (`.ipk` / `.apk`) |
+|---|---|---|---|
+| **Package / Installer Download Size** | Built-in | N/A | `264 KB` (`.ipk`) / `261 KB` (`.apk`) / `540 KB` (all-in-one installer) |
+| **Unpacked Static Assets (`/www/luci-static/`)** | `54.5 KB` | `945.7 KB` (`~923 KiB`) across CSS/JS/i18n/SVG | Same minified (`~30%` smaller when installed via `.ipk`/`.apk`) |
+| **Backend Templates, UCI, Views, `rpcd`** | Built-in | `128.2 KB` across `/usr` & `/etc/config/carbon_edge` | Same |
+| **Total On-Flash Disk Usage (`/overlay`)** | `~2.0 MB` base | **`3,008 KiB` (`2.9 MiB` / `3%` used out of `102.5 MiB`; `94.8 MiB` free)** | `< 0.7 MiB` net addition over stock |
+| **Router Memory & Swap (`free -k`)** | ~`100 MB` base | **`101,164 KiB` used / `495,028 KiB` RAM (`343,236 KiB` free, `0 KiB` swap)** | Same |
+| **Browser Runtime (`Overview`)** | — | **`340 ms` page load · `10.58 MB` JS heap** | Same |
 
 ---
 

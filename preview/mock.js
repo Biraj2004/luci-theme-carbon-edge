@@ -25,7 +25,7 @@
 
 	const url = (path) => 'index.html?' + new URLSearchParams({ lang: ZH ? 'zh-Hans' : 'en', page: path });
 	const defaults = { hostname: 'OpenWrt', ssid: 'Carbon-Home', channel: '6', encryption: 'psk2', enabled: true, guest: false };
-	const meta = { model: 'Xiaomi Redmi Router AX6000', dist: 'OpenWrt 24.10.0', themeVersion: '1.0.0-r12' };
+	const meta = { model: 'Carbon Edge AX6000 Demo', dist: 'OpenWrt 25.12-SNAPSHOT', themeVersion: '1.0.0-r13' };
 	let settings = Object.assign({}, defaults);
 	try { Object.assign(settings, JSON.parse(sessionStorage.getItem('carbon.demo.settings') || '{}')); } catch (e) { /* storage may be blocked */ }
 
@@ -130,9 +130,9 @@
 	window.CarbonPreview.provider = {
 		board: () => wait({
 			hostname: settings.hostname,
-			model: 'Xiaomi Redmi Router AX6000',
-			kernel: '6.6.73',
-			release: { distribution: 'OpenWrt', version: '24.10.0', description: 'OpenWrt 24.10.0 r28427-6df0e3d02a' }
+			model: 'Carbon Edge AX6000 Demo',
+			kernel: '6.12.94',
+			release: { distribution: 'OpenWrt', version: '25.12-SNAPSHOT', description: 'OpenWrt 25.12-SNAPSHOT r32295+759-c25265953b' }
 		}),
 		info: () => wait({
 			uptime: 273600 + Math.round((Date.now() - t0) / 1000),

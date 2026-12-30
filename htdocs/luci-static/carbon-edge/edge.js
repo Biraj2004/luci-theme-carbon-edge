@@ -331,30 +331,17 @@
 		return (typeof window !== 'undefined' && !!window.CarbonPreview) ||
 			(typeof document !== 'undefined' && typeof document.querySelector === 'function' && !!document.querySelector('script[src*="mock.js"]'));
 	}
+	function hasStoredKey(k) {
+		try { return window.localStorage.getItem(k) !== null; } catch (e) { return false; }
+	}
 	function defaultPalette() { return isStaticPreview() ? 'default' : 'oled'; }
-	function applyPalette(pal) {
-		const clean = PALETTES.indexOf(pal) >= 0 ? pal : defaultPalette();
+	function syncPaletteButton(pal) {
 		const rootEl = document.documentElement;
-		if (clean === 'oled') {
-			const curApp = C.appearance && typeof C.appearance.get === 'function' ? C.appearance.get() : null;
-			if (rootEl && typeof rootEl.getAttribute === 'function' && rootEl.getAttribute('data-darkmode') !== 'true' && C.appearance) {
-				if (curApp && curApp !== 'dark') setStore(PREV_APP_KEY, curApp);
-				C.appearance.set('dark');
-			}
-			if (rootEl) rootEl.setAttribute('data-palette', 'oled');
-		} else {
-			if (rootEl) rootEl.removeAttribute('data-palette');
-			const prevApp = getStore(PREV_APP_KEY, '');
-			if (prevApp && C.appearance && typeof C.appearance.set === 'function') {
-				setStore(PREV_APP_KEY, '');
-				C.appearance.set(prevApp);
-			}
-		}
-		setStore(PALETTE_KEY, clean);
 		const btn = document.getElementById('cb-edge-palette');
+		const clean = PALETTES.indexOf(pal) >= 0 ? pal : getStore(PALETTE_KEY, defaultPalette());
+		const darkActive = !rootEl || typeof rootEl.getAttribute !== 'function' || rootEl.getAttribute('data-darkmode') === 'true';
+		const on = clean === 'oled' && darkActive;
 		if (btn) {
-			const darkActive = !rootEl || typeof rootEl.getAttribute !== 'function' || rootEl.getAttribute('data-darkmode') === 'true';
-			const on = clean === 'oled' && darkActive;
 			btn.classList.toggle('active', on);
 			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 			const lbl = btn.querySelector('.cb-tool-label');
@@ -363,6 +350,33 @@
 				? 'OLED Black ON (click for shipping Carbon default)'
 				: 'OLED Black OFF (using shipping Carbon default; click for OLED Black)';
 		}
+		return on;
+	}
+	function applyPalette(pal, opts) {
+		const cfg = opts || {};
+		const clean = PALETTES.indexOf(pal) >= 0 ? pal : defaultPalette();
+		const rootEl = document.documentElement;
+		if (clean === 'oled') {
+			const curApp = C.appearance && typeof C.appearance.get === 'function' ? C.appearance.get() : null;
+			const isDarkNow = !rootEl || typeof rootEl.getAttribute !== 'function' || rootEl.getAttribute('data-darkmode') === 'true';
+			if (!isDarkNow && cfg.syncAppearance !== false && C.appearance) {
+				if (curApp && curApp !== 'dark') setStore(PREV_APP_KEY, curApp);
+				C.appearance.set('dark');
+			}
+			const darkAfter = !rootEl || typeof rootEl.getAttribute !== 'function' || rootEl.getAttribute('data-darkmode') === 'true';
+			if (rootEl) {
+				if (darkAfter) rootEl.setAttribute('data-palette', 'oled');
+				else rootEl.removeAttribute('data-palette');
+			}
+		} else {
+			if (rootEl) rootEl.removeAttribute('data-palette');
+			const prevApp = cfg.restoreAppearance !== false ? getStore(PREV_APP_KEY, '') : '';
+			setStore(PREV_APP_KEY, '');
+			if (prevApp && C.appearance && typeof C.appearance.set === 'function')
+				C.appearance.set(prevApp);
+		}
+		setStore(PALETTE_KEY, clean);
+		syncPaletteButton(clean);
 	}
 
 	function applyPrivacy(on) {
@@ -1100,8 +1114,10 @@
 			window.addEventListener('resize', syncToolbarHeight);
 		}
 
+		const firstRouterBoot = !isStaticPreview() && !hasStoredKey(PALETTE_KEY) && !hasStoredKey('carbon.appearance');
 		const defPal = defaultPalette();
-		applyPalette(getStore(PALETTE_KEY, defPal));
+		const initialPal = firstRouterBoot ? 'oled' : getStore(PALETTE_KEY, isStaticPreview() ? 'default' : (document.documentElement.getAttribute('data-darkmode') === 'true' ? 'oled' : 'default'));
+		applyPalette(initialPal, { syncAppearance: firstRouterBoot, restoreAppearance: false });
 		const curPal = PALETTES.indexOf(getStore(PALETTE_KEY, defPal)) >= 0 ? getStore(PALETTE_KEY, defPal) : defPal;
 		const isPriv = document.body.classList.contains('cb-privacy');
 
@@ -1123,7 +1139,7 @@
 			onClick: () => {
 				const c = getStore(PALETTE_KEY, defaultPalette());
 				const darkActive = document.documentElement.getAttribute('data-darkmode') === 'true';
-				applyPalette(c === 'oled' && darkActive ? 'default' : 'oled');
+				applyPalette(c === 'oled' && darkActive ? 'default' : 'oled', { syncAppearance: true, restoreAppearance: true });
 			}
 		}, [
 			icoSpan('palette'),
@@ -1133,18 +1149,12 @@
 		const appHost = document.getElementById('cb-appearance');
 		if (appHost) {
 			appHost.addEventListener('click', () => {
-				const syncBtn = () => {
-					const c = getStore(PALETTE_KEY, defaultPalette());
-					const darkActive = document.documentElement.getAttribute('data-darkmode') === 'true';
-					const on = c === 'oled' && darkActive;
-					palBtn.classList.toggle('active', on);
-					palBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-					palBtn.title = on
-						? 'OLED Black ON (click for shipping Carbon default)'
-						: 'OLED Black OFF (using shipping Carbon default; click for OLED Black)';
+				const syncFromAppearance = () => {
+					/* Explicit Auto / Light / Dark switch selects shipping Carbon appearance cleanly */
+					applyPalette('default', { syncAppearance: false, restoreAppearance: false });
 				};
-				if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(syncBtn);
-				else window.setTimeout(syncBtn, 0);
+				if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(syncFromAppearance);
+				else window.setTimeout(syncFromAppearance, 0);
 			});
 		}
 
