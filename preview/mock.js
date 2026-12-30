@@ -25,11 +25,12 @@
 
 	const url = (path) => 'index.html?' + new URLSearchParams({ lang: ZH ? 'zh-Hans' : 'en', page: path });
 	const defaults = { hostname: 'OpenWrt', ssid: 'Carbon-Home', channel: '6', encryption: 'psk2', enabled: true, guest: false };
+	const meta = { model: 'Xiaomi Redmi Router AX6000', dist: 'OpenWrt 24.10.0', themeVersion: '1.0.0-r2' };
 	let settings = Object.assign({}, defaults);
 	try { Object.assign(settings, JSON.parse(sessionStorage.getItem('carbon.demo.settings') || '{}')); } catch (e) { /* storage may be blocked */ }
 
 	window.CarbonPreview = {
-		T, url, settings,
+		T, url, settings, meta,
 		paths: MENU.flatMap((c) => c[2].map((ch) => 'admin/' + c[0] + '/' + ch[0])),
 		save(values) {
 			Object.assign(settings, values);

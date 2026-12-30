@@ -29,21 +29,110 @@ test('header.ut, footer.ut, and settings page include Carbon Edge identity and u
 	assert.match(view, /mrjoechen\/luci-theme-carbon/);
 });
 
-test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, and search hooks', () => {
+test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-confirm, OLED-only, and red close hooks', () => {
 	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
 	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const tokensSrc = fs.readFileSync('styles/01-tokens.css', 'utf8');
 	const cssSrc = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const mockSrc = fs.readFileSync('preview/mock.js', 'utf8');
+	const loginSrc = fs.readFileSync('preview/login.html', 'utf8');
 	assert.match(edgeSrc, /C\._edgeInitShell\s*=/);
 	assert.match(edgeSrc, /C\._edgeMount\s*=/);
+	assert.match(edgeSrc, /C\._edgeAttachHold\s*=/);
 	assert.match(edgeSrc, /openWalkTest/);
 	assert.match(edgeSrc, /openSearch/);
 	assert.match(edgeSrc, /mountWireGuard/);
 	assert.match(edgeSrc, /lockPageScroll/);
 	assert.match(edgeSrc, /decorateCardLinks/);
+	assert.doesNotMatch(tokensSrc, /data-palette="nord"/);
+	assert.doesNotMatch(edgeSrc, /\bnord\b/i);
 	assert.match(cssSrc, /\.cb-scroll-lock/);
 	assert.match(cssSrc, /--cb-sbw/);
+	assert.match(cssSrc, /\.cb-hold-btn::after/);
+	assert.match(cssSrc, /\.cb-sheet-close\s*\{[^}]*var\(--cb-red\)/);
+	assert.match(cssSrc, /\.cb-cmd-close:hover,\s*[\r\n]+\.cb-sheet-close:hover/);
+	assert.match(cssSrc, /min\(68dvh,\s*calc\(100dvh - 24px\)\)/);
+	assert.match(mockSrc, /CarbonPreview\s*=/);
+	assert.match(loginSrc, /mock\.js/);
+	assert.doesNotMatch(loginSrc, /JioRouter AX6000 JIDU6J01/);
 	assert.match(carbonSrc, /offlineStreak\s*<\s*3/);
 	assert.match(carbonSrc, /cb-mask/);
+});
+
+test('edge.js attachHoldAction blocks accidental quick clicks and triggers only after full hold', () => {
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const C = { icon: () => '<svg></svg>' };
+	let nowVal = 1000;
+	let rafQueue = [];
+	const listeners = {};
+	const classSet = new Set();
+	const styleProps = {};
+	const span = { textContent: 'Clear' };
+	const btn = {
+		disabled: false,
+		classList: {
+			add(c) { classSet.add(c); },
+			remove(c) { classSet.delete(c); }
+		},
+		style: {
+			setProperty(k, v) { styleProps[k] = v; }
+		},
+		attributes: {},
+		setAttribute(k, v) { this.attributes[k] = v; },
+		getAttribute(k) { return this.attributes[k] || ''; },
+		querySelector(sel) { return sel.indexOf('span') === 0 ? span : null; },
+		addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); }
+	};
+	const doc = {
+		documentElement: { removeAttribute() {}, setAttribute() {} },
+		body: { classList: { toggle() {}, contains: () => false } },
+		getElementById: () => null,
+		querySelector: () => null,
+		querySelectorAll: () => [],
+		addEventListener() {}
+	};
+	vm.runInNewContext(edgeSrc, {
+		window: {
+			Carbon: C,
+			performance: { now: () => nowVal },
+			requestAnimationFrame(fn) { rafQueue.push(fn); return rafQueue.length; },
+			cancelAnimationFrame() { rafQueue = []; },
+			setTimeout: () => 1,
+			clearTimeout() {}
+		},
+		document: doc
+	});
+
+	let confirmed = 0;
+	C._edgeAttachHold(btn, { holdMs: 500, onConfirm: () => { confirmed++; } });
+
+	// 1. Accidental quick click must be blocked
+	let prevented = false;
+	let stopped = false;
+	(listeners.click || []).forEach((fn) => fn({
+		preventDefault() { prevented = true; },
+		stopImmediatePropagation() { stopped = true; }
+	}));
+	assert.equal(prevented, true);
+	assert.equal(stopped, true);
+	assert.equal(confirmed, 0);
+
+	// 2. Partial hold released early cancels without confirming
+	(listeners.pointerdown || []).forEach((fn) => fn({ button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 }));
+	nowVal += 250;
+	if (rafQueue.length) rafQueue.shift()();
+	assert.equal(classSet.has('cb-holding'), true);
+	(listeners.pointerup || []).forEach((fn) => fn({}));
+	assert.equal(classSet.has('cb-holding'), false);
+	assert.equal(styleProps['--cb-hold-p'], '0');
+	assert.equal(confirmed, 0);
+
+	// 3. Full hold >= 500ms completes cleanly
+	(listeners.pointerdown || []).forEach((fn) => fn({ button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 }));
+	nowVal += 520;
+	if (rafQueue.length) rafQueue.shift()();
+	assert.equal(confirmed, 1);
+	assert.equal(classSet.has('cb-holding'), false);
 });
 
 test('edge.js typo-tolerant spelling-normalized search finds pages across misspellings and synonyms', () => {

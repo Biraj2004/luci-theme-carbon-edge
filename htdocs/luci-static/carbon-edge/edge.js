@@ -4,7 +4,8 @@
  *
  * Adds:
  *   - Quick Search (Ctrl+K / mobile toolbar button) with typo-tolerant fuzzy search
- *   - Palette switcher (Default / OLED Black / Nord) + Privacy Mask toggle
+ *   - Optional OLED Black surface toggle + Privacy Mask toggle
+ *   - Hold-to-confirm progress protection on destructive red actions (Log out, Clear)
  *   - Read-only WireGuard tunnel & VPN status card (hidden if no tunnels)
  *   - Phone-first Wi-Fi Walk Test sheet with BSSID/AP roaming tracking
  */
@@ -14,10 +15,12 @@
 	const C = window.Carbon;
 	if (!C) return;
 
-	const PALETTES = ['', 'oled', 'nord'];
-	const PALETTE_LABEL = { '': 'Default', oled: 'OLED', nord: 'Nord' };
+	const PALETTES = ['', 'oled'];
+	const PALETTE_LABEL = { '': 'OLED', oled: 'OLED' };
 	const PALETTE_KEY = 'carbon.palette';
+	const PREV_APP_KEY = 'carbon.oled.prevAppearance';
 	const PRIVACY_KEY = 'carbon.privacy';
+	const DEFAULT_HOLD_MS = 650;
 
 	const getStore = (k, def) => {
 		try { return window.localStorage.getItem(k) ?? def; } catch (e) { return def; }
@@ -128,7 +131,7 @@
 		['system', 'admin', 'password', 'ssh', 'dropbear', 'reboot', 'startup'],
 		['walk', 'survey', 'dbm', 'roam', 'roaming', 'mesh', 'signal'],
 		['privacy', 'mask', 'blur', 'hide', 'screenshot', 'redact'],
-		['palette', 'theme', 'oled', 'nord', 'color', 'dark'],
+		['palette', 'theme', 'oled', 'color', 'dark', 'black'],
 		['devices', 'clients', 'lan', 'hosts', 'mac']
 	];
 	const SYNONYMS = {};
@@ -323,21 +326,35 @@
 	C._edgeSearchScore = scoreSearchItem;
 	C._edgeSearchFilter = rankSearchItems;
 
-	/* ---- Palette & Privacy controls ---- */
+	/* ---- OLED Black toggle (keeps shipping Carbon theme as default) & Privacy ---- */
 	function applyPalette(pal) {
 		const clean = PALETTES.indexOf(pal) >= 0 ? pal : '';
-		if (clean) document.documentElement.setAttribute('data-palette', clean);
-		else document.documentElement.removeAttribute('data-palette');
-		if (clean === 'oled' && C.appearance && C.appearance.get() === 'light') {
-			C.appearance.set('dark');
+		if (clean === 'oled') {
+			const rootEl = document.documentElement;
+			const curApp = C.appearance && typeof C.appearance.get === 'function' ? C.appearance.get() : null;
+			if (rootEl && rootEl.getAttribute('data-darkmode') !== 'true' && C.appearance) {
+				if (curApp && curApp !== 'dark') setStore(PREV_APP_KEY, curApp);
+				C.appearance.set('dark');
+			}
+			if (rootEl) rootEl.setAttribute('data-palette', 'oled');
+		} else {
+			if (document.documentElement) document.documentElement.removeAttribute('data-palette');
+			const prevApp = getStore(PREV_APP_KEY, '');
+			if (prevApp && C.appearance && typeof C.appearance.set === 'function') {
+				setStore(PREV_APP_KEY, '');
+				C.appearance.set(prevApp);
+			}
 		}
 		setStore(PALETTE_KEY, clean);
 		const btn = document.getElementById('cb-edge-palette');
 		if (btn) {
-			btn.classList.toggle('active', !!clean);
+			btn.classList.toggle('active', clean === 'oled');
+			btn.setAttribute('aria-pressed', clean === 'oled' ? 'true' : 'false');
 			const lbl = btn.querySelector('.cb-tool-label');
 			if (lbl) lbl.textContent = PALETTE_LABEL[clean];
-			btn.title = 'Palette: ' + PALETTE_LABEL[clean] + ' (click to cycle)';
+			btn.title = clean === 'oled'
+				? 'OLED Black ON (click for shipping Carbon default)'
+				: 'OLED Black OFF (using shipping Carbon default; click for OLED Black)';
 		}
 	}
 
@@ -355,6 +372,142 @@
 			if (lbl) lbl.textContent = flag ? 'Masked' : 'Privacy';
 			btn.title = flag ? 'Privacy mask ON (IPs, MACs, SSIDs blurred)' : 'Privacy mask OFF (click to mask IPs/MACs/SSIDs)';
 		}
+	}
+
+	/* ---- Hold-to-confirm engineering for red destructive actions ---- */
+	function attachHoldAction(btn, opts) {
+		if (!btn || btn._cbHoldBound) return btn;
+		btn._cbHoldBound = true;
+		const cfg = opts || {};
+		const holdMs = Math.max(250, Number(cfg.holdMs) || DEFAULT_HOLD_MS);
+		const labelEl = cfg.labelEl || btn.querySelector('span:not(.cb-tool-ico)');
+		const origText = labelEl ? labelEl.textContent : '';
+		const origTitle = btn.getAttribute('title') || '';
+		const hintText = cfg.hintText || 'Hold to confirm';
+
+		btn.classList.add('cb-hold-btn');
+		btn.setAttribute('title', origTitle ? (origTitle + ' (' + hintText + ')') : hintText);
+
+		let rafId = 0;
+		let startAt = 0;
+		let startX = 0;
+		let startY = 0;
+		let active = false;
+		let allowNextClick = false;
+		let nudgeTimer = 0;
+
+		const raf = typeof window.requestAnimationFrame === 'function'
+			? window.requestAnimationFrame.bind(window)
+			: (fn) => window.setTimeout(() => fn(Date.now()), 16);
+		const caf = typeof window.cancelAnimationFrame === 'function'
+			? window.cancelAnimationFrame.bind(window)
+			: window.clearTimeout.bind(window);
+		const nowMs = () => (window.performance && typeof window.performance.now === 'function') ? window.performance.now() : Date.now();
+
+		const resetVisual = () => {
+			active = false;
+			if (rafId) { caf(rafId); rafId = 0; }
+			btn.classList.remove('cb-holding');
+			btn.style.setProperty('--cb-hold-p', '0');
+		};
+
+		const nudge = () => {
+			btn.classList.remove('cb-hold-nudge');
+			void btn.offsetWidth;
+			btn.classList.add('cb-hold-nudge');
+			if (labelEl && origText) labelEl.textContent = cfg.nudgeLabel || 'Hold…';
+			window.clearTimeout(nudgeTimer);
+			nudgeTimer = window.setTimeout(() => {
+				btn.classList.remove('cb-hold-nudge');
+				if (labelEl && origText) labelEl.textContent = origText;
+			}, 900);
+		};
+
+		const fireConfirmed = () => {
+			resetVisual();
+			if (labelEl && origText) labelEl.textContent = origText;
+			if (typeof cfg.onConfirm === 'function') {
+				cfg.onConfirm(btn);
+			} else {
+				allowNextClick = true;
+				btn.click();
+				allowNextClick = false;
+			}
+		};
+
+		const step = () => {
+			if (!active) return;
+			const p = Math.min(1, (nowMs() - startAt) / holdMs);
+			btn.style.setProperty('--cb-hold-p', p.toFixed(4));
+			if (p >= 1) {
+				fireConfirmed();
+				return;
+			}
+			rafId = raf(step);
+		};
+
+		const beginHold = (cx, cy) => {
+			if (btn.disabled || active) return;
+			window.clearTimeout(nudgeTimer);
+			btn.classList.remove('cb-hold-nudge');
+			if (labelEl && origText) labelEl.textContent = origText;
+			active = true;
+			startAt = nowMs();
+			startX = cx || 0;
+			startY = cy || 0;
+			btn.classList.add('cb-holding');
+			btn.style.setProperty('--cb-hold-p', '0.02');
+			rafId = raf(step);
+		};
+
+		const cancelHold = (showNudge) => {
+			if (!active) return;
+			const elapsed = nowMs() - startAt;
+			resetVisual();
+			if (showNudge && elapsed < holdMs) nudge();
+		};
+
+		btn.addEventListener('pointerdown', (e) => {
+			if (e.button != null && e.button !== 0 && e.pointerType === 'mouse') return;
+			beginHold(e.clientX, e.clientY);
+		});
+		btn.addEventListener('pointermove', (e) => {
+			if (!active) return;
+			if (Math.hypot((e.clientX || 0) - startX, (e.clientY || 0) - startY) > 12) {
+				cancelHold(false);
+			}
+		});
+		btn.addEventListener('pointerup', () => cancelHold(true));
+		btn.addEventListener('pointerleave', () => cancelHold(false));
+		btn.addEventListener('pointercancel', () => cancelHold(false));
+		btn.addEventListener('keydown', (e) => {
+			if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+				e.preventDefault();
+				beginHold(0, 0);
+			}
+		});
+		btn.addEventListener('keyup', (e) => {
+			if (e.key === ' ' || e.key === 'Enter') cancelHold(true);
+		});
+		btn.addEventListener('click', (e) => {
+			if (allowNextClick) return;
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			if (!active) nudge();
+		}, true);
+
+		return btn;
+	}
+	C._edgeAttachHold = attachHoldAction;
+
+	function bindDestructiveHolds(root) {
+		const scope = root || document;
+		scope.querySelectorAll('.cb-logout').forEach((out) => {
+			attachHoldAction(out, { hintText: 'Hold to log out', nudgeLabel: 'Hold…' });
+		});
+		scope.querySelectorAll('.cb-sheet-foot .cbi-button-reset').forEach((rst) => {
+			attachHoldAction(rst, { hintText: 'Hold to restore defaults', nudgeLabel: 'Hold…' });
+		});
 	}
 
 	applyPalette(getStore(PALETTE_KEY, ''));
@@ -412,12 +565,12 @@
 			}),
 			prepareSearchItem({
 				kind: 'Action',
-				title: 'Switch Color Palette (' + PALETTE_LABEL[getStore(PALETTE_KEY, '')] + ')',
-				sub: 'Cycle Default, OLED Black, and Nord palettes',
-				search: 'palette theme oled nord dark color appearance',
+				title: 'Toggle OLED Black Surface (' + (getStore(PALETTE_KEY, '') === 'oled' ? 'On' : 'Off') + ')',
+				sub: 'Switch between shipping Carbon default and pure OLED black',
+				search: 'palette theme oled black dark default appearance',
 				run: () => {
 					const cur = getStore(PALETTE_KEY, '');
-					applyPalette(PALETTES[(PALETTES.indexOf(cur) + 1) % PALETTES.length]);
+					applyPalette(cur === 'oled' ? '' : 'oled');
 				}
 			})
 		);
@@ -468,10 +621,21 @@
 			])
 		]);
 
+		const syncViewport = () => {
+			if (!window.visualViewport) return;
+			const vv = window.visualViewport;
+			scrim.style.top = vv.offsetTop + 'px';
+			scrim.style.height = vv.height + 'px';
+		};
+
 		const close = () => {
 			if (!searchOpen) return;
 			searchOpen = false;
 			document.removeEventListener('keydown', onKey);
+			if (window.visualViewport) {
+				window.visualViewport.removeEventListener('resize', syncViewport);
+				window.visualViewport.removeEventListener('scroll', syncViewport);
+			}
 			lockPageScroll(false);
 			scrim.remove();
 		};
@@ -527,6 +691,11 @@
 		scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
 		trapOverlayScroll(scrim, listEl);
 		document.addEventListener('keydown', onKey);
+		if (window.visualViewport) {
+			syncViewport();
+			window.visualViewport.addEventListener('resize', syncViewport);
+			window.visualViewport.addEventListener('scroll', syncViewport);
+		}
 		lockPageScroll(true);
 		document.body.appendChild(scrim);
 		paint();
@@ -750,9 +919,13 @@
 			}
 		};
 
-		if (!clientLb) clientSel.addEventListener('change', () => { selectedMac = clientSel.value; sampleOnce(); });
+		if (!clientLb && clientSel.addEventListener) clientSel.addEventListener('change', () => { selectedMac = clientSel.value; sampleOnce(); });
 		logBtn.addEventListener('click', () => recordCurrent(false));
-		clearBtn.addEventListener('click', () => { logs = []; lastBssid = ''; paintLogs(); });
+		attachHoldAction(clearBtn, {
+			hintText: 'Hold to clear samples',
+			nudgeLabel: 'Hold…',
+			onConfirm: () => { logs = []; lastBssid = ''; paintLogs(); }
+		});
 		autoBtn.addEventListener('click', () => {
 			if (autoTimer) {
 				clearInterval(autoTimer);
@@ -906,15 +1079,17 @@
 		]);
 
 		const palBtn = el('button', {
-			type: 'button', id: 'cb-edge-palette', class: 'cb-tool-btn' + (curPal ? ' active' : ''),
-			title: 'Palette: ' + PALETTE_LABEL[curPal] + ' (click to cycle)', 'aria-label': 'Color Palette',
+			type: 'button', id: 'cb-edge-palette', class: 'cb-tool-btn' + (curPal === 'oled' ? ' active' : ''),
+			'aria-pressed': curPal === 'oled' ? 'true' : 'false',
+			title: curPal === 'oled' ? 'OLED Black ON (click for shipping Carbon default)' : 'OLED Black OFF (click for OLED Black)',
+			'aria-label': 'Toggle OLED Black',
 			onClick: () => {
 				const c = getStore(PALETTE_KEY, '');
-				applyPalette(PALETTES[(PALETTES.indexOf(c) + 1) % PALETTES.length]);
+				applyPalette(c === 'oled' ? '' : 'oled');
 			}
 		}, [
 			icoSpan('palette'),
-			el('span', { class: 'cb-tool-label', text: PALETTE_LABEL[curPal] })
+			el('span', { class: 'cb-tool-label', text: PALETTE_LABEL[curPal] || 'OLED' })
 		]);
 
 		const privBtn = el('button', {
@@ -934,6 +1109,12 @@
 			toolbar.insertBefore(box, appearance);
 		} else {
 			toolbar.appendChild(box);
+		}
+
+		bindDestructiveHolds(document);
+		if (typeof MutationObserver === 'function' && !C._edgeHoldObs && document.body) {
+			C._edgeHoldObs = new MutationObserver(() => bindDestructiveHolds(document));
+			C._edgeHoldObs.observe(document.body, { childList: true, subtree: true });
 		}
 
 		if (!C._edgeKeyBound) {
