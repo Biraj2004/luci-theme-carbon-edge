@@ -55,7 +55,7 @@ test('edge.js defines shell, dashboard, WireGuard, Walk Test, scroll lock, hold-
 	assert.match(cssSrc, /\.cb-scroll-lock/);
 	assert.match(cssSrc, /\.cb-crumb-sep\s*\{[^}]*display:\s*inline-flex/);
 	assert.match(cssSrc, /\.table \+ \.right/);
-	assert.match(edgeSrc, /DEFAULT_PALETTE\s*=.*\?\s*''\s*:\s*'oled'/);
+	assert.match(edgeSrc, /function defaultPalette\(\)\s*\{\s*return isStaticPreview\(\)\s*\?\s*''\s*:\s*'oled';\s*\}/);
 	assert.match(cssSrc, /--cb-sbw/);
 	assert.match(cssSrc, /\.cb-hold-btn::before/);
 	assert.doesNotMatch(cssSrc, /\.cb-hold-btn::after/);

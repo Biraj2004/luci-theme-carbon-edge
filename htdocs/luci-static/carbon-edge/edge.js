@@ -326,8 +326,12 @@
 	C._edgeSearchScore = scoreSearchItem;
 	C._edgeSearchFilter = rankSearchItems;
 
-	/* ---- OLED Black toggle (default ON on router, shipping Carbon default in static preview tests) & Privacy ---- */
-	const DEFAULT_PALETTE = (typeof window !== 'undefined' && window.CarbonPreview) ? '' : 'oled';
+	/* ---- OLED Black toggle (default ON on router, shipping Carbon default in static preview) & Privacy ---- */
+	function isStaticPreview() {
+		return (typeof window !== 'undefined' && !!window.CarbonPreview) ||
+			(typeof document !== 'undefined' && typeof document.querySelector === 'function' && !!document.querySelector('script[src*="mock.js"]'));
+	}
+	function defaultPalette() { return isStaticPreview() ? '' : 'oled'; }
 	function applyPalette(pal) {
 		const clean = PALETTES.indexOf(pal) >= 0 ? pal : '';
 		if (clean === 'oled') {
@@ -508,7 +512,7 @@
 		});
 	}
 
-	applyPalette(getStore(PALETTE_KEY, DEFAULT_PALETTE));
+	/* Initial palette is applied inside _edgeInitShell after page/preview setup completes. */
 
 	/* ---- Quick Search Modal (Ctrl+K / mobile button) ---- */
 	let searchOpen = false;
@@ -1080,7 +1084,9 @@
 		const toolbar = document.querySelector('.cb-toolbar');
 		if (!toolbar || document.getElementById('cb-edge-tools')) return;
 
-		const curPal = getStore(PALETTE_KEY, DEFAULT_PALETTE);
+		const defPal = defaultPalette();
+		applyPalette(getStore(PALETTE_KEY, defPal));
+		const curPal = getStore(PALETTE_KEY, defPal);
 		const isPriv = document.body.classList.contains('cb-privacy');
 
 		const searchBtn = el('button', {
@@ -1098,7 +1104,7 @@
 			title: curPal === 'oled' ? 'OLED Black ON (click for shipping Carbon default)' : 'OLED Black OFF (click for OLED Black)',
 			'aria-label': 'Toggle OLED Black',
 			onClick: () => {
-				const c = getStore(PALETTE_KEY, DEFAULT_PALETTE);
+				const c = getStore(PALETTE_KEY, defaultPalette());
 				applyPalette(c === 'oled' ? '' : 'oled');
 			}
 		}, [
