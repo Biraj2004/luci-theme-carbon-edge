@@ -72,7 +72,7 @@ class Router:
                          image, 'sleep', '900')[1].strip()
         self.sh(PREPARE)
         if image == OPKG_23_IMAGE:
-            self.sh("sed -i 's|https://downloads.openwrt.org/releases/|https://archive.openwrt.org/releases/|g' /etc/opkg/distfeeds.conf")
+            self.sh("opkg update >/dev/null 2>&1 || sed -i 's|https://downloads.openwrt.org/releases/|https://archive.openwrt.org/releases/|g' /etc/opkg/distfeeds.conf")
 
     def sh(self, command, check=True):
         return docker('exec', self.id, 'sh', '-c', command, check=check)

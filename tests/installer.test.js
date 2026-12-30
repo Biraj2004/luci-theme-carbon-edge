@@ -71,7 +71,7 @@ test('apk: installs the embedded signed package through apk with a private key d
 	assert.match(r.log(), /apk add luci-base curl ca-bundle flock/, 'missing dependencies come from the feeds');
 	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network add \S+luci-theme-carbon-edge\.apk/);
 	assert.equal(r.exists('etc/apk/keys/carbon-edge-apk.pem'), false, 'system trust unchanged');
-	assert.equal(r.exists('www/luci-static/carbon'), false, 'no loose files copied');
+	assert.equal(r.exists('www/luci-static/carbon-edge'), false, 'no loose files copied');
 	assert.equal(r.theme(), '/luci-static/carbon-edge');
 	assert.match(out, /installed with apk/);
 });
@@ -94,8 +94,8 @@ test('apk: declares world @tags against the embedded signed empty index while st
 	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \/dev\/null --no-network verify \S+luci-theme-carbon-edge\.apk/);
 	assert.match(r.log(), /apk --keys-dir \S+ --repositories-file \S+\/repositories --no-network add \S+luci-theme-carbon-edge\.apk/);
 	const repos = r.repos();
-	assert.match(repos, /^@daeuniverse \S+\/pkg\/carbon-empty\.adb$/m);
-	assert.match(repos, /^@other_feed-1 \S+\/pkg\/carbon-empty\.adb$/m);
+	assert.match(repos, /^@daeuniverse \S+\/pkg\/carbon-edge-empty\.adb$/m);
+	assert.match(repos, /^@other_feed-1 \S+\/pkg\/carbon-edge-empty\.adb$/m);
 	assert.equal(repos.trim().split('\n').length, 2, 'duplicates, comments and invalid tags are omitted');
 });
 
@@ -112,7 +112,7 @@ test('apk: a bad signature aborts without installing or copying anything', () =>
 	assert.notEqual(code, 0);
 	assert.match(out, /signature verification failed/);
 	assert.equal(r.version(), null);
-	assert.equal(r.exists('www/luci-static/carbon'), false);
+	assert.equal(r.exists('www/luci-static/carbon-edge'), false);
 	assert.equal(r.theme(), null);
 });
 
@@ -138,7 +138,7 @@ test('script-only install migrates to a registered package', () => {
 	assert.equal(code, 0, out);
 	assert.equal(r.version(), VERSION);
 	// unowned files were removed so the package owns them (the stub installs no files)
-	assert.equal(r.exists('www/luci-static/carbon'), false);
+	assert.equal(r.exists('www/luci-static/carbon-edge'), false);
 	assert.equal(r.exists('www/luci-static/carbon-edge/topology.js'), false);
 	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_topology'), false);
 	assert.equal(r.exists('usr/share/rpcd/ucode/luci.carbon_edge_names'), false);
@@ -222,12 +222,12 @@ test('uninstall removes the package, leftover files and settings, and restores a
 	assert.equal(r.run().code, 0);
 	fs.mkdirSync(path.join(r.root, 'www/luci-static/bootstrap'), { recursive: true });
 	fs.mkdirSync(path.join(r.root, 'etc/config'), { recursive: true });
-	fs.writeFileSync(path.join(r.root, 'etc/config/carbon'), '');
+	fs.writeFileSync(path.join(r.root, 'etc/config/carbon_edge'), '');
 	const { code, out } = r.run(['uninstall']);
 	assert.equal(code, 0, out);
 	assert.match(r.log(), /apk del luci-theme-carbon-edge/);
 	assert.equal(r.version(), null);
-	assert.equal(r.exists('etc/config/carbon'), false);
+	assert.equal(r.exists('etc/config/carbon_edge'), false);
 	assert.equal(r.theme(), '/luci-static/bootstrap');
 });
 

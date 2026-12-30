@@ -455,7 +455,7 @@ set_dashboard() {
 	if [ "$has_topo" = 1 ]; then
 		uci set "carbon_edge.dashboard.topology=$topology"
 	else
-		! uci -q get carbon_edge.dashboard.topology >/dev/null || uci delete carbon.dashboard.topology
+		! uci -q get carbon_edge.dashboard.topology >/dev/null || uci delete carbon_edge.dashboard.topology
 	fi &&
 	uci commit carbon_edge || { uci -q revert carbon_edge.dashboard || :; error_reply state; return; }
 	json_init

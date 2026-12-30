@@ -24,11 +24,11 @@ ROOT="${CARBON_ROOT:-}"                             # tests only: alternate root
 DEPS="${CARBON_DEPS-luci-base curl ca-bundle flock}"   # tests only: override the dependency list
 # Files written by the --files mode (and by installers before v1.1.3).
 FILE_PATHS="
-/www/luci-static/carbon
+/www/luci-static/carbon-edge
 /www/luci-static/resources/menu-carbon-edge.js
-/www/luci-static/resources/carbon
+/www/luci-static/resources/carbon-edge
 /www/luci-static/resources/view/system/carbon-edge.js
-/usr/share/ucode/luci/template/themes/carbon
+/usr/share/ucode/luci/template/themes/carbon-edge
 /usr/share/rpcd/acl.d/luci-theme-carbon-edge.json
 /usr/share/rpcd/acl.d/luci-theme-carbon-edge-update.json
 /usr/share/rpcd/ucode/luci.carbon_edge_topology
@@ -107,7 +107,7 @@ version_cmp() {
 
 remove_files() {
 	for p in $FILE_PATHS; do
-		if [ "$p" = /www/luci-static/carbon ] && [ "${1:-}" != all ] && [ -d "${ROOT}${CUSTOM_DIR}" ]; then
+		if [ "$p" = /www/luci-static/carbon-edge ] && [ "${1:-}" != all ] && [ -d "${ROOT}${CUSTOM_DIR}" ]; then
 			find "${ROOT}${p}" -mindepth 1 -maxdepth 1 ! -name custom -exec rm -rf {} \;
 		else
 			rm -rf "${ROOT}${p}"
