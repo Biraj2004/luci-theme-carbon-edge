@@ -61,6 +61,13 @@
 	const icoSpan = (name) => el('span', { class: 'cb-tool-ico', 'aria-hidden': 'true', html: ico(name) });
 
 	/* ---- Background scroll lock (hidden scrollbar + 0px layout shift) ---- */
+	function measureScrollGutter() {
+		const root = document.documentElement;
+		const body = document.body;
+		const bodyW = body && body.getBoundingClientRect ? body.getBoundingClientRect().width : 0;
+		const baseW = bodyW || (root ? root.clientWidth : 0) || window.innerWidth || 0;
+		return Math.max(0, Math.round((window.innerWidth || 0) - baseW));
+	}
 	let lockDepth = 0;
 	function lockPageScroll(on) {
 		const root = document.documentElement;
@@ -68,8 +75,7 @@
 		if (!root || !body) return;
 		if (on) {
 			if (lockDepth === 0) {
-				const sbw = Math.max(0, (window.innerWidth || 0) - (root.clientWidth || 0));
-				root.style.setProperty('--cb-sbw', sbw + 'px');
+				root.style.setProperty('--cb-sbw', measureScrollGutter() + 'px');
 				root.classList.add('cb-scroll-lock');
 				body.classList.add('cb-scroll-lock');
 			}
@@ -627,14 +633,17 @@
 		}
 		overlayLocked = shouldLock;
 		if (shouldLock) {
-			const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-			document.documentElement.style.setProperty('--cb-sbw', sbw + 'px');
-			document.documentElement.classList.add('cb-scroll-lock');
-			document.body.classList.add('cb-scroll-lock');
+			if (!document.documentElement.classList.contains('cb-scroll-lock')) {
+				document.documentElement.style.setProperty('--cb-sbw', measureScrollGutter() + 'px');
+				document.documentElement.classList.add('cb-scroll-lock');
+				document.body.classList.add('cb-scroll-lock');
+			}
 		} else {
-			document.documentElement.classList.remove('cb-scroll-lock');
-			document.body.classList.remove('cb-scroll-lock');
-			document.documentElement.style.removeProperty('--cb-sbw');
+			if (lockDepth === 0) {
+				document.documentElement.classList.remove('cb-scroll-lock');
+				document.body.classList.remove('cb-scroll-lock');
+				document.documentElement.style.removeProperty('--cb-sbw');
+			}
 		}
 	}
 	(function initUniversalOverlayLock() {

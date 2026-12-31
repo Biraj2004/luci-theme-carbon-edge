@@ -617,3 +617,18 @@ test('r19 keeps all hover tooltips opaque, unclipped, unsqueezed, and clamped in
 	C._edgePositionTooltip(narrowContainer);
 	assert.equal(narrowStyle.left, '-102px');
 });
+
+test('r20 enforces stable scrollbar-gutter, zero-shift scroll lock without gutter reset race, and non-jumping toolbar order', () => {
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const r20Notes = fs.readFileSync('docs/releases/v1.0.0-r20.md', 'utf8');
+
+	assert.match(edgeCss, /html\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+	assert.match(edgeCss, /html:has\(>\s*body\.cb-login\)[\s\S]*scrollbar-gutter:\s*auto;/);
+	assert.match(edgeCss, /#modal_overlay\s*\{[^}]*scrollbar-gutter:\s*stable both-edges;/);
+	assert.match(edgeCss, /html\.cb-scroll-lock,\s*body\.cb-scroll-lock\s*\{[\s\S]*scrollbar-gutter:\s*auto\s*!important;/);
+	assert.match(edgeCss, /\.cb-toolbar\s+#indicators\s*\{\s*order:\s*1;\s*\}/);
+	assert.match(edgeSrc, /function measureScrollGutter\(\)/);
+	assert.match(edgeSrc, /if\s*\(!document\.documentElement\.classList\.contains\('cb-scroll-lock'\)\)/);
+	assert.doesNotMatch(r20Notes, /[\u4e00-\u9fff]/, 'docs/releases/v1.0.0-r20.md must be English only');
+});
