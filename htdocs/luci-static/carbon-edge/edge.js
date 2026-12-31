@@ -528,6 +528,87 @@
 		});
 	}
 
+	/* ---- Keep .cbi-tooltip popovers unclipped and strictly inside safe viewport bounds ---- */
+	function positionTooltipInViewport(container) {
+		if (!container || typeof window === 'undefined' || !container.querySelector) return;
+		const tip = container.querySelector(':scope > .cbi-tooltip:not(:empty)');
+		if (!tip) return;
+		tip.style.left = '';
+		tip.style.right = '';
+		tip.style.top = '';
+		tip.style.bottom = '';
+		tip.style.transform = '';
+
+		const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+		const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+		if (!vw || !vh) return;
+
+		const toolbar = document.querySelector('.cb-toolbar');
+		const topLimit = toolbar ? Math.max(8, Math.round(toolbar.getBoundingClientRect().bottom) + 8) : 12;
+		const actions = document.querySelector('.cbi-page-actions');
+		const actionsRect = actions && actions.offsetParent !== null ? actions.getBoundingClientRect() : null;
+		const bottomLimit = (actionsRect && actionsRect.height > 0 && actionsRect.top > vh * 0.45)
+			? Math.min(vh - 12, Math.round(actionsRect.top) - 8)
+			: (vh - 12);
+
+		const tr = tip.getBoundingClientRect();
+		const cr = container.getBoundingClientRect();
+		if (!tr.width || !tr.height) return;
+
+		/* Flip above trigger if bottom overflows safe area (e.g. bottom table row above Save & Apply) */
+		if (tr.bottom > bottomLimit && (cr.top - tr.height - 8) >= topLimit) {
+			tip.style.top = 'auto';
+			tip.style.bottom = 'calc(100% + 8px)';
+		} else if (tr.top < topLimit) {
+			tip.style.top = 'calc(100% + 8px)';
+			tip.style.bottom = 'auto';
+		}
+
+		/* Clamp horizontally inside [12, vw - 12] relative to container */
+		const afterV = tip.getBoundingClientRect();
+		const pad = 12;
+		if (afterV.right > vw - pad) {
+			const shift = Math.ceil(afterV.right - (vw - pad));
+			const curLeft = parseFloat(window.getComputedStyle(tip).left) || 0;
+			tip.style.right = 'auto';
+			tip.style.left = Math.round(curLeft - shift) + 'px';
+		}
+		const afterR = tip.getBoundingClientRect();
+		if (afterR.left < pad) {
+			const curLeft = parseFloat(window.getComputedStyle(tip).left) || 0;
+			tip.style.right = 'auto';
+			tip.style.left = Math.round(curLeft + (pad - afterR.left)) + 'px';
+		}
+	}
+	C._edgePositionTooltip = positionTooltipInViewport;
+
+	function initTooltipViewportGuard() {
+		if (typeof document === 'undefined' || C._edgeTipGuardBound) return;
+		C._edgeTipGuardBound = true;
+		const onEnter = (e) => {
+			const c = e.target && e.target.closest ? e.target.closest('.cbi-tooltip-container') : null;
+			if (!c) return;
+			positionTooltipInViewport(c);
+		};
+		const onLeave = (e) => {
+			const c = e.target && e.target.closest ? e.target.closest('.cbi-tooltip-container') : null;
+			if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return;
+			const tip = c.querySelector(':scope > .cbi-tooltip');
+			if (tip) {
+				tip.style.left = '';
+				tip.style.right = '';
+				tip.style.top = '';
+				tip.style.bottom = '';
+				tip.style.transform = '';
+			}
+		};
+		document.addEventListener('pointerover', onEnter, true);
+		document.addEventListener('focusin', onEnter, true);
+		document.addEventListener('pointerout', onLeave, true);
+		document.addEventListener('focusout', onLeave, true);
+	}
+	C._edgeInitTooltipGuard = initTooltipViewportGuard;
+
 	/* ---- Unified overlay scroll-lock + backdrop touch/wheel trap ---- */
 	function hasOpenOverlay() {
 		if (searchOpen) return true;
@@ -1426,6 +1507,7 @@
 		}
 
 		bindDestructiveHolds(document);
+		initTooltipViewportGuard();
 		if (typeof MutationObserver === 'function' && !C._edgeHoldObs && document.body) {
 			C._edgeHoldObs = new MutationObserver(() => bindDestructiveHolds(document));
 			C._edgeHoldObs.observe(document.body, { childList: true, subtree: true });

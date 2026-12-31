@@ -557,3 +557,63 @@ test('r18 Wi-Fi Walk Test handles 2.4/5/6 GHz bands, multi-driver interfaces, nu
 	assert.match(edgeSrc, /setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 4000\)/);
 	assert.match(edgeCss, /body\.cb-privacy \.cb-walk-log \.cb-wg-sub/);
 });
+
+test('r19 keeps all hover tooltips opaque, unclipped, unsqueezed, and clamped inside the viewport', () => {
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const r19Notes = fs.readFileSync('docs/releases/v1.0.0-r19.md', 'utf8');
+
+	assert.match(edgeCss, /\.cbi-tooltip-container\s*\{[\s\S]*position:\s*relative;/);
+	assert.match(edgeCss, /\.table:has\(\.cbi-tooltip-container:hover\),[\s\S]*overflow:\s*visible\s*!important;/);
+	assert.match(edgeCss, /\.zonebadge\s*>\s*\.cbi-tooltip\s*\{[\s\S]*background:\s*var\(--cb-card-solid\)\s*!important;/);
+	assert.match(edgeCss, /\.cbi-tooltip\.ifacebadge,[\s\S]*width:\s*max-content;[\s\S]*background:\s*var\(--cb-card-solid\)\s*!important;/);
+	assert.match(edgeCss, /\.ifacebox\s*\{[^}]*overflow:\s*visible;/);
+	assert.match(edgeCss, /\.ifacebox\s+\.ifacebadge:not\(\.cbi-tooltip\)/);
+	assert.match(edgeSrc, /function initTooltipViewportGuard\(\)/);
+	assert.match(edgeSrc, /C\._edgePositionTooltip\s*=\s*positionTooltipInViewport/);
+	assert.doesNotMatch(r19Notes, /[\u4e00-\u9fff]/, 'docs/releases/v1.0.0-r19.md must be English only');
+
+	const C = { icon: () => '<svg></svg>' };
+	const listeners = {};
+	const doc = {
+		documentElement: { getAttribute() { return ''; }, removeAttribute() {}, setAttribute() {} },
+		body: { classList: { toggle() {}, contains: () => false } },
+		getElementById: () => null,
+		querySelector: () => null,
+		querySelectorAll: () => [],
+		addEventListener(type, fn) { listeners[type] = fn; }
+	};
+	vm.runInNewContext(edgeSrc, { window: { Carbon: C, innerWidth: 1440, innerHeight: 900, getComputedStyle: () => ({ left: '0px' }) }, document: doc });
+	C._edgeInitTooltipGuard();
+	assert.equal(typeof listeners.pointerover, 'function');
+	assert.equal(typeof listeners.pointerout, 'function');
+	assert.equal(typeof listeners.focusin, 'function');
+	assert.equal(typeof listeners.focusout, 'function');
+
+	// Verify viewport auto-flip when tooltip extends below bottom boundary above Save & Apply bar
+	const tipStyle = { left: '', right: '', top: '', bottom: '', transform: '' };
+	const tipEl = {
+		style: tipStyle,
+		getBoundingClientRect: () => ({ top: 820, bottom: 930, left: 320, right: 540, width: 220, height: 110 })
+	};
+	const containerEl = {
+		querySelector: (sel) => sel.includes('.cbi-tooltip') ? tipEl : null,
+		getBoundingClientRect: () => ({ top: 760, bottom: 810, left: 320, right: 410 })
+	};
+	C._edgePositionTooltip(containerEl);
+	assert.equal(tipStyle.bottom, 'calc(100% + 8px)');
+
+	// Verify horizontal viewport clamping on narrow screens
+	const narrowStyle = { left: '', right: '', top: '', bottom: '', transform: '' };
+	const narrowTip = {
+		style: narrowStyle,
+		getBoundingClientRect: () => ({ top: 140, bottom: 260, left: 260, right: 480, width: 220, height: 120 })
+	};
+	const narrowContainer = {
+		querySelector: (sel) => sel.includes('.cbi-tooltip') ? narrowTip : null,
+		getBoundingClientRect: () => ({ top: 100, bottom: 132, left: 260, right: 320 })
+	};
+	vm.runInNewContext(edgeSrc, { window: { Carbon: C, innerWidth: 390, innerHeight: 844, getComputedStyle: () => ({ left: '0px' }) }, document: doc });
+	C._edgePositionTooltip(narrowContainer);
+	assert.equal(narrowStyle.left, '-102px');
+});
