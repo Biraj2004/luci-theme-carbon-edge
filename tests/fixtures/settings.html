@@ -86,7 +86,7 @@ const text = (url) => fetch(url).then((r) => r.text());
 Promise.all([
 	text('../../htdocs/luci-static/resources/view/system/carbon-edge.js'),
 	text('../../htdocs/luci-static/resources/carbon-edge/markdown.js'),
-	text('../../docs/releases/v1.1.4.md')
+	text('../../docs/releases/v1.0.0-r18.md')
 ]).then(([src, md, notes]) => {
 	const markdown = new Function('baseclass', md)({ extend: (o) => o });
 	data.device_names = Object.assign({}, deviceNames);
