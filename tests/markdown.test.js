@@ -7,9 +7,9 @@ const baseclass = { extend: value => value };
 const markdown = new Function('baseclass', fs.readFileSync('htdocs/luci-static/resources/carbon-edge/markdown.js', 'utf8'))(baseclass);
 
 test('formats real release notes including headings, lists, tables and fenced commands', () => {
-	const notes = fs.readFileSync('docs/releases/v1.1.2.md', 'utf8') + '\n\n| Firmware | File |\n|---|---|\n| APK | `carbon.apk` |\n\n```sh\nopkg install carbon.ipk\n```';
+	const notes = fs.readFileSync('docs/releases/v1.0.0-r18.md', 'utf8') + '\n\n| Firmware | File |\n|---|---|\n| APK | `carbon.apk` |\n\n```sh\nopkg install carbon.ipk\n```';
 	const html = markdown.render(notes);
-	for (const pattern of [/<h3>v1\.1\.2<\/h3>/, /<ul>/, /<li>/, /<strong>升级：<\/strong>/, /<table>/, /<code>carbon\.apk<\/code>/, /<pre><code class="language-sh">opkg install carbon\.ipk/])
+	for (const pattern of [/<h2>English<\/h2>/, /<h3>What&#39;s new<\/h3>/, /<ul>/, /<li>/, /<strong>/, /<table>/, /<code>carbon\.apk<\/code>/, /<pre><code class="language-sh">opkg install carbon\.ipk/])
 		assert.match(html, pattern);
 });
 
