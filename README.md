@@ -183,7 +183,26 @@ Connect to your router (`ssh root@192.168.1.1`) and run:
 > [!IMPORTANT]
 > **Log out once and log back in** right after installing so OpenWrt applies the new `rpcd` permissions (`uci`, `iwinfo`, thermal sensors, `CarbonEdge` device names).
 
-### Step 4 — Switch Themes or Uninstall Anytime (Zero Risk)
+### Step 4 — Upgrading to New Releases Later (e.g. `v1.0.0-r18` → `v1.0.0-r19+`)
+
+How your users upgrade depends on how they originally installed Carbon Edge — **both paths preserve `/etc/config/carbon_edge`, custom device names, custom logos, menu customizations, OLED preference, and all router settings (`100%` untouched):**
+
+1. **Installed via Native `.apk` / `.ipk` or Standard `carbon-edge-install.sh` (OpenWrt `23.05 / 24.10 / 25.x`):**
+   - **1-Click In-Browser Upgrade (No SSH Needed):** Go to **Pro → System → Carbon Edge Settings**. The built-in updater checks GitHub Releases (with automatic GitHub Pages manifest fallback), verifies SHA-256 + byte size + `.apk` public key signature (`/usr/share/carbon-edge/keys/carbon-edge-apk.pem`), shows the `v1.0.0-r19` release notes, and upgrades cleanly with **Update to 1.0.0-r19**.
+   - **Manual Alternative:** Upload the new `.ipk` / `.apk` in **System → Software → Upload Package...** or re-run `sh /tmp/carbon-edge-install.sh`.
+2. **Installed via `carbon-edge-install.sh --files` (OpenWrt `25.12-SNAPSHOT`, e.g., `JIDU-6J01 / JIDU-6J11`):**
+   - **What happens in the UI:** **Pro → System → Carbon Edge Settings** still notifies you that **`v1.0.0-r19`** is available and shows its changelog, while disabling the browser Install button (`manual_install`) because `apk`/`opkg` has no registered package entry in `--files` mode.
+   - **How to upgrade (`10 seconds` via SSH):** Re-run the installer's `--files` command — it cleanly replaces theme files while keeping `/www/luci-static/carbon-edge/custom/` logos and `/etc/config/carbon_edge`:
+     ```sh
+     curl -fsSL https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh -o /tmp/carbon-edge-install.sh
+     sh /tmp/carbon-edge-install.sh --files
+     rm -rf /tmp/luci-modulecache /tmp/luci-indexcache* /tmp/carbon-edge-install.sh
+     ```
+   - *(Upgrading a `--files` router to a stable OpenWrt release later? Running `sh /tmp/carbon-edge-install.sh` without `--files` automatically migrates it into a registered package and unlocks 1-click browser updates.)*
+
+See [docs/online-update.md](docs/online-update.md) for mirror configuration and signature verification details.
+
+### Step 5 — Switch Themes or Uninstall Anytime (Zero Risk)
 
 Because Carbon Edge lives cleanly in `/luci-static/carbon-edge`, **Default LuCI (`Bootstrap`)** and **Official `Carbon`** remain untouched side-by-side:
 

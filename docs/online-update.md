@@ -10,6 +10,22 @@ Open **Pro → System → Carbon Edge Settings** to inspect the installed theme 
 - Router configurations, custom aliases, and appearance preferences in `/etc/config/carbon_edge` are preserved.
 - Installs performed via `carbon-edge-install.sh --files` (common on OpenWrt 25.12-SNAPSHOT without signed custom feeds) are upgraded cleanly by re-running `sh /tmp/carbon-edge-install.sh --files`.
 
+## Upgrading Between Releases (e.g., `v1.0.0-r18` → `v1.0.0-r19`)
+
+Both upgrade paths preserve `/etc/config/carbon_edge` (menu customization, custom device aliases, dashboard layout), custom logos (`/www/luci-static/carbon-edge/custom/`), OLED/appearance state, and all OpenWrt network/Wi-Fi/VPN configs:
+
+1. **Native Package Installs (`.apk`, `.ipk`, or `sh carbon-edge-install.sh` on `23.05 / 24.10 / 25.x`):**
+   - Open **Pro → System → Carbon Edge Settings**, review the detected newer release changelog, and click **Update to `<version>`** for a 1-click SHA-256 and key-verified upgrade right from the browser.
+2. **File-Copy Installs (`sh carbon-edge-install.sh --files` on `25.12-SNAPSHOT`, e.g., `JIDU-6J01 / JIDU-6J11`):**
+   - **Pro → System → Carbon Edge Settings** still notifies you of the newer version and changelog, while disabling the 1-click browser button (`manual_install` notice) because `apk`/`opkg` has no package DB record.
+   - Upgrade in seconds over SSH by re-running `--files`:
+     ```sh
+     curl -fsSL https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh -o /tmp/carbon-edge-install.sh
+     sh /tmp/carbon-edge-install.sh --files
+     rm -rf /tmp/luci-modulecache /tmp/luci-indexcache* /tmp/carbon-edge-install.sh
+     ```
+   - *(Note: Running `sh carbon-edge-install.sh` without `--files` on a router with package feeds automatically migrates an existing `--files` setup into a native registered package while preserving custom logos and settings.)*
+
 ## Download Mirror (Optional)
 
 By default, updates check `api.github.com` and download packages from GitHub Releases, falling back automatically to the project's GitHub Pages manifest (`updates/latest.json` and `updates/<tag>/`) if GitHub API rate-limits or fails. You can also set an optional `https://` prefix under **Download mirror** (`carbon.update.mirror` in `/etc/config/carbon_edge`). Package hashes and signatures still validate strictly against official release metadata.
