@@ -81,7 +81,7 @@ class Router:
         code, out = 1, ''
         for attempt in range(1, 4):
             code, out = self.sh(command, check=False)
-            if 'WARNING: could not install' not in out:
+            if 'could not install' not in out and 'falling back to copying files' not in out:
                 return code, out
             if attempt < 3:
                 time.sleep(attempt * 3)
