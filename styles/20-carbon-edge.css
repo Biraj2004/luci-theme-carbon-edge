@@ -966,6 +966,15 @@ select,
 	}
 	.cbi-page-actions .cbi-dropdown.btn > .open { width: 28px; }
 	.cbi-page-actions .cbi-dropdown.btn > ul.dropdown { min-width: 170px; }
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) {
+		column-gap: 8px;
+	}
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) > .td {
+		font-size: 11.5px;
+	}
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) > .td:nth-child(odd) {
+		font-size: 11px;
+	}
 }
 
 /* Overview visual leveling & CLS stability: keep tile numbers baseline-aligned and reserve desktop topology height */
@@ -1045,6 +1054,39 @@ select,
 		min-width: 0 !important;
 		max-width: none !important;
 		margin: 0 !important;
+	}
+	/* Center sticky bottom action bars (Save & Apply / Save / Reset) cleanly on mobile */
+	.cbi-page-actions {
+		justify-content: center;
+	}
+	.cbi-page-actions:not(:has(> :not([method="post"]):not(.cbi-button-apply):not(.cbi-button-negative):not(.cbi-button-save):not(.cbi-button-reset))) {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+	/* Arrange 6-cell Realtime Graphs summary rows (Load / Bandwidth / Wireless / Connections) as 3 clean columns */
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) {
+		display: grid !important;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-flow: column;
+		grid-template-rows: auto auto;
+		column-gap: 10px;
+		row-gap: 4px;
+		align-items: baseline;
+		padding: 10px 4px;
+	}
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) > .td {
+		flex: none;
+		max-width: none;
+		min-width: 0;
+		padding: 0;
+		font-size: 12.5px;
+		line-height: 1.35;
+		font-variant-numeric: tabular-nums;
+	}
+	[data-page^="admin-status-realtime"] .cbi-section:has(svg > #label_25) > .table .tr:has(> .td:nth-child(6):last-child) > .td:nth-child(odd) {
+		font-size: 11.5px;
+		color: var(--cb-text-2);
 	}
 	/* Stacked mobile tables (Realtime summary, nlbw host cards): uniform left alignment */
 	.table .tr:not(.placeholder) > .td:not(.cbi-section-actions) {

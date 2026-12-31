@@ -642,3 +642,14 @@ test('r22 omits duplicate temperature rows from Resources when dedicated Tempera
 	assert.match(topoSrc, /TopologyPanel\.prototype\.nodeLayoutKey\s*=\s*function/);
 	assert.match(topoSrc, /if\s*\(this\._layoutKey\s*&&\s*this\.nodeLayoutKey\(\)\s*!==\s*this\._layoutKey\)\s*this\.scheduleWires\(\);/);
 });
+
+test('r23 centers mobile page action bars, formats Realtime Graphs 6-cell summaries as 3-column metrics, and matches dashboardReady temp-tile expectation', () => {
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const previewTest = fs.readFileSync('tests/browser/preview.test.js', 'utf8');
+
+	assert.match(edgeCss, /\.cbi-page-actions\s*\{\s*justify-content:\s*center;\s*\}/);
+	assert.match(edgeCss, /\.cbi-page-actions:not\(:has\(>\s*:not\(\[method="post"\]\)/);
+	assert.match(edgeCss, /\[data-page\^="admin-status-realtime"\]\s+\.cbi-section:has\(svg\s*>\s*#label_25\)\s*>\s*\.table\s+\.tr:has\(>\s*\.td:nth-child\(6\):last-child\)/);
+	assert.match(edgeCss, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
+	assert.match(previewTest, /document\.querySelector\('\.cb-tile-temp'\)\s*\?\s*1\s*:\s*2/);
+});
