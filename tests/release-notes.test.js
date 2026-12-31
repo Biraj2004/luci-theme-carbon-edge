@@ -1,5 +1,5 @@
 'use strict';
-/* Release body assembly (scripts/release-notes.sh): bilingual files, each language read through once. */
+/* Release body assembly (scripts/release-notes.sh): English-only release notes. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,31 +19,22 @@ function notes(tag, files, repo) {
 }
 const headings = (md) => md.split('\n').filter((l) => /^(##+ |---$)/.test(l));
 
-test('a bilingual release reads English start to finish, then Simplified Chinese', () => {
-	const r = notes('v9.9.9', { 'v9.9.9.md': fs.readFileSync(path.join(RELEASES, 'v1.1.4.md'), 'utf8') }, 'someone/fork');
+test('release notes render cleanly in English only and substitute @REPOSITORY@', () => {
+	const r = notes('v1.0.0-r18', { 'v1.0.0-r18.md': fs.readFileSync(path.join(RELEASES, 'v1.0.0-r18.md'), 'utf8') }, 'someone/fork');
 	assert.equal(r.status, 0, r.stderr);
 	assert.deepEqual(headings(r.stdout), [
-		'## English', "### What's new", '### Upgrade notes', '### Install', '---',
-		'## 简体中文', '### 更新内容', '### 升级须知', '### 安装'
+		'## English', "### What's new", '### Upstream attribution', '### Install'
 	]);
-	const [en, zh] = r.stdout.split('\n---\n');
-	assert.doesNotMatch(en, /[一-鿿]/, 'no Chinese in the English section');
-	assert.match(zh, /[一-鿿]/);
+	assert.doesNotMatch(r.stdout, /[\u4e00-\u9fff]/, 'release notes must remain strictly English-only');
 	assert.match(r.stdout, /github\.com\/someone\/fork\/releases\/latest\/download\/carbon-edge-install\.sh/);
 	assert.doesNotMatch(r.stdout, /@REPOSITORY@/);
 });
 
-test('a release file must have both language sections', () => {
-	const r = notes('v9.9.9', { 'v9.9.9.md': '## English\n\n### What\'s new\n\n- Only English\n' });
-	assert.notEqual(r.status, 0);
-	assert.match(r.stderr, /missing section ## 简体中文/);
-});
-
-test('older single-language notes are kept above both sections', () => {
-	const r = notes('v1.0.9', { 'v1.0.9.md': '### v1.0.9\n\n- 旧格式\n' });
+test('install.md falls back cleanly when release-specific file is omitted', () => {
+	const r = notes('v1.0.0-r99', {}, 'Biraj2004/luci-theme-carbon-edge');
 	assert.equal(r.status, 0, r.stderr);
-	assert.match(r.stdout, /^### v1\.0\.9\n\n- 旧格式\n\n---\n\n## English\n\n### Install/);
-	assert.match(r.stdout, /\n---\n\n## 简体中文\n\n### 安装/);
+	assert.match(r.stdout, /^## English\n\n### Install/);
+	assert.doesNotMatch(r.stdout, /[\u4e00-\u9fff]/);
 });
 
 test('tag and repository are validated', () => {

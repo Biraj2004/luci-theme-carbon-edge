@@ -483,3 +483,29 @@ test('r17 fixes nlbw highlight contrast, tooltip width, port status dark headers
 	assert.match(edgeCss, /\.cbi-tooltip:has\(\.table\)/);
 	assert.match(edgeCss, /textarea#syslog\s*\{[\s\S]*white-space:\s*pre-wrap;/);
 });
+
+test('r18 renders all temperature sensors in Temperature tile, eliminates Save & Apply flicker, levels tiles, and keeps docs English-only', () => {
+	const carbonJs = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const docs = [
+		'README.md',
+		'SECURITY.md',
+		'docs/apk-install.md',
+		'docs/device-traffic.md',
+		'docs/online-update.md',
+		'docs/releases/install.md',
+		'docs/releases/v1.0.0-r18.md'
+	];
+
+	assert.match(carbonJs, /class:\s*'cb-wifi-rows cb-temp-rows'/);
+	assert.match(carbonJs, /cb-temp-row-val/);
+	assert.match(edgeCss, /\.cbi-page-actions\s+\.cbi-dropdown\.btn\s*>\s*ul:not\(\.dropdown\)[\s\S]*background:\s*transparent\s*!important;\s*transition:\s*none\s*!important;/);
+	assert.match(edgeCss, /\.cb-tile-row\s*\{\s*min-height:\s*34px;\s*align-items:\s*center;\s*\}/);
+	assert.match(edgeCss, /\.cb-topo-stage\s*\{\s*min-height:\s*214px;\s*\}/);
+	assert.match(edgeCss, /\.table\s+\.td\s+\.ifacebadge/);
+
+	for (const rel of docs) {
+		const content = fs.readFileSync(rel, 'utf8');
+		assert.doesNotMatch(content, /[\u4e00-\u9fff]/, `${rel} must contain English only`);
+	}
+});

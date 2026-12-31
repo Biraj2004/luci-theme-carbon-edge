@@ -5285,8 +5285,21 @@
 				const top = items[0], deg = top.value / 1000;
 				tt.ico.style.setProperty('--c', deg >= 75 ? COLORS.red : COLORS.orange);
 				tt.val.innerHTML = esc(deg.toFixed(1)) + '<small>°C</small>';
-				const name = top.label || t('Temperature');
-				tt.sub.textContent = items.length > 1 ? name + ' (+' + (items.length - 1) + ')' : name;
+				const shown = items.length > 4 ? items.slice(0, 3) : items;
+				const list = h('div', { class: 'cb-wifi-rows cb-temp-rows' }, shown.map((x) => {
+					const label = x.label || t('Temperature');
+					const c = (x.value / 1000).toFixed(1) + ' °C';
+					return h('div', { class: 'cb-wifi-row' }, [
+						h('span', { class: 'cb-wifi-row-head' }, [
+							h('span', { class: 'cb-wifi-row-ssid', text: label })
+						]),
+						h('span', { class: 'cb-wifi-row-count cb-temp-row-val', text: c })
+					]);
+				}));
+				if (items.length > 4)
+					list.appendChild(h('div', { class: 'cb-wifi-row cb-wifi-row-more', text: t('+%d more', items.length - 3) }));
+				tt.sub.innerHTML = '';
+				tt.sub.appendChild(list);
 				tt.el.title = items.map((x) => x.tip).join('\n');
 			}
 

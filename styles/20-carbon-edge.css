@@ -494,18 +494,24 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	margin: 0 !important;
 	padding: 6px 12px 6px 15px;
 	border-radius: var(--cb-radius-sm) 0 0 var(--cb-radius-sm);
-	transition: background-color .15s var(--cb-ease);
+	background: transparent !important;
+	transition: none !important;
 }
-.cbi-page-actions .cbi-dropdown.btn > ul:not(.dropdown):hover {
-	background: rgba(255, 255, 255, .10);
+.cbi-page-actions .cbi-dropdown.btn:not([open]):hover > ul:not(.dropdown):hover {
+	filter: brightness(1.06);
 }
-.cbi-page-actions .cbi-dropdown.btn:has(> .open:hover),
-.cbi-page-actions .cbi-dropdown.btn[open] {
+.cbi-page-actions .cbi-dropdown.btn[open],
+.cbi-page-actions .cbi-dropdown.btn.focus,
+.cbi-page-actions .cbi-dropdown.btn:has(> .open:hover) {
 	--btn-bg: var(--cb-accent);
 }
+.cbi-page-actions .cbi-dropdown.btn:active,
 .cbi-page-actions .cbi-dropdown.btn:has(> .open:active):active,
 .cbi-page-actions .cbi-dropdown.btn[open]:active {
 	transform: none;
+}
+.cbi-page-actions .cbi-dropdown.btn:focus:not(:focus-visible) {
+	box-shadow: var(--btn-shadow, inset 0 0 0 1px var(--btn-ring), 0 1px 2px rgba(15, 23, 42, .05));
 }
 .cbi-dropdown.btn > .open,
 .cbi-dropdown.cbi-button > .open {
@@ -816,6 +822,21 @@ select,
 	}
 	.cbi-page-actions .cbi-dropdown.btn > .open { width: 28px; }
 	.cbi-page-actions .cbi-dropdown.btn > ul.dropdown { min-width: 170px; }
+}
+
+/* Overview visual leveling & CLS stability: keep tile numbers baseline-aligned and reserve desktop topology height */
+.cb-tile-row {
+	min-height: 34px;
+	align-items: center;
+}
+.cb-temp-row-val {
+	font-variant-numeric: tabular-nums;
+	min-width: 5.2ch;
+}
+@media (min-width: 761px) {
+	.cb-topo-stage {
+		min-height: 214px;
+	}
 }
 
 /* Bandwidth Monitor (luci-app-nlbwmon): crisp contrast on Chart.js slice-highlighted rows + responsive detail tooltip */
