@@ -823,32 +823,110 @@
 
 	/* ---- Phone-first Wi-Fi Walk Test (uses Carbon's .cb-sheet bottom-sheet) ---- */
 	function signalTier(dbm) {
-		if (dbm == null) return { label: '—', cls: 'off' };
+		if (dbm == null || !isFinite(dbm)) return { label: '—', cls: 'off' };
 		if (dbm >= -60) return { label: 'Excellent', cls: 'ok' };
 		if (dbm >= -70) return { label: 'Good', cls: 'ok' };
 		if (dbm >= -80) return { label: 'Fair', cls: 'off' };
 		return { label: 'Weak', cls: 'bad' };
 	}
 
-	function openWalkTest() {
-		const P = C._edgeProvider || (C._edgeDash && C._edgeDash.P);
-		if (!P || typeof P.wireless !== 'function' || typeof P.stations !== 'function') {
-			window.alert('Wi-Fi Walk Test requires LuCI wireless telemetry.');
-			return;
-		}
+	function parseSignalDbm(raw) {
+		if (raw == null || raw === '') return null;
+		const n = Number(raw);
+		return isFinite(n) ? Math.round(n) : null;
+	}
 
+	function normalizeWalkBand(radCfg, iw) {
+		const b = radCfg && radCfg.band ? String(radCfg.band).trim().toLowerCase() : '';
+		if (b === '6g' || b === '6ghz') return '6 GHz';
+		if (b === '5g' || b === '5ghz') return '5 GHz';
+		if (b === '2g' || b === '2.4g' || b === '2.4ghz') return '2.4 GHz';
+		const freq = iw && isFinite(Number(iw.frequency)) ? Number(iw.frequency) : 0;
+		if (freq >= 5925) return '6 GHz';
+		if (freq >= 4900) return '5 GHz';
+		if (freq > 0) return '2.4 GHz';
+		const ch = iw && isFinite(Number(iw.channel)) ? Number(iw.channel) : 0;
+		if (ch > 14) return '5 GHz';
+		if (ch > 0) return '2.4 GHz';
+		return '';
+	}
+
+	function extractWalkStations(w, stations, devList) {
+		const ifaceList = [];
+		const seenIface = {};
+		const ifaceMeta = {};
+		Object.keys(w || {}).forEach((rk) => {
+			const rad = w[rk] || {};
+			(rad.interfaces || []).forEach((it) => {
+				if (!it) return;
+				const iw = it.iwinfo || {};
+				const ifname = it.ifname || iw.ifname || it.device || '';
+				if (!ifname || seenIface[ifname]) return;
+				seenIface[ifname] = true;
+				ifaceList.push(ifname);
+				ifaceMeta[ifname] = {
+					ssid: iw.ssid || (it.config && it.config.ssid) || (rad.config && rad.config.ssid) || '',
+					bssid: String(iw.bssid || iw.macaddr || '').toUpperCase(),
+					band: normalizeWalkBand(rad.config, iw)
+				};
+			});
+		});
+
+		const nameByMac = {};
+		(Array.isArray(devList) ? devList : []).forEach((d) => {
+			if (d && d.macaddr) nameByMac[String(d.macaddr).toLowerCase()] = d.alias || d.hostname || d.ipaddr || d.macaddr;
+		});
+
+		const rawList = Array.isArray(stations) ? stations : [];
+		const entries = [];
+		const seenKey = {};
+		rawList.forEach((st) => {
+			if (!st || !st.mac) return;
+			const mac = String(st.mac).toLowerCase();
+			const ifname = st.ifname || '';
+			const key = mac + '@' + ifname;
+			if (seenKey[key]) return;
+			seenKey[key] = true;
+			const meta = ifaceMeta[ifname] || {};
+			const sig = parseSignalDbm(st.signal);
+			const txRaw = (st.tx && (st.tx.rate || st.tx.bitrate)) || st.tx_rate || 0;
+			const rxRaw = (st.rx && (st.rx.rate || st.rx.bitrate)) || st.rx_rate || 0;
+			const txMbps = txRaw > 0 ? Math.round(Number(txRaw) / 1000) : null;
+			const rxMbps = rxRaw > 0 ? Math.round(Number(rxRaw) / 1000) : null;
+			const rate = (txMbps || rxMbps) ? ((rxMbps != null ? rxMbps : '—') + '/' + (txMbps != null ? txMbps : '—') + ' Mbps') : '';
+			entries.push({
+				key: key,
+				mac: mac,
+				ifname: ifname,
+				name: nameByMac[mac] || mac.toUpperCase(),
+				signal: sig,
+				band: meta.band || '',
+				ssid: meta.ssid || '',
+				bssid: meta.bssid || '',
+				rate: rate
+			});
+		});
+		entries.sort((a, b) => ((b.signal != null ? b.signal : -999) - (a.signal != null ? a.signal : -999)));
+		return { ifnames: ifaceList, ifaceMeta: ifaceMeta, entries: entries };
+	}
+
+	function openWalkTest() {
+		if (document.getElementById('cb-walk-sheet')) return;
+		const P = C._edgeProvider || (C._edgeDash && C._edgeDash.P) || (typeof window !== 'undefined' && window.CarbonPreview && window.CarbonPreview.provider);
 		const rooms = ['Living Room', 'Bedroom', 'Study', 'Kitchen', 'Balcony'];
 		let selectedRoom = rooms[0];
+		let selectedKey = '';
 		let selectedMac = '';
 		let autoTimer = null;
-		let lastBssid = '';
+		let bssidByMac = {};
 		let logs = [];
 		let latestReading = null;
+		let addingRoom = false;
 
 		const scrim = el('div', { class: 'cb-sheet-scrim show' });
 		const statusDbm = el('div', { class: 'cb-walk-dbm', html: '—<small>dBm</small>' });
 		const statusTier = el('span', { class: 'cb-pill off', text: 'Scanning…' });
-		const statusMeta = el('div', { class: 'cb-wg-sub', text: 'Connect your phone to Wi-Fi and walk between rooms.' });
+		const statusMeta = el('div', { class: 'cb-wg-sub cb-mask', text: 'Connect your phone or laptop to Wi-Fi and walk between rooms.' });
 		const clientLb = typeof C.listbox === 'function'
 			? C.listbox({
 				options: [{ value: '', label: 'Scanning Wi-Fi clients…' }],
@@ -856,35 +934,83 @@
 				label: 'Track Wi-Fi client',
 				className: 'cb-walk-select',
 				matchWidth: true,
-				onChange: (v) => { selectedMac = v; sampleOnce(); }
+				onChange: (v) => {
+					selectedKey = v || '';
+					selectedMac = selectedKey ? selectedKey.split('@')[0] : '';
+					sampleOnce();
+				}
 			})
 			: null;
 		const clientSel = clientLb ? clientLb.el : el('select', { class: 'cb-walk-select', 'aria-label': 'Track Wi-Fi client' });
 		const roomsWrap = el('div', { class: 'cb-walk-rooms' });
+		const roomAddWrap = el('div', { class: 'cb-walk-add-row hidden' });
+		const roomInput = el('input', {
+			type: 'text',
+			class: 'cbi-input-text cb-walk-room-input',
+			placeholder: 'Room name (e.g. Hallway)',
+			maxlength: '32',
+			'aria-label': 'New room name'
+		});
+		const roomConfirmBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-apply', text: 'Add' });
+		const roomCancelBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Cancel' });
+		roomAddWrap.appendChild(roomInput);
+		roomAddWrap.appendChild(roomConfirmBtn);
+		roomAddWrap.appendChild(roomCancelBtn);
+
 		const logWrap = el('div', { class: 'cb-walk-log' });
 		const autoBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Auto-track: Off' });
-		const logBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-apply', text: 'Log Room Sample' });
-		const exportBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Export JSON' });
-		const clearBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-reset', text: 'Clear' });
+		const logBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-apply', text: 'Log Room Sample', disabled: true });
+		const exportBtn = el('button', { type: 'button', class: 'cbi-button', text: 'Export JSON', disabled: true });
+		const clearBtn = el('button', { type: 'button', class: 'cbi-button cbi-button-reset', text: 'Clear', disabled: true });
 		const closeBtn = el('button', { type: 'button', class: 'cb-sheet-close', 'aria-label': 'Close', html: ico('close') });
 		const bodyEl = el('div', { class: 'cb-sheet-body' }, [
 			el('div', { class: 'cb-walk-live' }, [
 				el('div', { style: 'min-width:0' }, [statusDbm, statusMeta]),
 				statusTier
 			]),
-			el('div', { class: 'cb-walk-select-wrap' }, [clientSel]),
+			el('div', { class: 'cb-walk-select-wrap cb-mask' }, [clientSel]),
 			roomsWrap,
+			roomAddWrap,
 			el('div', { class: 'cb-walk-actions' }, [logBtn, autoBtn, exportBtn, clearBtn]),
 			logWrap
 		]);
 
-		const sheet = el('div', { class: 'cb-sheet show', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Wi-Fi Walk Test' }, [
+		const sheet = el('div', { id: 'cb-walk-sheet', class: 'cb-sheet show', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Wi-Fi Walk Test' }, [
 			el('div', { class: 'cb-sheet-head' }, [
 				el('h3', { text: 'Wi-Fi Walk Test' }),
 				closeBtn
 			]),
 			bodyEl
 		]);
+
+		const setButtonStates = () => {
+			logBtn.disabled = !latestReading;
+			exportBtn.disabled = logs.length === 0;
+			clearBtn.disabled = logs.length === 0;
+		};
+
+		const closeRoomPrompt = () => {
+			addingRoom = false;
+			roomAddWrap.classList.add('hidden');
+			roomInput.value = '';
+		};
+
+		const commitRoom = () => {
+			const clean = roomInput.value.trim().slice(0, 32);
+			if (clean) {
+				if (rooms.indexOf(clean) < 0) rooms.push(clean);
+				selectedRoom = clean;
+				paintRooms();
+			}
+			closeRoomPrompt();
+		};
+
+		roomConfirmBtn.addEventListener('click', commitRoom);
+		roomCancelBtn.addEventListener('click', closeRoomPrompt);
+		roomInput.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter') { e.preventDefault(); commitRoom(); }
+			else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRoomPrompt(); }
+		});
 
 		const paintRooms = () => {
 			roomsWrap.innerHTML = '';
@@ -901,19 +1027,16 @@
 				class: 'cb-walk-room',
 				text: '+ Room',
 				onClick: () => {
-					const name = window.prompt('Room name:', 'Hallway');
-					if (name && name.trim()) {
-						const clean = name.trim().slice(0, 32);
-						if (rooms.indexOf(clean) < 0) rooms.push(clean);
-						selectedRoom = clean;
-						paintRooms();
-					}
+					addingRoom = !addingRoom;
+					roomAddWrap.classList.toggle('hidden', !addingRoom);
+					if (addingRoom) roomInput.focus();
 				}
 			}));
 		};
 
 		const paintLogs = () => {
 			logWrap.innerHTML = '';
+			setButtonStates();
 			if (!logs.length) {
 				logWrap.appendChild(el('p', { class: 'cb-empty', text: 'Tap "Log Room Sample" in each room to record signal strength and AP/mesh handoff.' }));
 				return;
@@ -926,21 +1049,26 @@
 							entry.room,
 							entry.roamed ? el('span', { class: 'cb-walk-roam', text: 'AP Roamed' }) : null
 						]),
-						el('div', { class: 'cb-wg-sub', text: [entry.band, entry.ssid, entry.rate, entry.bssid ? 'AP ' + entry.bssid : ''].filter(Boolean).join(' · ') })
+						el('div', { class: 'cb-wg-sub cb-mask', text: [entry.band, entry.ssid, entry.rate, entry.bssid ? 'AP ' + entry.bssid : ''].filter(Boolean).join(' · ') })
 					]),
-					el('span', { class: 'cb-pill sm ' + tier.cls, text: entry.signal + ' dBm' })
+					el('span', { class: 'cb-pill sm ' + tier.cls, text: entry.signal != null ? (entry.signal + ' dBm') : '—' })
 				]));
 			});
 		};
 
 		const recordCurrent = (auto) => {
 			if (!latestReading) return;
-			const roamed = !!(lastBssid && latestReading.bssid && lastBssid !== latestReading.bssid);
-			lastBssid = latestReading.bssid || lastBssid;
-			if (auto && !roamed && logs.length && logs[logs.length - 1].room === selectedRoom && Math.abs(logs[logs.length - 1].signal - latestReading.signal) < 3)
+			const mac = latestReading.mac || '';
+			const prevBssid = mac ? (bssidByMac[mac] || '') : '';
+			const roamed = !!(prevBssid && latestReading.bssid && prevBssid !== latestReading.bssid);
+			if (mac && latestReading.bssid) bssidByMac[mac] = latestReading.bssid;
+			if (auto && !roamed && logs.length && logs[logs.length - 1].room === selectedRoom && logs[logs.length - 1].mac === mac &&
+				logs[logs.length - 1].signal != null && latestReading.signal != null && Math.abs(logs[logs.length - 1].signal - latestReading.signal) < 3)
 				return;
 			logs.push({
 				room: selectedRoom,
+				mac: mac,
+				client: latestReading.name || '',
 				signal: latestReading.signal,
 				band: latestReading.band,
 				ssid: latestReading.ssid,
@@ -953,97 +1081,94 @@
 		};
 
 		let pollActive = true;
+		let sampleSeq = 0;
+		const setEmptyClient = (tierText, metaText, optLabel) => {
+			latestReading = null;
+			if (clientLb) clientLb.setOptions([{ value: '', label: optLabel }], '');
+			else {
+				clientSel.innerHTML = '';
+				clientSel.appendChild(el('option', { value: '', text: optLabel }));
+			}
+			statusDbm.innerHTML = '—<small>dBm</small>';
+			statusTier.className = 'cb-pill off';
+			statusTier.textContent = tierText;
+			statusMeta.textContent = metaText;
+			setButtonStates();
+		};
+
 		const sampleOnce = async () => {
 			if (!pollActive) return;
+			if (!P || typeof P.wireless !== 'function' || typeof P.stations !== 'function') {
+				setEmptyClient('Unavailable', 'Wireless telemetry is unavailable on this page.', 'Wireless telemetry unavailable');
+				return;
+			}
+			const seq = ++sampleSeq;
 			try {
 				const w = await P.wireless();
-				const ifaces = [];
-				const ifaceMeta = {};
-				Object.keys(w || {}).forEach((rk) => {
-					const rad = w[rk] || {};
-					const band = (rad.config && rad.config.band) ? (String(rad.config.band).toUpperCase().replace('2G', '2.4 GHz').replace('5G', '5 GHz').replace('6G', '6 GHz')) : '';
-					(rad.interfaces || []).forEach((it) => {
-						if (!it || !it.ifname) return;
-						ifaces.push(it.ifname);
-						ifaceMeta[it.ifname] = {
-							ssid: (it.config && it.config.ssid) || '',
-							bssid: (it.iwinfo && it.iwinfo.bssid) || '',
-							band: band || ((it.iwinfo && it.iwinfo.frequency >= 5000) ? '5 GHz' : '2.4 GHz')
-						};
-					});
-				});
-				const stations = ifaces.length ? await P.stations(ifaces) : [];
-				const list = Array.isArray(stations) ? stations : [];
-				const devList = (C._edgeDash && C._edgeDash.st && C._edgeDash.st.devices) || [];
-				const nameByMac = {};
-				devList.forEach((d) => {
-					if (d && d.macaddr) nameByMac[String(d.macaddr).toLowerCase()] = d.alias || d.hostname || d.ipaddr || d.macaddr;
-				});
-
-				const curVal = selectedMac;
-				if (!list.length) {
-					if (clientLb) clientLb.setOptions([{ value: '', label: 'No active Wi-Fi clients found' }], '');
-					else {
-						clientSel.innerHTML = '';
-						clientSel.appendChild(el('option', { value: '', text: 'No active Wi-Fi clients found' }));
-					}
-					latestReading = null;
-					statusDbm.innerHTML = '—<small>dBm</small>';
-					statusTier.className = 'cb-pill off';
-					statusTier.textContent = 'No client';
-					statusMeta.textContent = 'Connect a phone or laptop over Wi-Fi to measure.';
+				if (!pollActive || seq !== sampleSeq) return;
+				const prep = extractWalkStations(w, [], []);
+				if (!prep.ifnames.length) {
+					setEmptyClient('No Wi-Fi AP', 'Enable a wireless interface (2.4 / 5 / 6 GHz) to survey signal.', 'No active wireless radios');
 					return;
 				}
-				const opts = list.map((st) => {
-					const mac = String(st.mac || '').toLowerCase();
-					const meta = ifaceMeta[st.ifname] || {};
-					return {
-						value: mac,
-						label: (nameByMac[mac] || mac.toUpperCase()) + ' (' + (meta.band || st.ifname) + ' · ' + st.signal + ' dBm)'
-					};
-				});
-				if (curVal && list.some((s) => String(s.mac || '').toLowerCase() === curVal))
-					selectedMac = curVal;
-				else
-					selectedMac = String(list[0].mac || '').toLowerCase();
+				const stations = await P.stations(prep.ifnames);
+				if (!pollActive || seq !== sampleSeq) return;
+				if (stations === null) {
+					setEmptyClient('Permission denied', 'Station signal access unavailable — log out and log back in.', 'Station permission unavailable');
+					return;
+				}
+				const devList = (C._edgeDash && C._edgeDash.st && C._edgeDash.st.devices) || [];
+				const { entries } = extractWalkStations(w, stations, devList);
+				if (!entries.length) {
+					setEmptyClient('No client', 'Connect a phone or laptop over Wi-Fi to measure live RSSI.', 'No active Wi-Fi clients found');
+					return;
+				}
+
+				const opts = entries.map((st) => ({
+					value: st.key,
+					label: st.name + ' (' + [st.band || st.ifname || 'Wi-Fi', st.signal != null ? (st.signal + ' dBm') : '—'].join(' · ') + ')'
+				}));
+
+				let picked = (selectedKey && entries.find((e) => e.key === selectedKey)) ||
+					(selectedMac && entries.find((e) => e.mac === selectedMac)) ||
+					entries[0];
+				selectedKey = picked.key;
+				selectedMac = picked.mac;
+
 				if (clientLb) {
-					clientLb.setOptions(opts, selectedMac);
+					clientLb.setOptions(opts, selectedKey);
 				} else {
 					clientSel.innerHTML = '';
 					opts.forEach((o) => clientSel.appendChild(el('option', { value: o.value, text: o.label })));
-					clientSel.value = selectedMac;
+					clientSel.value = selectedKey;
 				}
 
-				const picked = list.find((s) => String(s.mac || '').toLowerCase() === selectedMac) || list[0];
-				const meta = ifaceMeta[picked.ifname] || {};
-				const txMbps = picked.tx && picked.tx.rate ? Math.round(picked.tx.rate / 1000) : (picked.tx_rate ? Math.round(picked.tx_rate / 1000) : null);
-				const rxMbps = picked.rx && picked.rx.rate ? Math.round(picked.rx.rate / 1000) : (picked.rx_rate ? Math.round(picked.rx_rate / 1000) : null);
-				const rateStr = (txMbps || rxMbps) ? ((rxMbps || '—') + '/' + (txMbps || '—') + ' Mbps') : '';
-				latestReading = {
-					mac: selectedMac,
-					signal: picked.signal,
-					band: meta.band || '',
-					ssid: meta.ssid || '',
-					bssid: meta.bssid || '',
-					rate: rateStr
-				};
+				latestReading = picked;
 				const tier = signalTier(picked.signal);
-				statusDbm.innerHTML = picked.signal + '<small>dBm</small>';
+				statusDbm.innerHTML = (picked.signal != null ? picked.signal : '—') + '<small>dBm</small>';
 				statusTier.className = 'cb-pill ' + tier.cls;
 				statusTier.textContent = tier.label;
-				statusMeta.textContent = [meta.ssid, meta.band, rateStr, meta.bssid ? 'BSSID ' + meta.bssid : ''].filter(Boolean).join(' · ');
+				statusMeta.textContent = [picked.ssid, picked.band, picked.rate, picked.bssid ? 'BSSID ' + picked.bssid : ''].filter(Boolean).join(' · ') || 'Connected Wi-Fi station';
+				setButtonStates();
 				if (autoTimer) recordCurrent(true);
 			} catch (e) {
-				statusMeta.textContent = 'Unable to read Wi-Fi stations.';
+				if (!pollActive || seq !== sampleSeq) return;
+				setEmptyClient('Error', 'Unable to read Wi-Fi stations right now.', 'Scan failed — retrying');
 			}
 		};
 
-		if (!clientLb && clientSel.addEventListener) clientSel.addEventListener('change', () => { selectedMac = clientSel.value; sampleOnce(); });
+		if (!clientLb && clientSel.addEventListener) {
+			clientSel.addEventListener('change', () => {
+				selectedKey = clientSel.value || '';
+				selectedMac = selectedKey ? selectedKey.split('@')[0] : '';
+				sampleOnce();
+			});
+		}
 		logBtn.addEventListener('click', () => recordCurrent(false));
 		attachHoldAction(clearBtn, {
 			hintText: 'Hold to clear samples',
 			nudgeLabel: 'Hold…',
-			onConfirm: () => { logs = []; lastBssid = ''; paintLogs(); }
+			onConfirm: () => { logs = []; bssidByMac = {}; paintLogs(); }
 		});
 		autoBtn.addEventListener('click', () => {
 			if (autoTimer) {
@@ -1052,25 +1177,41 @@
 				autoBtn.textContent = 'Auto-track: Off';
 				autoBtn.classList.remove('cbi-button-positive');
 			} else {
-				autoTimer = setInterval(sampleOnce, 2500);
+				autoTimer = setInterval(() => { if (!document.hidden) sampleOnce(); }, 2500);
 				autoBtn.textContent = 'Auto-track: On (2.5s)';
 				autoBtn.classList.add('cbi-button-positive');
 			}
 		});
 		exportBtn.addEventListener('click', () => {
-			const payload = JSON.stringify({ generated: new Date().toISOString(), samples: logs.map((l) => ({ room: l.room, signal: l.signal, band: l.band, roamed: l.roamed, rate: l.rate, at: l.at })) }, null, 2);
+			if (!logs.length) return;
+			const payload = JSON.stringify({
+				generated: new Date().toISOString(),
+				samples: logs.map((l) => ({
+					room: l.room,
+					signal: l.signal,
+					band: l.band,
+					ssid: l.ssid,
+					bssid: l.bssid,
+					roamed: l.roamed,
+					rate: l.rate,
+					at: l.at
+				}))
+			}, null, 2);
 			const blob = new Blob([payload], { type: 'application/json' });
+			const url = URL.createObjectURL(blob);
 			const a = document.createElement('a');
-			a.href = URL.createObjectURL(blob);
+			a.href = url;
 			a.download = 'wifi-walk-test.json';
 			a.click();
-			URL.revokeObjectURL(a.href);
+			setTimeout(() => URL.revokeObjectURL(url), 4000);
 		});
 
+		const onVis = () => { if (!document.hidden && pollActive) sampleOnce(); };
 		const close = () => {
 			pollActive = false;
 			if (autoTimer) clearInterval(autoTimer);
 			clearInterval(liveTimer);
+			document.removeEventListener('visibilitychange', onVis);
 			if (clientLb && typeof clientLb.close === 'function') clientLb.close();
 			document.removeEventListener('keydown', onKey);
 			lockPageScroll(false);
@@ -1083,6 +1224,7 @@
 		scrim.addEventListener('click', close);
 		trapOverlayScroll(scrim, bodyEl);
 		document.addEventListener('keydown', onKey);
+		document.addEventListener('visibilitychange', onVis);
 
 		paintRooms();
 		paintLogs();
@@ -1091,8 +1233,12 @@
 		document.body.appendChild(sheet);
 		document.body.classList.add('cb-sheet-open');
 		sampleOnce();
-		const liveTimer = setInterval(sampleOnce, 2500);
+		const liveTimer = setInterval(() => { if (!document.hidden) sampleOnce(); }, 2500);
 	}
+
+	C._edgeNormalizeWalkBand = normalizeWalkBand;
+	C._edgeExtractWalkStations = extractWalkStations;
+	C._edgeWalkTest = openWalkTest;
 
 	/* ---- WireGuard Tunnels Card (read-only via luci.wireguard.getWgInstances) ---- */
 	function fmtAge(epochSec) {

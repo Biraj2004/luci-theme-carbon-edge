@@ -509,3 +509,51 @@ test('r18 renders all temperature sensors in Temperature tile, eliminates Save &
 		assert.doesNotMatch(content, /[\u4e00-\u9fff]/, `${rel} must contain English only`);
 	}
 });
+
+test('r18 Wi-Fi Walk Test handles 2.4/5/6 GHz bands, multi-driver interfaces, null RSSI, empty/denied stations, and Privacy Mask', () => {
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const C = { icon: () => '<svg></svg>' };
+	const doc = {
+		documentElement: { getAttribute() { return ''; }, removeAttribute() {}, setAttribute() {} },
+		body: { classList: { toggle() {}, contains: () => false } },
+		getElementById: () => null,
+		querySelector: () => null,
+		querySelectorAll: () => [],
+		addEventListener() {}
+	};
+	vm.runInNewContext(edgeSrc, { window: { Carbon: C }, document: doc });
+
+	assert.match(carbonSrc, /if \(!C\._edgeProvider && P\) C\._edgeProvider = P;/);
+	assert.equal(C._edgeNormalizeWalkBand({ band: '6g' }, {}), '6 GHz');
+	assert.equal(C._edgeNormalizeWalkBand({}, { frequency: 6115 }), '6 GHz');
+	assert.equal(C._edgeNormalizeWalkBand({}, { frequency: 5260 }), '5 GHz');
+	assert.equal(C._edgeNormalizeWalkBand({}, { frequency: 2437 }), '2.4 GHz');
+	assert.equal(C._edgeNormalizeWalkBand({}, { channel: 149 }), '5 GHz');
+	assert.equal(C._edgeNormalizeWalkBand({}, { channel: 6 }), '2.4 GHz');
+
+	const parsed = C._edgeExtractWalkStations({
+		radio0: { config: { band: '2g' }, interfaces: [{ ifname: 'phy0-ap0', iwinfo: { ssid: 'Home-2G', bssid: 'aa:bb:cc:dd:ee:01' } }] },
+		radio1: { config: {}, interfaces: [{ iwinfo: { ifname: 'phy1-ap0', frequency: 5260, ssid: 'Home-5G', macaddr: 'aa:bb:cc:dd:ee:02' } }] },
+		radio2: { config: { band: '6g' }, interfaces: [{ device: 'wifi2', iwinfo: { frequency: 6115, ssid: 'Home-6E', bssid: 'aa:bb:cc:dd:ee:03' } }] }
+	}, [
+		{ ifname: 'phy0-ap0', mac: '11:22:33:44:55:66', signal: -68, tx_rate: 72000, rx_rate: 86000 },
+		{ ifname: 'phy1-ap0', mac: '11:22:33:44:55:66', signal: -52, tx: { rate: 1201000 }, rx: { rate: 960000 } },
+		{ ifname: 'wifi2', mac: 'aa:11:bb:22:cc:33', signal: undefined }
+	], [
+		{ macaddr: '11:22:33:44:55:66', alias: 'Pixel 9 Pro' }
+	]);
+
+	assert.deepEqual([...parsed.ifnames], ['phy0-ap0', 'phy1-ap0', 'wifi2']);
+	assert.equal(parsed.entries[0].key, '11:22:33:44:55:66@phy1-ap0');
+	assert.equal(parsed.entries[0].band, '5 GHz');
+	assert.equal(parsed.entries[0].bssid, 'AA:BB:CC:DD:EE:02');
+	assert.equal(parsed.entries[0].rate, '960/1201 Mbps');
+	assert.equal(parsed.entries[1].band, '2.4 GHz');
+	assert.equal(parsed.entries[2].band, '6 GHz');
+	assert.equal(parsed.entries[2].signal, null);
+	assert.match(edgeSrc, /cb-walk-add-row/);
+	assert.match(edgeSrc, /setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 4000\)/);
+	assert.match(edgeCss, /body\.cb-privacy \.cb-walk-log \.cb-wg-sub/);
+});

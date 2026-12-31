@@ -4434,6 +4434,7 @@
 	C.Dashboard = {
 		mount(host, P, opts) {
 			opts = opts || {};
+			if (!C._edgeProvider && P) C._edgeProvider = P;
 			const urls = opts.urls || {};
 			const L = C.dashboardLayout;
 			const hasUciSave = typeof opts.saveLayout === 'function';

@@ -14,7 +14,7 @@
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-23.05%20%7C%2024.10%20%7C%2025.12-00b5e2)](https://openwrt.org/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
-[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Security & Privacy**](SECURITY.md) · [**Size & Footprint**](#size-resource-costing--footprint) · [**Backup, Install & Rollback**](#backup-install--rollback) · [**Upstream Carbon**](https://github.com/mrjoechen/luci-theme-carbon)
+[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Security & Privacy**](SECURITY.md) · [**Size & Footprint**](#size-resource-costing--footprint) · [**Install & Rollback**](#download--step-by-step-installation-guide) · [**Upstream Carbon**](https://github.com/mrjoechen/luci-theme-carbon)
 
 </div>
 
@@ -34,7 +34,7 @@ Most OpenWrt routers pack serious networking power behind a spreadsheet-era UI �
 - **Built-In Privacy Protection Before You Share:** Tap **Privacy** in the toolbar to instantly blur WAN/LAN IPs, client MACs, VPN endpoints, and Wi-Fi SSIDs client-side before taking screenshots or asking for forum help.
 - **Effortless Speed & Anti-Misclick Safety:** Press `Ctrl+K` (or tap **Search**) for typo-tolerant fuzzy search across all pages and tools (even misspellings like `wireles` or `wirguard` find the right menu), plus `650 ms` **press-and-hold** confirmation on immediate red actions (`Log out`, Walk Test `Clear`) so an accidental tap never kicks you out.
 - **Desktop & Mobile Overview Telemetry Without Truncation:** Live **Temperature** card now displays all thermal sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`, etc.) side-by-side with tabular readings aligned cleanly with **Wi-Fi**, **Load**, **Connections**, and **Uptime** tiles (`0` layout-shift jump and `0` button-minimize flicker on `Save & Apply ▾`).
-- **India & Global Device Recognition + Phone Tools:** Identifies **62+ brands** and **10,387 IEEE OUIs** (including **Jio**, **Airtel**, **Nothing**, **boAt**, **Noise**, **Lava**, **Nokia**, **Motorola**, **TP-Link**, **MikroTik**, **GL.iNet**, **Apple**, **Samsung**, etc.), includes a read-only **WireGuard VPN** card (with `Standby` uplink detection), and adds a mobile **Wi-Fi Walk Test** (`iwinfo` live `dBm` survey + JSON export).
+- **India & Global Device Recognition + Bulletproof Cross-Device Wi-Fi Walk Test:** Identifies **62+ brands** and **10,387 IEEE OUIs** (including **Jio**, **Airtel**, **Nothing**, **boAt**, **Noise**, **Lava**, **Nokia**, **Motorola**, **TP-Link**, **MikroTik**, **GL.iNet**, **Apple**, **Samsung**, etc.), includes a read-only **WireGuard VPN** card (with `Standby` uplink detection), and adds a phone-first **Wi-Fi Walk Test** (`2.4 / 5 / 6 GHz` `iwinfo` live `dBm` survey working across Overview and every sub-page, handling multi-driver chipsets, client switching without false roam alerts, and delayed mobile JSON export).
 
 ---
 
@@ -124,13 +124,14 @@ flowchart LR
 
 ---
 
-## Backup, Install & Rollback
+## Download & Step-by-Step Installation Guide
 
-### 0. Pre-Install Configuration Backup (Recommended)
+Whether you are new to OpenWrt or upgrading from official Carbon, follow these four safe steps. Nothing overwrites your network, firewall, Wi-Fi, or VPN settings.
 
-Before installing or upgrading any router UI package, save a router configuration backup (does not modify or send any credentials):
+### Step 1 — Take a Quick Backup First (Safety Net)
 
-- **Via LuCI:** **System → Backup / Flash Firmware → Generate archive**
+- **Why:** If anything ever goes wrong or you decide to restore your previous configuration cleanly, a backup archive brings back your exact router state in seconds.
+- **Via Web UI (Recommended for Beginners):** Go to **System → Backup / Flash Firmware → Generate archive** and save the `.tar.gz` file to your computer.
 - **Via SSH:**
   ```sh
   mkdir -p /tmp/backup
@@ -138,47 +139,69 @@ Before installing or upgrading any router UI package, save a router configuratio
   uci export luci > /tmp/backup/luci-before.txt
   ```
 
-### 1. Universal Installer (`apk` & `opkg`)
+### Step 2 — Choose What to Download
 
-On OpenWrt 23.05 / 24.10 (`opkg`) or 25.x (`apk` with feed dependencies):
+Open [**Latest Release (`v1.0.0-r18`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and match the file to your OpenWrt firmware:
 
-```sh
-curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
-sh /tmp/carbon-edge-install.sh
-```
+| Your Router's OpenWrt Version | Recommended File to Download | Why This Method? |
+|---|---|---|
+| **OpenWrt `25.12-SNAPSHOT`** (such as `JioRouter AX6000 JIDU-6J01 / 6J11` without custom APK feeds) | **`carbon-edge-install.sh`** *(use `--files` mode)* | Snapshot builds use `apk` and lack a feed entry for LuCI dependency resolution; `--files` places theme assets cleanly without breaking package databases. |
+| **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-*.apk`** (`~265 KB`) or **`carbon-edge-install.sh`** | Registers cleanly as a native `apk` package (use `carbon-edge-apk.pem` if uploading via LuCI). |
+| **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_*_all.ipk`** (`~267 KB`) or **`carbon-edge-install.sh`** | Registers cleanly in `opkg` and supports online one-click updates in **Pro → System → Carbon Edge Settings**. |
 
-On **OpenWrt 25.12-SNAPSHOT** routers without custom signed feeds (such as `JioRouter AX6000 JIDU6J01`), use `--files` mode:
+> **Optional Integrity Check:** Download `SHA256SUMS` alongside any asset and run `sha256sum -c SHA256SUMS --ignore-missing` before installing.
 
-```sh
-curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
-sh /tmp/carbon-edge-install.sh --files
-rm -rf /tmp/luci-modulecache /tmp/luci-indexcache
-```
+### Step 3 — Install on Your Router
 
-Log out once and log back in so `rpcd` ACL permissions take effect immediately.
+#### Option A — Universal SSH Installer (Easiest, Works on All Versions)
 
-> [!NOTE]
-> **Package search (`System → Software`):** OpenWrt `apk` stores downloaded repository indexes in `/var/cache/apk` (RAM), which clears on reboot. Click **Update lists...** (with WAN internet active) to populate the **Available** tab, or switch directly to the **Installed** tab to search already-installed packages (such as `kmod-usb-net-rndis`).
+Connect to your router (`ssh root@192.168.1.1`) and run:
 
-### 2. Package Upload in LuCI
-
-Download the release asset matching your firmware from [**Releases**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest):
-- **OpenWrt 23.05 / 24.10 (`opkg`):** `luci-theme-carbon-edge_*_all.ipk` (`267.1 KB`)
-- **OpenWrt 25.x (`apk`):** `luci-theme-carbon-edge-*.apk` (`264.7 KB`, optional `--trust-key` for LuCI upload verification)
-
-### 3. Switch Themes or Uninstall Cleanly Anytime
-
-- Switch in UI: **System → System → Language and Style → Design** (`Bootstrap` / `Carbon` / `Carbon Edge`).
-- Clean uninstall (automatically reverts active theme to `Bootstrap` and removes only Carbon Edge):
+- **On Stable OpenWrt (`23.05 / 24.10 / 25.x`):**
   ```sh
-  sh /tmp/carbon-edge-install.sh uninstall
+  # Downloads the verified all-in-one installer and sets Carbon Edge as the active theme
+  curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
+  sh /tmp/carbon-edge-install.sh
   ```
-- Emergency SSH fallback (keeps files installed, activates `Bootstrap` immediately without reboot):
+- **On OpenWrt `25.12-SNAPSHOT` (e.g., `JIDU-6J01` / `JIDU-6J11`):**
+  ```sh
+  # --files copies theme files into isolated /luci-static/carbon-edge without requiring external feeds
+  curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
+  sh /tmp/carbon-edge-install.sh --files
+  # Clears LuCI's compiled menu/template cache so Carbon Edge templates load immediately
+  rm -rf /tmp/luci-modulecache /tmp/luci-indexcache* /tmp/carbon-edge-install.sh
+  ```
+
+*(Offline router? Copy `carbon-edge-install.sh` from your PC with `scp -O carbon-edge-install.sh root@192.168.1.1:/tmp/`, then run `sh /tmp/carbon-edge-install.sh --files`.)*
+
+#### Option B — Web Browser Upload (No Terminal Needed on Stable OpenWrt)
+
+1. Open **System → Software → Upload Package...** (`23.05 / 24.10` `.ipk`) or **Software** (`25.x` `.apk` — install `carbon-edge-apk.pem` if prompted).
+2. Select your downloaded `.ipk` or `.apk` file and click **Upload & Install**.
+3. Go to **System → System → Language and Style → Design** and choose **CarbonEdge**, then click **Save & Apply**.
+
+> [!IMPORTANT]
+> **Log out once and log back in** right after installing so OpenWrt applies the new `rpcd` permissions (`uci`, `iwinfo`, thermal sensors, `CarbonEdge` device names).
+
+### Step 4 — Switch Themes or Uninstall Anytime (Zero Risk)
+
+Because Carbon Edge lives cleanly in `/luci-static/carbon-edge`, **Default LuCI (`Bootstrap`)** and **Official `Carbon`** remain untouched side-by-side:
+
+- **Switch in Web UI:** **System → System → Language and Style → Design** → pick `Bootstrap`, `Carbon`, or `CarbonEdge`.
+- **Instant SSH Rollback to Default LuCI (Zero Reboot):**
   ```sh
   uci set luci.main.mediaurlbase='/luci-static/bootstrap'
   uci commit luci
   rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache
   ```
+- **Complete Clean Uninstall (Reverts to `Bootstrap` and removes only Carbon Edge files):**
+  ```sh
+  curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
+  sh /tmp/carbon-edge-install.sh uninstall
+  ```
+
+> [!NOTE]
+> **Package search (`System → Software`):** OpenWrt `apk` stores downloaded repository indexes in `/var/cache/apk` (RAM), which clears on reboot. Click **Update lists...** (with WAN internet active) to populate the **Available** tab, or switch directly to the **Installed** tab to search already-installed packages (such as `kmod-usb-net-rndis`).
 
 ---
 

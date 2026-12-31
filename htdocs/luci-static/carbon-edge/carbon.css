@@ -5831,6 +5831,16 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 }
 .cb-walk-room.active { background: var(--cb-accent); border-color: var(--cb-accent); color: var(--cb-on-accent); }
 .cb-walk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.cb-walk-actions > .cbi-button:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.cb-walk-add-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+	flex-wrap: wrap;
+}
+.cb-walk-add-row.hidden { display: none; }
+.cb-walk-room-input { flex: 1 1 150px; min-width: 0; }
 .cb-walk-log { display: flex; flex-direction: column; gap: 8px; }
 .cb-walk-entry {
 	display: flex;
@@ -5841,6 +5851,17 @@ body.cb-privacy .cb-topo-row-name:hover { filter: blur(2px); }
 	border-radius: 12px;
 	background: var(--cb-card-2);
 	border: 1px solid var(--cb-sep);
+	min-width: 0;
+}
+.cb-walk-entry > div { min-width: 0; overflow-wrap: anywhere; }
+.cb-walk-entry > .cb-pill { flex-shrink: 0; }
+body.cb-privacy .cb-walk-select-wrap .cb-lb-text,
+body.cb-privacy .cb-walk-select-wrap select,
+body.cb-privacy .cb-walk-log .cb-wg-sub,
+body.cb-privacy .cb-walk-live .cb-wg-sub {
+	filter: blur(5px);
+	user-select: none;
+	transition: filter .15s ease;
 }
 .cb-walk-roam {
 	display: inline-block;
