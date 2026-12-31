@@ -5202,7 +5202,7 @@
 						])
 					]));
 				}
-				if (st.temps && st.temps.length) {
+				if (!view.tiles.temp && st.temps && st.temps.length) {
 					const items = fmt.sensors(st.temps);
 					const all = items.map((x) => x.tip).join('\n');
 					items.slice(0, 3).forEach((x) => {

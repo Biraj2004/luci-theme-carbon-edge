@@ -633,3 +633,12 @@ test('r20/r21 enforce desktop/tablet scrollbar-gutter, full-bleed mobile, zero-s
 	assert.match(edgeSrc, /if\s*\(!document\.documentElement\.classList\.contains\('cb-scroll-lock'\)\)/);
 	assert.doesNotMatch(r21Notes, /[\u4e00-\u9fff]/, 'docs/releases/v1.0.0-r21.md must be English only');
 });
+
+test('r22 omits duplicate temperature rows from Resources when dedicated Temperature tile is enabled and resyncs topology wires on node rect changes', () => {
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const topoSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/topology.js', 'utf8');
+
+	assert.match(carbonSrc, /if\s*\(!view\.tiles\.temp\s*&&\s*st\.temps\s*&&\s*st\.temps\.length\)/);
+	assert.match(topoSrc, /TopologyPanel\.prototype\.nodeLayoutKey\s*=\s*function/);
+	assert.match(topoSrc, /if\s*\(this\._layoutKey\s*&&\s*this\.nodeLayoutKey\(\)\s*!==\s*this\._layoutKey\)\s*this\.scheduleWires\(\);/);
+});

@@ -1504,9 +1504,29 @@
 			this._onResize = () => this.scheduleWires();
 			window.addEventListener('resize', this._onResize, { passive: true });
 		}
+		if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+			document.fonts.ready.then(() => { if (!this._destroyed) this.scheduleWires(); });
+		}
 	}
 
 	TopologyPanel.structKey = structKey;
+
+	TopologyPanel.prototype.nodeLayoutKey = function () {
+		const n = this.nodes;
+		if (!n || !this.stage || typeof this.stage.getBoundingClientRect !== 'function') return '';
+		const s = this.stage.getBoundingClientRect();
+		if (!s || !s.width || !s.height) return '';
+		const tag = (el) => {
+			if (!el || typeof el.getBoundingClientRect !== 'function') return '';
+			const r = el.getBoundingClientRect();
+			return Math.round(r.left - s.left) + ',' + Math.round(r.top - s.top) + ',' + Math.round(r.right - s.left) + ',' + Math.round(r.bottom - s.top);
+		};
+		const parts = [Math.round(s.width) + 'x' + Math.round(s.height), tag(n.gw), tag(n.router), tag(n.wired)];
+		n.extra.forEach((en) => parts.push(tag(en.el)));
+		n.radios.forEach((rn) => parts.push(tag(rn.el)));
+		n.networks.forEach((nn) => parts.push(tag(nn.el)));
+		return parts.join(';');
+	};
 
 	TopologyPanel.prototype.render = function (model) {
 		if (this._destroyed) return;
@@ -1521,13 +1541,18 @@
 				window.cancelAnimationFrame(this.wireRaf);
 			this.wireRaf = 0;
 			this._laidOut = false;
+			this._layoutKey = '';
 			this.countEl.textContent = '';
 			this.statusEl.className = 'cb-pill sm off';
 			this.statusEl.textContent = '…';
 			return;
 		}
 		this.updateContent(this.model);
-		if (this._laidOut) this.paintWireState();
+		if (this._laidOut) {
+			this.paintWireState();
+			if (this._layoutKey && this.nodeLayoutKey() !== this._layoutKey)
+				this.scheduleWires();
+		}
 		else this.scheduleWires();
 	};
 
@@ -2033,6 +2058,7 @@
 				this.pinItems.push({ el: c, wires: p.wires });
 			});
 		}
+		this._layoutKey = this.nodeLayoutKey();
 		this._laidOut = true;
 		this.paintWireState(list);
 	};
