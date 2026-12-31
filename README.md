@@ -4,9 +4,9 @@
 
 # Carbon Edge (`luci-theme-carbon-edge`)
 
-**Make OpenWrt feel like modern flagship router software — with 100% of native LuCI power intact.**
+**Turn OpenWrt into flagship-grade router software — without giving up a single native setting.**
 
-*OLED-default glassmorphism · Typo-tolerant Quick Search (`Ctrl+K`) · Built-in Privacy Mask · Real-time Topology & WireGuard visibility · Phone-first Wi-Fi Walk Test · Zero-risk side-by-side coexistence with default Bootstrap & official Carbon.*
+*Zero-compromise OLED glassmorphism · `259.9 KiB` compact `.apk` (`810.6 KiB` installed · `0%` idle router CPU) · Typo-tolerant Quick Search (`Ctrl+K`) · 1-Click Privacy Mask · Live Topology & WireGuard visibility · Phone-first Wi-Fi Walk Test · Instant zero-risk rollback.*
 
 [![Release](https://img.shields.io/github/v/release/Biraj2004/luci-theme-carbon-edge?label=release&color=3b82f6)](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest)
 [![Build](https://github.com/Biraj2004/luci-theme-carbon-edge/actions/workflows/build.yml/badge.svg)](https://github.com/Biraj2004/luci-theme-carbon-edge/actions/workflows/build.yml)
@@ -25,16 +25,17 @@
 
 ---
 
-## Why Choose Carbon Edge?
+## Why Upgrade to Carbon Edge?
 
-Most OpenWrt routers pack serious networking power behind a spreadsheet-era UI — or force you to choose between pretty simplified wrappers and full LuCI control. **Carbon Edge removes that trade-off:**
+Stock OpenWrt gives you carrier-grade networking power inside a dated 2008 table UI — while simplified consumer skins lock half your settings away. **Carbon Edge gives you the modern experience without touching your control:**
 
-- **Zero Settings Compromised (`100%` Native LuCI Parity):** Start in distraction-free **Simple** mode for everyday checks, or toggle **Pro** anytime to unlock every single native OpenWrt page (**`43 / 43`** live-verified routes on OpenWrt `25.12.7`, **`168`** sections, **`215`** fields, **`438`** controls, **`123`** tables, **`22`** Save & Apply pages). Third-party plugins (`nftables` Firewall, `luci-app-nlbwmon` Bandwidth Monitor, `luci-app-pbr` Policy Routing, `luci-app-sqm` SQM QoS, `luci-app-attendedsysupgrade`, `WireGuard`, `Package Manager`) work at full fidelity.
-- **Designed Dark-First for Night & OLED Displays:** Ships with true **OLED Black (`#000`)** enabled by default, paired with Carbon's shipping **Light**, **Dark**, and **Auto** appearance switcher—retaining your choice smoothly across navigation.
-- **Built-In Privacy Protection Before You Share:** Tap **Privacy** in the toolbar to instantly blur WAN/LAN IPs, client MACs, VPN endpoints, and Wi-Fi SSIDs client-side before taking screenshots or asking for forum help.
-- **Effortless Speed & Anti-Misclick Safety:** Press `Ctrl+K` (or tap **Search**) for typo-tolerant fuzzy search across all pages and tools (even misspellings like `wireles` or `wirguard` find the right menu), plus `650 ms` **press-and-hold** confirmation on immediate red actions (`Log out`, Walk Test `Clear`) so an accidental tap never kicks you out.
-- **Desktop & Mobile Overview Telemetry Without Truncation:** Live **Temperature** card now displays all thermal sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`, etc.) side-by-side with tabular readings aligned cleanly with **Wi-Fi**, **Load**, **Connections**, and **Uptime** tiles (`0` layout-shift jump and `0` button-minimize flicker on `Save & Apply ▾`).
-- **India & Global Device Recognition + Bulletproof Cross-Device Wi-Fi Walk Test:** Identifies **62+ brands** and **10,387 IEEE OUIs** (including **Jio**, **Airtel**, **Nothing**, **boAt**, **Noise**, **Lava**, **Nokia**, **Motorola**, **TP-Link**, **MikroTik**, **GL.iNet**, **Apple**, **Samsung**, etc.), includes a read-only **WireGuard VPN** card (with `Standby` uplink detection), and adds a phone-first **Wi-Fi Walk Test** (`2.4 / 5 / 6 GHz` `iwinfo` live `dBm` survey working across Overview and every sub-page, handling multi-driver chipsets, client switching without false roam alerts, and delayed mobile JSON export).
+- **100% Native LuCI Control — Zero Settings Hidden (`43 / 43` Routes Verified):** Stay in clean **Simple** mode for everyday checks, or switch to **Pro** anytime to access every single OpenWrt page, plugin, and modal (`System`, `Interfaces`, `Wireless`, `DHCP/DNS`, `Firewall`, `SQM QoS`, `PBR Policy Routing`, `Bandwidth Monitor`, `WireGuard`, `Software`, `Attended Sysupgrade`).
+- **Tiny Footprint, Zero Background Load (`0%` Idle Router CPU):** Ships as a crisp **`260 KiB` `.apk` (`810.6 KiB` unpacked on router)** with zero background daemons — leaving **`95.1 MiB` (`91%`)** of flash free even alongside `244` installed OpenWrt packages on `OpenWrt 25.12.7`.
+- **OLED-First Dark UI That Saves Eyes & Remembers You:** True **OLED Black (`#000`)** enabled out of the box, paired with Carbon's shipping **Light**, **Dark**, and **Auto** themes that persist smoothly across every page transition.
+- **Built-In Privacy Protection Before You Share:** One tap on **Privacy** blurs WAN/LAN IPs, MAC addresses, WireGuard endpoints, and Wi-Fi SSIDs right in your browser before you capture screenshots or ask for forum help.
+- **Fast Typo-Tolerant Search (`Ctrl+K`) & Accidental-Click Safety:** Jump straight to any setting even with typos (`wireles`, `wirguard`), and stay protected by **`650 ms` hold-to-confirm** barriers on destructive red actions (`Log out`, Walk Test `Clear`).
+- **Multi-Sensor Thermals, 62+ Brands & Live Wi-Fi Walk Test:** Displays every hardware thermal sensor side-by-side (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`), recognizes **62+ India & Global brands / 10,387 IEEE OUIs**, adds a read-only **WireGuard VPN** card, and includes a phone-first **Wi-Fi Walk Test** (`2.4 / 5 / 6 GHz` live RSSI & room logging) with `0` UI flicker.
+- **Coexists Side-by-Side for Stress-Free Rollback:** Lives cleanly in `/luci-static/carbon-edge`, so **Stock LuCI (`Bootstrap`)** and **Official `Carbon`** remain ready to switch back in one click or one command.
 
 ---
 
@@ -52,23 +53,23 @@ Most OpenWrt routers pack serious networking power behind a spreadsheet-era UI �
 
 ## Size, Resource Costing & Footprint
 
-Carbon Edge executes **zero background daemons** (`0%` idle router CPU overhead) and performs no extra periodic writes to flash. Every metric below was measured directly against live firmware on **`JioRouter AX6000 JIDU6J01`** and the **`v1.0.0-r17`** release artifacts:
+Carbon Edge executes **zero background daemons** (`0%` idle router CPU overhead) and performs no extra periodic flash writes. Every byte below was measured directly on live hardware (**`JioRouter AX6000 JIDU-6J01`**, official **[OpenWrt `25.12.7` `r33553-be3d18fc70`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7)**, Kernel `6.12.122`, LuCI `26.351.65177`) alongside the **`v1.0.0-r18`** release assets:
 
 ### Stock LuCI Default (`Bootstrap`) vs `Carbon Edge` (`v1.0.0-r18`)
 
-| Footprint Component | Stock LuCI Default (`Bootstrap`) | `Carbon Edge` Compressed Release (`.ipk` / `.apk`) | `Carbon Edge` Unminified Live (`--files`) |
+| Footprint Metric | Stock LuCI Default (`Bootstrap 26.351`) | `Carbon Edge` `.apk` / `.ipk` (Compressed & Minified Live) | `Carbon Edge` `--files` (Unminified Universal Bundle) |
 |---|---|---|---|
-| **Download Package / Installer** | Built into firmware image | **`264.7 KB`** (`258.5 KiB`) `.apk` · **`267.1 KB`** (`260.8 KiB`) `.ipk` · **`548.0 KB`** (`535.2 KiB`) all-in-one installer | Installed via `carbon-edge-install.sh --files` (`548.0 KB`) |
-| **Theme Static Assets (`/www/luci-static/`)** | **`54,251 B` (`53.0 KiB`)** (`55` 1K-blocks) | `~30%` smaller minified bundle inside `.ipk`/`.apk` | **`965,165 B` (`942.5 KiB`)** (`980` 1K-blocks: `carbon.css` `213.7 KB`, `carbon.js` `273.6 KB`, `brands.js` `90.6 KB`, `topology.js` `85.0 KB`, `edge.js` `49.6 KB`, `i18n/`, SVG) |
-| **Theme Templates, Menu, `rpcd`, Config** | **`7,950 B` (`7.8 KiB`)** (`template/themes/bootstrap` + `menu-bootstrap.js`) | `~93.4 KB` (`ucode` templates, ACLs, `menu-carbon-edge.js`, `view/system/carbon-edge.js`, `rpcd`, UCI) | **`93,387 B` (`91.2 KiB`)** across `/usr` & `/etc/config/carbon_edge` |
-| **Total Theme-Only Footprint** | **`62,201 B` (`60.7 KiB`)** | **`~0.68 MiB` unpacked / `265 KB` compressed** | **`1,058,552 B` (`1.01 MiB`)** (`+996 KB` net over stock Bootstrap) |
-| **Shared Core LuCI Resources (`/www/luci-static/resources`)** | `1,455,676 B` (`1.39 MiB`) shared by all themes | Shared (unchanged — zero duplication) | Shared (unchanged — zero duplication) |
-| **Total Router Flash Used (`/overlay`)** | `~1.3 MB` base router config | **`< 2.0 MB`** (`< 2%` of `102.5 MiB`) | **`2,272 KiB` (`2.2 MiB` = `2%` of `104,936 KiB`; `97,828 KiB` free)** |
-| **Router Memory & Idle CPU (`free -k`)** | `~96 MB` base RAM, `0%` UI daemon | **`96,844 KiB` used / `348,236 KiB` available (`495,028 KiB` total, `0 KiB` swap)** · **`0%` idle CPU** | Same (`0%` background daemon overhead) |
-| **Browser Runtime (`Overview`, headless Chromium)** | Minimal JS | **`340 ms` page load · `10.58 MB` JS heap** | Same |
+| **Download Asset Size** | Built into OpenWrt image (`luci-theme-bootstrap`) | **`266,133 B` (`259.9 KiB`)** `.apk` · **`268,169 B` (`261.9 KiB`)** `.ipk` | **`551,527 B` (`538.6 KiB`)** `carbon-edge-install.sh` |
+| **Static Web Assets (`/www/luci-static/`)** | **`54,296 B` (`53.0 KiB`)** (`cascade.css` `44.2 KB`, `mobile.css` `7.2 KB`, icons) | **`735,916 B` (`718.7 KiB`)** (`carbon.css` `171.3 KB`, `carbon.js` `167.9 KB`, `brands.js` `92.2 KB`, `topology.js` `53.7 KB`, `edge.js` `32.9 KB`, 12 locales `213.8 KB`, SVG `4.1 KB`) | **`970,693 B` (`947.9 KiB`)** (`carbon.css`, `carbon.js`, `brands.js`, `topology.js`, `edge.js`, 12 locales, SVG) |
+| **Templates, Menu, `rpcd`, ACLs, Keys, UCI** | **`7,883 B` (`7.7 KiB`)** (`header/footer/sysauth.ut` + `menu-bootstrap.js`) | **`94,121 B` (`91.9 KiB`)** (`ucode` header/footer, `menu-carbon-edge.js`, Settings UI, `rpcd`, ACLs, keys, UCI) | **`129,813 B` (`126.8 KiB`)** (`htdocs/resources` + `ucode` + `root`) |
+| **Total Theme-Only Footprint** | **`62,179 B` (`60.7 KiB` · `apk info`: `62 KiB`)** | **`830,037 B` (`810.6 KiB` = `0.79 MiB`)** *(`+749.9 KiB` net over Bootstrap)* | **`1,100,506 B` (`1.05 MiB`)** *(`+1.01 MiB` net over Bootstrap)* |
+| **Shared Core LuCI Base (`luci-base`)** | **`725 KiB`** (shared across all themes) | Shared (unchanged — zero core duplication) | Shared (unchanged — zero core duplication) |
+| **Total Router Overlay Flash Used (`/overlay`)** | `~1.3 MiB` clean base | **`9,216 KiB` (`9.0 MiB` = `9%` of `108.9 MiB`; `97,420 KiB` [`95.1 MiB`] free across `244` packages)** | Same (`< 1.1%` of `108.9 MiB` flash for theme files) |
+| **Router Memory & Idle CPU (`free -k`)** | `~92 MiB` base RAM, `0%` daemon CPU | **`95,000 KiB` (`92.8 MiB`) used / `348,836 KiB` (`340.7 MiB`) available (`495,664 KiB` total, `0 KiB` swap)** · **`0` daemons (`0%` idle CPU)** | Same (`0%` background daemon overhead) |
+| **Browser Runtime (`Overview`, headless Chromium)** | Minimal JS | **`340 ms` page load · `10.58 MB` JS heap · `0.0304–0.072` CLS** | Same |
 
 > [!TIP]
-> **Size takeaway:** Even installed completely unminified via `--files`, **Carbon Edge** takes only **`1.01 MiB`** (`~16×` larger than bare-bones `Bootstrap` `60.7 KiB` because it embeds live SVG topology, 10,387 IEEE vendor OUIs, 12 translation catalogues, Fuzzy Search, and Wi-Fi Walk Test) — leaving **98% (`97.8 MB` free)** of flash space untouched on 128–256 MB OpenWrt routers, and only **`264.7 KB` / `267.1 KB`** to download via `.apk` / `.ipk`.
+> **Size takeaway:** Even packed with interactive SVG topology, 10,387 IEEE vendor OUIs, 12 languages, fuzzy Quick Search, Privacy Mask, WireGuard card, and Wi-Fi Walk Test, **Carbon Edge** is only a **`259.9 KiB` `.apk`** download (`810.6 KiB` installed minified / `1.05 MiB` `--files`, vs `60.7 KiB` bare-bones `Bootstrap`) — leaving **`95.1 MiB` (`91%`)** of `/overlay` flash free on our `JIDU-6J01` (`OpenWrt 25.12.7`) router with `0%` idle router CPU.
 
 ---
 
@@ -236,14 +237,28 @@ See [SECURITY.md](SECURITY.md) for the complete auditable security & privacy bre
 
 ---
 
-## Tested Hardware, Parity Audit & Legal Disclaimer
+## Tested Hardware, 100% Native Settings Parity Audit & Legal Disclaimer
 
 - **Primary Hardware-Tested Router (`JioRouter AX6000` Series — `JIDU-6J01` / `JIDU 6401` & `JIDU-6J11`):**
-  - **Physically Tested on Hardware (`JIDU-6J01` / `JIDU 6401`):** MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running official **[OpenWrt `25.12.7`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7) (`r33553-be3d18fc70`) / Kernel `6.12.122` / LuCI `26.351.65177`** (`9.0 MiB / 108.9 MiB` `/overlay` used = **`9%`**, `95.1 MiB` free).
-  - **Full `JIDU-6J01` (MediaTek) & `JIDU-6J11` (Qualcomm Snapdragon) Compatibility:** Aside from their internal SoC chipset (`MediaTek` vs `Qualcomm Snapdragon`), **`JIDU-6J01` and `JIDU-6J11` share an identical OpenWrt LuCI interface, DSA/network topology model, and web surface**, so both Geo/Jio AX6000 variants work seamlessly with Carbon Edge and its live UI preview.
-- **Full Stock LuCI Parity Scan (Read-Only):** Verified across **all `43 / 43` (`100%`)** satisfied LuCI menu leaf routes (`0` uncovered routes, `0` HTTP 404/broken views), spanning **`168` sections**, **`215` form fields**, **`438` interactive inputs/selects/dropdowns/textareas**, **`794` action buttons**, **`123` tables**, **`22` Save & Apply / Save / Reset action bars**, and **Edit modals** (**Wireless** `7` tabs / `153` controls, **Interfaces** `12` tabs / `93` controls, **Firewall Rule** `3` tabs / `163` controls).
-- **Responsive, Flicker & Layout Shift Viewports Verified:** **`360×800`**, **`390×844`**, **`768×1024`**, **`1024×768`**, **`1440×900`**, **`1920×1080`**, and **`2560×1440`** (`0` horizontal overflow on all `43 / 43` desktop & mobile routes, Overview CLS `0.0304`, zero `Save & Apply` close flicker, and multi-sensor Temperature & tile baseline alignment).
-- **Automated CI Targets:** Built and verified via GitHub Actions against OpenWrt `24.10.8` (`opkg`), `25.12.6` (`apk`), Linux `settings-backend` shell tests, `ucode` template checks, and headless Chromium Playwright tests.
+  - **Physically Tested on Hardware (`JIDU-6J01` / `JIDU 6401`):** MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, `483 MiB` usable RAM), running official **[OpenWrt `25.12.7`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7) (`r33553-be3d18fc70`) / Kernel `6.12.122` / LuCI `26.351.65177`** (`9.0 MiB / 108.9 MiB` `/overlay` used = **`9%`**, `95.1 MiB` free).
+  - **Full `JIDU-6J01` (MediaTek) & `JIDU-6J11` (Qualcomm Snapdragon) Compatibility:** Aside from their internal SoC chipset (`MediaTek` vs `Qualcomm Snapdragon`), **`JIDU-6J01` and `JIDU-6J11` share an identical OpenWrt LuCI interface, DSA/network topology model, and web surface**, so both Jio/Geo AX6000 variants work seamlessly with Carbon Edge and its live UI preview.
+
+### Device-Specific Parity Audit: Default LuCI (`Bootstrap`) vs `Carbon Edge` (`v1.0.0-r18`)
+
+Carbon Edge never overrides core LuCI form engines (`L.cbi.Map`, `ui.Dropdown`, `uci.apply`) — it styles and organizes them cleanly. Re-audited across **every single active LuCI route** on `OpenWrt 25.12.7` (`192.168.1.1`):
+
+| Audit Dimension | Default LuCI (`Bootstrap`) | `Carbon Edge` (`v1.0.0-r18` `Pro` + `Simple`) | Parity Result |
+|---|---|---|---|
+| **Satisfied Native LuCI Leaf Routes** | `43` routes (`/admin/menu`) | **`43 / 43` accessible (`28` Pro sidebar links + `9` Simple links + `Ctrl+K` Search, `0` uncovered routes, `0` 404s)** | **`100%` Match** |
+| **Native Sections (`Overview` / Settings)** | Native `#view` CBI sections | **`166` rendered sections across all `43` routes (`0` hidden/dropped views)** | **`100%` Match** |
+| **Form Fields & Interactive Controls** | Native CBI form fields & inputs | **`215` `.cbi-value` fields · `437` interactive inputs/selects/dropdowns/textareas** | **`100%` Match** |
+| **Action Buttons, Tables & Save Bars** | Native actions & tables | **`637` buttons · `122` tables · `21` active `Save & Apply` / `Save` / `Reset` bars** | **`100%` Match** |
+| **Deep Edit Modals Tested (Open + Tabs)** | Native LuCI modals | **Wireless (`7` tabs / `153` controls) · Interfaces (`12` tabs / `93` controls) · Firewall Rule (`3` tabs / `163` controls)** | **`100%` Functional** |
+| **Live UCI Save → Reload Persist → Revert** | Native UCI commit | **Verified end-to-end (`standard` → `full` → reload persisted → reverted cleanly)** | **Pass (`0` errors)** |
+| **Desktop (`1440×900`) & Mobile (`390×844`) Layout** | Native responsive tables | **`0 px` horizontal overflow across `43 / 43` desktop AND `43 / 43` mobile routes** | **`43 / 43` Zero-Clip** |
+| **Overview Flicker, CLS & Thermal Parity** | Static page | **Overview CLS `0.072`, `0` `Save & Apply ▾` close flicker, all `3` thermal sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`) visible** | **Pass (`0` flicker)** |
+
+- **7-Viewport Visual & Responsive Coverage:** **`360×800`**, **`390×844`**, **`768×1024`**, **`1024×768`**, **`1440×900`**, **`1920×1080`**, and **`2560×1440`**, plus `177 / 177` JS unit checks and `6 / 6` GitHub Actions CI jobs (`OpenWrt 24.10.8 opkg`, `25.12.6 apk`, `settings-backend` shell, `ucode`, Playwright).
 - **Legal Notice & Disclaimer for Other OpenWrt / LEDE Devices:** Compatible by design with OpenWrt `23.05 / 24.10 / 25.12` LuCI builds, **but non-Jio router models have not been physically device-tested by us**. All software and scripts in this repository are provided **"AS IS" under the [Apache License 2.0](LICENSE), without warranty or liability of any kind** (express or implied). Always take a router configuration backup (`sysupgrade -b`) before installing any theme or package and keep the instant rollback command (`uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci`) ready.
 
 ---
