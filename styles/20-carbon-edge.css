@@ -786,6 +786,14 @@ select,
 		max-width: 100%;
 	}
 	.cbi-value-title { overflow-wrap: break-word; word-break: normal; }
+	.table .td .ifacebadge,
+	.table .td .ifacebadge > * {
+		max-width: 100%;
+		white-space: normal;
+		flex-wrap: wrap;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
 	.cb-tile-head { gap: 8px; }
 	.cb-tile-title { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 	.cb-walk-live { gap: 10px; padding: 12px 14px; }

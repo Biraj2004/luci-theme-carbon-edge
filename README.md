@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="htdocs/luci-static/carbon-edge/logo.svg" width="84" height="84" alt="Carbon Edge Logo">
+<img src="htdocs/luci-static/carbon-edge/logo.svg" width="88" height="88" alt="Carbon Edge Logo">
 
 # Carbon Edge (`luci-theme-carbon-edge`)
 
-**An isolated, glassmorphic, power-user OpenWrt LuCI theme forked with full credit from [`mrjoechen/luci-theme-carbon`](https://github.com/mrjoechen/luci-theme-carbon).**
+**Make OpenWrt feel like modern flagship router software — with 100% of native LuCI power intact.**
+
+*OLED-default glassmorphism · Typo-tolerant Quick Search (`Ctrl+K`) · Built-in Privacy Mask · Real-time Topology & WireGuard visibility · Phone-first Wi-Fi Walk Test · Zero-risk side-by-side coexistence with default Bootstrap & official Carbon.*
 
 [![Release](https://img.shields.io/github/v/release/Biraj2004/luci-theme-carbon-edge?label=release&color=3b82f6)](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest)
 [![Build](https://github.com/Biraj2004/luci-theme-carbon-edge/actions/workflows/build.yml/badge.svg)](https://github.com/Biraj2004/luci-theme-carbon-edge/actions/workflows/build.yml)
@@ -12,60 +14,96 @@
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-23.05%20%7C%2024.10%20%7C%2025.12-00b5e2)](https://openwrt.org/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
-[**Live Interactive Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Latest Release**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Install & Rollback**](#install--rollback) · [**Upstream Carbon**](https://github.com/mrjoechen/luci-theme-carbon)
+[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Size & Footprint**](#size-resource-costing--footprint) · [**Backup, Install & Rollback**](#backup-install--rollback) · [**Upstream Carbon**](https://github.com/mrjoechen/luci-theme-carbon)
 
 </div>
 
 ---
 
-> **Upstream Credit & Attribution:** All core glass-morphism visual design, `Simple | Pro` sidebar, `Network topology` engine, custom device naming, and APK/OPKG online updater architecture are built by **[`mrjoechen/luci-theme-carbon`](https://github.com/mrjoechen/luci-theme-carbon)** under the **Apache License 2.0**.  
-> **Carbon Edge** isolates itself cleanly under `/luci-static/carbon-edge`, `/etc/config/carbon_edge`, and `CarbonEdge` so **Default (`Bootstrap`)**, **Official `Carbon`**, and **`Carbon Edge`** can coexist side-by-side on the same router and be switched or removed without conflicts.
+> **Upstream Credit & Safe Isolation:** All core glass-morphism aesthetics, `Simple | Pro` navigation, live SVG `Network topology`, custom client naming, and online updater plumbing originate from **[`mrjoechen/luci-theme-carbon`](https://github.com/mrjoechen/luci-theme-carbon)** under **Apache License 2.0**.  
+> **Carbon Edge** runs inside its own isolated namespace (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`, `CarbonEdge`), so **Default LuCI (`Bootstrap`)**, **Official `Carbon`**, and **`Carbon Edge`** stay side-by-side on your router and can be switched or removed in seconds without touching your firewall, Wi-Fi, or VPN settings.
 
 ---
 
-## Visual Preview (Tested Live on `JioRouter AX6000 JIDU6J01`)
+## Why Choose Carbon Edge?
+
+Most OpenWrt routers pack serious networking power behind a spreadsheet-era UI — or force you to choose between pretty simplified wrappers and full LuCI control. **Carbon Edge removes that trade-off:**
+
+- **Zero Settings Compromised (`100%` Native LuCI Parity):** Start in distraction-free **Simple** mode for everyday checks, or toggle **Pro** anytime to unlock every single native OpenWrt page (`41 / 41` live-verified routes, `109` sections, `411` form controls, `126` tables, `21` Save & Apply pages). Third-party plugins (`nftables` Firewall, `luci-app-nlbwmon` Bandwidth Monitor, `luci-app-pbr` Policy Routing, `WireGuard`, `Package Manager`) work at full fidelity.
+- **Designed Dark-First for Night & OLED Displays:** Ships with true **OLED Black (`#000`)** enabled by default, paired with Carbon's shipping **Light**, **Dark**, and **Auto** appearance switcher—retaining your choice smoothly across navigation.
+- **Built-In Privacy Protection Before You Share:** Tap **Privacy** in the toolbar to instantly blur WAN/LAN IPs, client MACs, VPN endpoints, and Wi-Fi SSIDs client-side before taking screenshots or asking for forum help.
+- **Effortless Speed & Anti-Misclick Safety:** Press `Ctrl+K` (or tap **Search**) for typo-tolerant fuzzy search across all pages and tools (even misspellings like `wireles` or `wirguard` find the right menu), plus `650 ms` **press-and-hold** confirmation on immediate red actions (`Log out`, Walk Test `Clear`) so an accidental tap never kicks you out.
+- **India & Global Device Recognition + Phone Tools:** Identifies **62+ brands** and **10,387 IEEE OUIs** (including **Jio**, **Airtel**, **Nothing**, **boAt**, **Noise**, **Lava**, **Nokia**, **Motorola**, **TP-Link**, **MikroTik**, **GL.iNet**, **Apple**, **Samsung**, etc.), includes a read-only **WireGuard VPN** card (with `Standby` uplink detection), and adds a mobile **Wi-Fi Walk Test** (`iwinfo` live `dBm` survey + JSON export).
+
+---
+
+## Visual Preview (Captured Live on `JioRouter AX6000 JIDU6J01`)
 
 | Carbon Edge Light (Privacy Mask ON) | Carbon Edge OLED Black (Privacy Mask ON) |
 |---|---|
 | ![Carbon Edge Light Overview](.github/screenshots/edge-overview-light.png) | ![Carbon Edge OLED Overview](.github/screenshots/edge-overview-oled.png) |
 
-| Two-Line Login Card | Typo-Tolerant Quick Search (`Ctrl+K`) |
+| Single-Screen `100dvh` Login Card | Typo-Tolerant Quick Search (`Ctrl+K`) |
 |---|---|
 | ![Carbon Edge Login](.github/screenshots/edge-login.png) | ![Carbon Edge Quick Search](.github/screenshots/edge-search.png) |
 
 ---
 
+## Size, Resource Costing & Footprint
+
+Carbon Edge executes **zero background daemons** (`0%` idle router CPU overhead) and performs no extra periodic writes to flash. Every metric below was measured directly against live firmware on **`JioRouter AX6000 JIDU6J01`** and the **`v1.0.0-r17`** release artifacts:
+
+### Stock LuCI Default (`Bootstrap`) vs `Carbon Edge` (`v1.0.0-r17`)
+
+| Footprint Component | Stock LuCI Default (`Bootstrap`) | `Carbon Edge` Compressed Release (`.ipk` / `.apk`) | `Carbon Edge` Unminified Live (`--files`) |
+|---|---|---|---|
+| **Download Package / Installer** | Built into firmware image | **`264.7 KB`** (`258.5 KiB`) `.apk` · **`267.1 KB`** (`260.8 KiB`) `.ipk` · **`548.0 KB`** (`535.2 KiB`) all-in-one installer | Installed via `carbon-edge-install.sh --files` (`548.0 KB`) |
+| **Theme Static Assets (`/www/luci-static/`)** | **`54,251 B` (`53.0 KiB`)** (`55` 1K-blocks) | `~30%` smaller minified bundle inside `.ipk`/`.apk` | **`965,165 B` (`942.5 KiB`)** (`980` 1K-blocks: `carbon.css` `213.7 KB`, `carbon.js` `273.6 KB`, `brands.js` `90.6 KB`, `topology.js` `85.0 KB`, `edge.js` `49.6 KB`, `i18n/`, SVG) |
+| **Theme Templates, Menu, `rpcd`, Config** | **`7,950 B` (`7.8 KiB`)** (`template/themes/bootstrap` + `menu-bootstrap.js`) | `~93.4 KB` (`ucode` templates, ACLs, `menu-carbon-edge.js`, `view/system/carbon-edge.js`, `rpcd`, UCI) | **`93,387 B` (`91.2 KiB`)** across `/usr` & `/etc/config/carbon_edge` |
+| **Total Theme-Only Footprint** | **`62,201 B` (`60.7 KiB`)** | **`~0.68 MiB` unpacked / `265 KB` compressed** | **`1,058,552 B` (`1.01 MiB`)** (`+996 KB` net over stock Bootstrap) |
+| **Shared Core LuCI Resources (`/www/luci-static/resources`)** | `1,455,676 B` (`1.39 MiB`) shared by all themes | Shared (unchanged — zero duplication) | Shared (unchanged — zero duplication) |
+| **Total Router Flash Used (`/overlay`)** | `~1.3 MB` base router config | **`< 2.0 MB`** (`< 2%` of `102.5 MiB`) | **`2,272 KiB` (`2.2 MiB` = `2%` of `104,936 KiB`; `97,828 KiB` free)** |
+| **Router Memory & Idle CPU (`free -k`)** | `~96 MB` base RAM, `0%` UI daemon | **`96,844 KiB` used / `348,236 KiB` available (`495,028 KiB` total, `0 KiB` swap)** · **`0%` idle CPU** | Same (`0%` background daemon overhead) |
+| **Browser Runtime (`Overview`, headless Chromium)** | Minimal JS | **`340 ms` page load · `10.58 MB` JS heap** | Same |
+
+> [!TIP]
+> **Size takeaway:** Even installed completely unminified via `--files`, **Carbon Edge** takes only **`1.01 MiB`** (`~16×` larger than bare-bones `Bootstrap` `60.7 KiB` because it embeds live SVG topology, 10,387 IEEE vendor OUIs, 12 translation catalogues, Fuzzy Search, and Wi-Fi Walk Test) — leaving **98% (`97.8 MB` free)** of flash space untouched on 128–256 MB OpenWrt routers, and only **`264.7 KB` / `267.1 KB`** to download via `.apk` / `.ipk`.
+
+---
+
+## Feature & Quality Matrix: Default LuCI vs Official `Carbon` vs `Carbon Edge`
+
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r17`) |
+|---|---|---|---|
+| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes (`41/41`) | Yes | **Yes (`41/41` verified in `Pro` mode; `Simple` + Quick Search)** |
+| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon** |
+| **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (crisp dark-mode Port Status headers + balanced mobile wrap)** |
+| **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
+| **Bandwidth Monitor (`nlbwmon`) & Text Selection Readability** | Basic | Unreadable white-on-pastel hover (`1.1:1`) | **High-contrast `#0f172a` text & `#1e3a8a` links + responsive `680px` host detail popup** |
+| **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar `Privacy` / `Masked` toggle)** |
+| **Typo-Tolerant Quick Search (`Ctrl+K` / Mobile Search)** | No | No | **Yes (Scroll lock, hidden scrollbar, fuzzy match)** |
+| **Press-and-Hold Destructive Confirmation (`650ms`)** | Instant click | Instant click | **Yes on `Log out` & Walk Test `Clear`** |
+| **Read-Only WireGuard VPN Card (`wg_pia` + Standby Detection)** | No | No | **Yes (Shows live peers or `Standby` if uplink down)** |
+| **Phone-First Wi-Fi Walk Test & AP Roaming Drawer** | No | No | **Yes (`iwinfo` live `dBm` survey + JSON export)** |
+| **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs** |
+| **Login Card, Single-Screen Fit & Password Autofill** | Basic text | Basic card | **`100dvh` centered non-scrollable login + 2-line footer + `Carbon Edge` badge + `autocomplete`** |
+| **7-Viewport Responsive & Modal Parity (`360px` to `2560px`)** | Table stretches | Clips progress/logs/tooltips | **`8px` modal blur + zero-shift scroll lock, wrapped mobile logs & `nftables` badges, `.cbi-progressbar` fit, tablet table scroll** |
+
+---
+
 ## Architecture & Coexistence
 
-Carbon Edge extends LuCI's native Bootstrap DOM hooks (`#topmenu`, `#indicators`, `#maincontent`, `#tabmenu`) and runs zero background daemons (zero flash wear).
+Carbon Edge extends LuCI's native Bootstrap DOM hooks (`#topmenu`, `#indicators`, `#maincontent`, `#tabmenu`) cleanly in-browser and runs zero background daemons.
 
 ```mermaid
 flowchart LR
-    B["OpenWrt LuCI Core (/cgi-bin/luci/)"] --> T1["Bootstrap Default\n/luci-static/bootstrap"]
+    B["OpenWrt LuCI Core (/cgi-bin/luci/)"] --> T1["Bootstrap Default\n/luci-static/bootstrap (60.7 KiB)"]
     B --> T2["Official Carbon\n/luci-static/carbon"]
-    B --> T3["Carbon Edge\n/luci-static/carbon-edge\n(/etc/config/carbon_edge)"]
+    B --> T3["Carbon Edge\n/luci-static/carbon-edge (1.01 MiB --files / 265 KB .apk)"]
     T3 --> U["ucode Templates\nheader.ut / footer.ut / sysauth"]
-    T3 --> JS["carbon.js + topology.js + edge.js\n(Read-only RPC + Brand OUI + Search + Walk Test)"]
+    T3 --> JS["carbon.js + topology.js + edge.js\n(Read-only RPC + 10,387 OUIs + Search + Walk Test)"]
     T3 --> RPC["rpcd Services\nluci.carbon_edge_topology / names / update"]
 ```
-
-### Default LuCI (`Bootstrap`) vs Official `Carbon` vs `Carbon Edge`
-
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`1.0.0-r17`) |
-|---|---|---|---|
-| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes | Yes | **Yes (`Pro` mode + unexpanded `Show detailed status` by default)** |
-| **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon (`1.0.0-r17`)** |
-| **Live SVG Network Topology, DSA Ports, Multi-Sensor Thermal (`CPU`, `Wi-Fi 0/1`)** | No | Yes | **Yes (with crisp dark-mode Port Status headers & balanced mobile wrap)** |
-| **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
-| **Bandwidth Monitor (`nlbwmon`) & Text Selection Readability** | Basic | Unreadable white-on-pastel hover | **High-contrast `#0f172a` text & `#1e3a8a` links on pie-highlighted rows + responsive host detail popup** |
-| **Privacy Mask (Blur WAN/LAN IPs, MACs, SSIDs)** | No | No | **Yes (Top-bar eye button for safe screenshots)** |
-| **Typo-Tolerant Quick Search (`Ctrl+K` / Mobile Search)** | No | No | **Yes (Scroll lock, hidden scrollbar, fuzzy match)** |
-| **Press-and-Hold Destructive Confirmation (`650ms`)** | Instant click | Instant click | **Yes on `Log out` & Walk Test `Clear` (anti-misclick)** |
-| **Read-Only WireGuard VPN Card (`wg_pia` + Standby Detection)** | No | No | **Yes (Shows live peers or `Standby` if uplink down)** |
-| **Phone-First Wi-Fi Walk Test & AP Roaming Drawer** | No | No | **Yes (`iwinfo` live `dBm` survey + JSON export)** |
-| **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs (incl. Jio, Airtel, Nothing, boAt, Noise, Nokia, Motorola, MikroTik, GL.iNet, etc.)** |
-| **Login Card, Single-Screen Fit & Password Autofill** | Basic text | Basic card | **Dynamic `100dvh` single-screen centered non-scrollable login + 2-line footer + `Carbon Edge` badge + `autocomplete` tags** |
-| **7-Viewport Responsive & Expanded-Card Parity (`360px` to `2560px`)** | Table stretches | Clips progress/logs/tooltips | **All-popup `8px` blur + zero-shift scroll lock, wrapped mobile logs, responsive `.cbi-progressbar`, tablet table scroll, `0` horizontal overflow up to `2560px`** |
 
 ---
 
@@ -73,7 +111,7 @@ flowchart LR
 
 ### 0. Pre-Install Configuration Backup (Recommended)
 
-Before installing or upgrading any router UI package, save a router configuration backup (does not touch or send any passwords/keys externally):
+Before installing or upgrading any router UI package, save a router configuration backup (does not modify or send any credentials):
 
 - **Via LuCI:** **System → Backup / Flash Firmware → Generate archive**
 - **Via SSH:**
@@ -108,17 +146,17 @@ Log out once and log back in so `rpcd` ACL permissions take effect immediately.
 ### 2. Package Upload in LuCI
 
 Download the release asset matching your firmware from [**Releases**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest):
-- **OpenWrt 23.05 / 24.10 (`opkg`):** `luci-theme-carbon-edge_*_all.ipk`
-- **OpenWrt 25.x (`apk`):** `luci-theme-carbon-edge-*.apk` (optional `--trust-key` for LuCI upload verification)
+- **OpenWrt 23.05 / 24.10 (`opkg`):** `luci-theme-carbon-edge_*_all.ipk` (`267.1 KB`)
+- **OpenWrt 25.x (`apk`):** `luci-theme-carbon-edge-*.apk` (`264.7 KB`, optional `--trust-key` for LuCI upload verification)
 
 ### 3. Switch Themes or Uninstall Cleanly Anytime
 
 - Switch in UI: **System → System → Language and Style → Design** (`Bootstrap` / `Carbon` / `Carbon Edge`).
-- Clean uninstall (automatically reverts active theme to `Bootstrap`):
+- Clean uninstall (automatically reverts active theme to `Bootstrap` and removes only Carbon Edge):
   ```sh
   sh /tmp/carbon-edge-install.sh uninstall
   ```
-- Emergency SSH fallback (keeps files installed, activates `Bootstrap` immediately):
+- Emergency SSH fallback (keeps files installed, activates `Bootstrap` immediately without reboot):
   ```sh
   uci set luci.main.mediaurlbase='/luci-static/bootstrap'
   uci commit luci
@@ -129,35 +167,19 @@ Download the release asset matching your firmware from [**Releases**](https://gi
 
 ## Privacy, Session Security & Browser Best Practices
 
-- **Browser Password Saving & Autofill:** Carbon Edge adds `autocomplete="on"`, `autocomplete="username"`, and `autocomplete="current-password"` onto LuCI's native login form. Note that Chromium/Brave restricts automatic Password Manager save prompts on unencrypted `http://` IP URLs — access your router at `https://192.168.1.1/cgi-bin/luci/` for reliable Save Password & autofill prompts.
-- **Session Lifetime & Logout Behavior:** Upstream OpenWrt (`luci.sauth`) stores an HTTP session cookie (`sysauth_http` / `sysauth_https`) for `sessiontime=3600` seconds (1 hour). Switching browser tabs or refreshing keeps you signed in cleanly; closing all browser windows ends session cookies (unless Brave/Chrome "Continue where you left off" restores session cookies), or press-and-hold **Log out** (`650ms`) to explicitly revoke the session immediately via `luci.sauth`.
+- **Browser Password Saving & Autofill:** Carbon Edge adds `autocomplete="on"`, `autocomplete="username"`, and `autocomplete="current-password"` onto LuCI's native login form. Access your router at `https://192.168.1.1/cgi-bin/luci/` so Chromium/Brave password managers reliably prompt to save/autofill credentials.
+- **Session Lifetime & Logout Behavior:** Upstream OpenWrt (`luci.sauth`) stores an HTTP session cookie (`sysauth_http` / `sysauth_https`) for `sessiontime=3600` seconds (1 hour). Switching tabs or reloading stays signed in cleanly; closing the browser ends session cookies (unless "Continue where you left off" restores session cookies), or press-and-hold **Log out** (`650ms`) to revoke the session immediately on the router.
 - **Privacy Mask (`Eye` Icon):** Before sharing screenshots or screen-recordings, click **Privacy** in the top toolbar to blur WAN/LAN IPs, MAC addresses, and Wi-Fi SSIDs client-side.
-
-- **Dynamic Router & Device Naming (No Hardcoding):**
-  - **Router Model & Hostname:** Read live from `ubus.call('system', 'board')` (`boardinfo.hostname` & `boardinfo.model` from OpenWrt `/etc/board.json` / Device Tree), so any compatible OpenWrt router automatically shows its own name and model.
-  - **Client Devices:** Merged by MAC from `/etc/config/carbon_edge` custom aliases (`luci.carbon_edge_names`), DHCPv4/v6 leases, LuCI host hints, Wi-Fi stations, and `/proc/net/arp`, then matched against 10,387 IEEE OUIs (`brands.js`) with randomized Private MAC detection.
+- **Dynamic Router & Device Naming (No Hardcoding):** Router model and hostname read live via `ubus.call('system', 'board')`; clients merge `/etc/config/carbon_edge` aliases, DHCPv4/v6 leases, host hints, Wi-Fi stations, and `/proc/net/arp` against 10,387 IEEE OUIs.
 - **Simple vs Pro Navigation Defaults:** **Carbon Edge Settings** stays hidden from default **Simple** mode (located under **Pro → System → Carbon Edge Settings** and Quick Search), user sidebar edits persist permanently in `/etc/config/carbon_edge`, and **Show detailed status** starts unexpanded by default on Overview.
 
 ---
 
-## Resource Costing & Footprint (Measured Live on `JioRouter AX6000 JIDU6J01`)
+## Device-Specific Live Audit Metrics (`JioRouter AX6000 JIDU6J01`)
 
-Carbon Edge runs zero background daemons (`0%` idle CPU overhead); all UI enhancement runs client-side in your browser.
-
-| Metric | Stock `Bootstrap` | `Carbon Edge` (Live Unminified `--files`) | `Carbon Edge` Release Package (`.ipk` / `.apk`) |
-|---|---|---|---|
-| **Package / Installer Download Size** | Built-in | N/A | `264 KB` (`.ipk`) / `261 KB` (`.apk`) / `540 KB` (all-in-one installer) |
-| **Unpacked Static Assets (`/www/luci-static/`)** | `54.5 KB` | `945.7 KB` (`~923 KiB`) across CSS/JS/i18n/SVG | Same minified (`~30%` smaller when installed via `.ipk`/`.apk`) |
-| **Backend Templates, UCI, Views, `rpcd`** | Built-in | `128.2 KB` across `/usr` & `/etc/config/carbon_edge` | Same |
-| **Total On-Flash Disk Usage (`/overlay`)** | `~2.0 MB` base | **`3,008 KiB` (`2.9 MiB` / `3%` used out of `102.5 MiB`; `94.8 MiB` free)** | `< 0.7 MiB` net addition over stock |
-| **Router Memory & Swap (`free -k`)** | ~`100 MB` base | **`101,164 KiB` used / `495,028 KiB` RAM (`343,236 KiB` free, `0 KiB` swap)** | Same |
-| **Browser Runtime (`Overview`)** | — | **`340 ms` page load · `10.58 MB` JS heap** | Same |
-
----
-
-## Tested Hardware & Compatibility Disclaimer
-
-- **Primary Live-Tested Device:** **`JioRouter AX6000 JIDU6J01` (`JIDU 6401`)** — MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**. Audited across **7 viewport tiers** (`360×800`, `390×844`, `768×1024`, `1024×768`, `1440×900`, `1920×1080`, `2560×1440`), including expanded **Show detailed status** cards, modals, **Bandwidth Monitor**, and **Realtime Graphs**.
+- **Router Audited:** **`JioRouter AX6000 JIDU6J01` (`JIDU 6401`)** — MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**.
+- **Full Stock LuCI Parity Scan (Read-Only):** Verified across **all `41 / 41` (`100%`)** satisfied LuCI menu leaf routes (`0` uncovered routes, `0` HTTP 404/broken views), spanning **`109` sections**, **`190` form fields**, **`411` interactive inputs/selects/dropdowns/textareas**, **`809` action buttons**, **`126` tables**, **`21` Save & Apply / Save / Reset action bars**, and **Edit modals** (**Wireless** `7` tabs / `148` controls, **Interfaces** `12` tabs / `94` controls, **Firewall Rule** `3` tabs / `163` controls).
+- **Responsive Viewports Verified:** **`360×800`**, **`390×844`**, **`768×1024`**, **`1024×768`**, **`1440×900`**, **`1920×1080`**, and **`2560×1440`** (`0` horizontal overflow on desktop/big-screen & tablet/mobile across audited views).
 - **Automated CI Targets:** Built and verified via GitHub Actions against OpenWrt `24.10.8` (`opkg`), `25.12.6` (`apk`), Linux `settings-backend` shell tests, `ucode` template checks, and headless Chromium Playwright tests.
 - **Disclaimer for Other Routers & Builds:** Because router hardware, snapshot LuCI revisions, and third-party plugins vary across boards, other OpenWrt/LEDE targets are expected to work on compatible LuCI `23.05 / 24.10 / 25.12` builds, **but have not been physically tested on hardware by us**. Provided **as-is under Apache-2.0 with no warranty or liability** — always take a firmware configuration backup (`sysupgrade -b`) beforehand and keep the instant rollback commands above ready if anything behaves unexpectedly on your device.
 
