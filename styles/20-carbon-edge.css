@@ -767,16 +767,22 @@ td:last-child .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
 	text-shadow: none !important;
 }
 
-/* Reserve stable scrollbar gutter across logged-in shell pages while keeping anchor scrolls 18px below sticky toolbar */
+/* Reserve stable scrollbar gutter on desktop/tablet (>=761px) while keeping phone viewports full-bleed and anchor scrolls 18px below sticky toolbar */
 html {
 	scroll-padding-top: calc(var(--cb-toolbar-h, 52px) + 18px);
 }
-html:has(.cb-app) {
-	scrollbar-gutter: stable;
+@media (min-width: 761px) {
+	html:has(.cb-app) {
+		scrollbar-gutter: stable;
+	}
 }
 html:has(> body.cb-login),
 body.cb-login {
 	scrollbar-gutter: auto;
+}
+@media (max-width: 760px) {
+	.tabs, .cbi-tabmenu { max-width: 100%; min-width: 0; }
+	.table .td .nowrap { white-space: normal; }
 }
 @media (max-width: 480px) {
 	:root { --cb-toolbar-h: 92px; }
