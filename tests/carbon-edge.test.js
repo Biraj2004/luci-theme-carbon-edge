@@ -623,7 +623,7 @@ test('r20 enforces stable scrollbar-gutter, zero-shift scroll lock without gutte
 	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
 	const r20Notes = fs.readFileSync('docs/releases/v1.0.0-r20.md', 'utf8');
 
-	assert.match(edgeCss, /html\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+	assert.match(edgeCss, /html:has\(\.cb-app\)\s*\{[^}]*scrollbar-gutter:\s*stable;/);
 	assert.match(edgeCss, /html:has\(>\s*body\.cb-login\)[\s\S]*scrollbar-gutter:\s*auto;/);
 	assert.match(edgeCss, /#modal_overlay\s*\{[^}]*scrollbar-gutter:\s*stable both-edges;/);
 	assert.match(edgeCss, /html\.cb-scroll-lock,\s*body\.cb-scroll-lock\s*\{[\s\S]*scrollbar-gutter:\s*auto\s*!important;/);

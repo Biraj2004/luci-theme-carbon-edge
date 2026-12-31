@@ -79,11 +79,13 @@ class Router:
 
     def install(self, command):
         code, out = 1, ''
-        for attempt in range(1, 4):
+        for attempt in range(1, 5):
+            if attempt > 1:
+                self.sh('[ -d /etc/apk ] && rm -rf /var/cache/apk/* /etc/apk/cache/* 2>/dev/null && apk update >/dev/null 2>&1 || true', check=False)
             code, out = self.sh(command, check=False)
             if 'could not install' not in out and 'falling back to copying files' not in out:
                 return code, out
-            if attempt < 3:
+            if attempt < 4:
                 time.sleep(attempt * 3)
         return code, out
 

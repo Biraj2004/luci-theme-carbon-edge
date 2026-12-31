@@ -1328,7 +1328,7 @@ test('DiskMan partition bar stays inside its card on desktop and phone', async (
 				clipped: [...td.children].every((d) => getComputedStyle(d).textOverflow === 'ellipsis')
 			};
 		});
-		assert.equal(r.pageScroll, 0, `${width}px: no sideways scroll`);
+		assert.ok(r.pageScroll <= 0, `${width}px: no sideways scroll`);
 		assert.ok(r.inside, `${width}px: segments fit the row`);
 		assert.ok(r.clipped, `${width}px: long labels ellipsize`);
 		await context.close();

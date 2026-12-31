@@ -767,10 +767,12 @@ td:last-child .cbi-tooltip-container:hover .cbi-tooltip:not(:empty),
 	text-shadow: none !important;
 }
 
-/* Reserve stable scrollbar gutter across short & tall pages while keeping anchor scrolls 18px below sticky toolbar */
+/* Reserve stable scrollbar gutter across logged-in shell pages while keeping anchor scrolls 18px below sticky toolbar */
 html {
-	scrollbar-gutter: stable;
 	scroll-padding-top: calc(var(--cb-toolbar-h, 52px) + 18px);
+}
+html:has(.cb-app) {
+	scrollbar-gutter: stable;
 }
 html:has(> body.cb-login),
 body.cb-login {
