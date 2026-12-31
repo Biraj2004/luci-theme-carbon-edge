@@ -119,6 +119,8 @@ install_files() {
 	say "Copying theme files ..."
 	mkdir -p "$ROOT/"
 	cp -a "$WORK/files/." "$ROOT/" || die "failed to copy theme files"
+	[ ! -f "$ROOT/usr/libexec/rpcd/luci.carbon_edge_update" ] || chmod 755 "$ROOT/usr/libexec/rpcd/luci.carbon_edge_update"
+	[ ! -f "$ROOT/etc/uci-defaults/30_luci-theme-carbon-edge" ] || chmod 755 "$ROOT/etc/uci-defaults/30_luci-theme-carbon-edge"
 }
 
 # Build a --repositories-file that declares any @tag referenced in /etc/apk/world

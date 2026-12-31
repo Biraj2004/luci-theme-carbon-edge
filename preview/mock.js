@@ -25,7 +25,7 @@
 
 	const url = (path) => 'index.html?' + new URLSearchParams({ lang: ZH ? 'zh-Hans' : 'en', page: path });
 	const defaults = { hostname: 'OpenWrt', ssid: 'Carbon-Home', channel: '6', encryption: 'psk2', enabled: true, guest: false };
-	const meta = { model: 'Carbon Edge AX6000 Demo', dist: 'OpenWrt 25.12-SNAPSHOT', themeVersion: '1.0.0-r18' };
+	const meta = { model: 'Carbon Edge AX6000 Demo', dist: 'OpenWrt 25.12.7', themeVersion: '1.0.0-r18' };
 	let settings = Object.assign({}, defaults);
 	try { Object.assign(settings, JSON.parse(sessionStorage.getItem('carbon.demo.settings') || '{}')); } catch (e) { /* storage may be blocked */ }
 
@@ -131,8 +131,8 @@
 		board: () => wait({
 			hostname: settings.hostname,
 			model: 'Carbon Edge AX6000 Demo',
-			kernel: '6.12.94',
-			release: { distribution: 'OpenWrt', version: '25.12-SNAPSHOT', description: 'OpenWrt 25.12-SNAPSHOT r32295+759-c25265953b' }
+			kernel: '6.12.122',
+			release: { distribution: 'OpenWrt', version: '25.12.7', description: 'OpenWrt 25.12.7 r33553-be3d18fc70' }
 		}),
 		info: () => wait({
 			uptime: 273600 + Math.round((Date.now() - t0) / 1000),

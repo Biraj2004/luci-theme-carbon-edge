@@ -29,7 +29,7 @@
 
 Most OpenWrt routers pack serious networking power behind a spreadsheet-era UI — or force you to choose between pretty simplified wrappers and full LuCI control. **Carbon Edge removes that trade-off:**
 
-- **Zero Settings Compromised (`100%` Native LuCI Parity):** Start in distraction-free **Simple** mode for everyday checks, or toggle **Pro** anytime to unlock every single native OpenWrt page (`41 / 41` live-verified routes, `109` sections, `411` form controls, `126` tables, `21` Save & Apply pages). Third-party plugins (`nftables` Firewall, `luci-app-nlbwmon` Bandwidth Monitor, `luci-app-pbr` Policy Routing, `WireGuard`, `Package Manager`) work at full fidelity.
+- **Zero Settings Compromised (`100%` Native LuCI Parity):** Start in distraction-free **Simple** mode for everyday checks, or toggle **Pro** anytime to unlock every single native OpenWrt page (**`43 / 43`** live-verified routes on OpenWrt `25.12.7`, **`168`** sections, **`215`** fields, **`438`** controls, **`123`** tables, **`22`** Save & Apply pages). Third-party plugins (`nftables` Firewall, `luci-app-nlbwmon` Bandwidth Monitor, `luci-app-pbr` Policy Routing, `luci-app-sqm` SQM QoS, `luci-app-attendedsysupgrade`, `WireGuard`, `Package Manager`) work at full fidelity.
 - **Designed Dark-First for Night & OLED Displays:** Ships with true **OLED Black (`#000`)** enabled by default, paired with Carbon's shipping **Light**, **Dark**, and **Auto** appearance switcher—retaining your choice smoothly across navigation.
 - **Built-In Privacy Protection Before You Share:** Tap **Privacy** in the toolbar to instantly blur WAN/LAN IPs, client MACs, VPN endpoints, and Wi-Fi SSIDs client-side before taking screenshots or asking for forum help.
 - **Effortless Speed & Anti-Misclick Safety:** Press `Ctrl+K` (or tap **Search**) for typo-tolerant fuzzy search across all pages and tools (even misspellings like `wireles` or `wirguard` find the right menu), plus `650 ms` **press-and-hold** confirmation on immediate red actions (`Log out`, Walk Test `Clear`) so an accidental tap never kicks you out.
@@ -76,7 +76,7 @@ Carbon Edge executes **zero background daemons** (`0%` idle router CPU overhead)
 
 | Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r18`) |
 |---|---|---|---|
-| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, etc.)** | Yes (`41/41`) | Yes | **Yes (`41/41` verified in `Pro` mode; `Simple` + Quick Search)** |
+| **100% Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, `SQM`, `Attended Sysupgrade`)** | Yes (`43/43`) | Yes | **Yes (`43/43` verified in `Pro` mode on `25.12.7`; `Simple` + Quick Search)** |
 | **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — runs alongside Bootstrap & Carbon** |
 | **Live SVG Network Topology, Multi-Sensor Thermal & DSA Ports** | No | Single temp (`+2` hidden) | **Yes — shows all sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`), dark Port headers & balanced mobile wrap** |
 | **Theme Appearance** | Light only | Light / Dark / Auto | **OLED Black enabled by default + Shipping Light / Dark / Auto toggle** |
@@ -145,7 +145,7 @@ Open [**Latest Release (`v1.0.0-r18`)**](https://github.com/Biraj2004/luci-theme
 
 | Your Router's OpenWrt Version | Recommended File to Download | Why This Method? |
 |---|---|---|
-| **OpenWrt `25.12-SNAPSHOT`** (such as `JioRouter AX6000 JIDU-6J01 / 6J11` without custom APK feeds) | **`carbon-edge-install.sh`** *(use `--files` mode)* | Snapshot builds use `apk` and lack a feed entry for LuCI dependency resolution; `--files` places theme assets cleanly without breaking package databases. |
+| **OpenWrt `25.12.7` / `25.12-SNAPSHOT`** (`JioRouter AX6000 JIDU-6J01 / 6J11`: `.apk` when feed/signing key is configured, or **`--files`** cleanly) | **`carbon-edge-install.sh`** *(uses `.apk` if `APK_SIGNING_KEY` is signed/available, otherwise safe `--files` copy)* | Installs theme assets cleanly without requiring external unsigned feed keys; preserves all existing settings and custom logos. |
 | **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-*.apk`** (`~265 KB`) or **`carbon-edge-install.sh`** | Registers cleanly as a native `apk` package (use `carbon-edge-apk.pem` if uploading via LuCI). |
 | **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_*_all.ipk`** (`~267 KB`) or **`carbon-edge-install.sh`** | Registers cleanly in `opkg` and supports online one-click updates in **Pro → System → Carbon Edge Settings**. |
 
@@ -163,7 +163,7 @@ Connect to your router (`ssh root@192.168.1.1`) and run:
   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
   sh /tmp/carbon-edge-install.sh
   ```
-- **On OpenWrt `25.12-SNAPSHOT` (e.g., `JIDU-6J01` / `JIDU-6J11`):**
+- **On OpenWrt `25.12-SNAPSHOT` or `25.12.7` without signed custom APK repos (`JIDU-6J01` / `JIDU-6J11`):**
   ```sh
   # --files copies theme files into isolated /luci-static/carbon-edge without requiring external feeds
   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
@@ -190,7 +190,7 @@ How your users upgrade depends on how they originally installed Carbon Edge — 
 1. **Installed via Native `.apk` / `.ipk` or Standard `carbon-edge-install.sh` (OpenWrt `23.05 / 24.10 / 25.x`):**
    - **1-Click In-Browser Upgrade (No SSH Needed):** Go to **Pro → System → Carbon Edge Settings**. The built-in updater checks GitHub Releases (with automatic GitHub Pages manifest fallback), verifies SHA-256 + byte size + `.apk` public key signature (`/usr/share/carbon-edge/keys/carbon-edge-apk.pem`), shows the `v1.0.0-r19` release notes, and upgrades cleanly with **Update to 1.0.0-r19**.
    - **Manual Alternative:** Upload the new `.ipk` / `.apk` in **System → Software → Upload Package...** or re-run `sh /tmp/carbon-edge-install.sh`.
-2. **Installed via `carbon-edge-install.sh --files` (OpenWrt `25.12-SNAPSHOT`, e.g., `JIDU-6J01 / JIDU-6J11`):**
+2. **Installed via `carbon-edge-install.sh --files` (`JIDU-6J01 / JIDU-6J11`):**
    - **What happens in the UI:** **Pro → System → Carbon Edge Settings** still notifies you that **`v1.0.0-r19`** is available and shows its changelog, while disabling the browser Install button (`manual_install`) because `apk`/`opkg` has no registered package entry in `--files` mode.
    - **How to upgrade (`10 seconds` via SSH):** Re-run the installer's `--files` command — it cleanly replaces theme files while keeping `/www/luci-static/carbon-edge/custom/` logos and `/etc/config/carbon_edge`:
      ```sh
@@ -198,7 +198,7 @@ How your users upgrade depends on how they originally installed Carbon Edge — 
      sh /tmp/carbon-edge-install.sh --files
      rm -rf /tmp/luci-modulecache /tmp/luci-indexcache* /tmp/carbon-edge-install.sh
      ```
-   - *(Upgrading a `--files` router to a stable OpenWrt release later? Running `sh /tmp/carbon-edge-install.sh` without `--files` automatically migrates it into a registered package and unlocks 1-click browser updates.)*
+   - *(Tip for OpenWrt OS Upgrades `25.12.7` → `25.12.8+`: Before running `System → Attended Sysupgrade` or `owut`, ensure custom directories such as `/opt/scripts` are listed in `/etc/sysupgrade.conf`; after flashing the new OpenWrt release, re-run the 3 lines above if needed to restore Carbon Edge UI files onto the new firmware while preserving all router & Carbon Edge configs.)*
 
 See [docs/online-update.md](docs/online-update.md) for mirror configuration and signature verification details.
 
@@ -239,10 +239,10 @@ See [SECURITY.md](SECURITY.md) for the complete auditable security & privacy bre
 ## Tested Hardware, Parity Audit & Legal Disclaimer
 
 - **Primary Hardware-Tested Router (`JioRouter AX6000` Series — `JIDU-6J01` / `JIDU 6401` & `JIDU-6J11`):**
-  - **Physically Tested on Hardware (`JIDU-6J01` / `JIDU 6401`):** MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running **OpenWrt `25.12-SNAPSHOT` (`r32295+759-c25265953b`) / Kernel `6.12.94` / LuCI `openwrt-25.12`**.
+  - **Physically Tested on Hardware (`JIDU-6J01` / `JIDU 6401`):** MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, 483 MiB usable RAM), running official **[OpenWrt `25.12.7`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7) (`r33553-be3d18fc70`) / Kernel `6.12.122` / LuCI `26.351.65177`** (`9.0 MiB / 108.9 MiB` `/overlay` used = **`9%`**, `95.1 MiB` free).
   - **Full `JIDU-6J01` (MediaTek) & `JIDU-6J11` (Qualcomm Snapdragon) Compatibility:** Aside from their internal SoC chipset (`MediaTek` vs `Qualcomm Snapdragon`), **`JIDU-6J01` and `JIDU-6J11` share an identical OpenWrt LuCI interface, DSA/network topology model, and web surface**, so both Geo/Jio AX6000 variants work seamlessly with Carbon Edge and its live UI preview.
-- **Full Stock LuCI Parity Scan (Read-Only):** Verified across **all `41 / 41` (`100%`)** satisfied LuCI menu leaf routes (`0` uncovered routes, `0` HTTP 404/broken views), spanning **`109` sections**, **`190` form fields**, **`411` interactive inputs/selects/dropdowns/textareas**, **`809` action buttons**, **`126` tables**, **`21` Save & Apply / Save / Reset action bars**, and **Edit modals** (**Wireless** `7` tabs / `148` controls, **Interfaces** `12` tabs / `94` controls, **Firewall Rule** `3` tabs / `163` controls).
-- **Responsive, Flicker & Layout Shift Viewports Verified:** **`360×800`**, **`390×844`**, **`768×1024`**, **`1024×768`**, **`1440×900`**, **`1920×1080`**, and **`2560×1440`** (`0` horizontal overflow on all `41 / 41` desktop & mobile routes, zero `Save & Apply` close flicker, and multi-sensor Temperature & tile baseline alignment).
+- **Full Stock LuCI Parity Scan (Read-Only):** Verified across **all `43 / 43` (`100%`)** satisfied LuCI menu leaf routes (`0` uncovered routes, `0` HTTP 404/broken views), spanning **`168` sections**, **`215` form fields**, **`438` interactive inputs/selects/dropdowns/textareas**, **`794` action buttons**, **`123` tables**, **`22` Save & Apply / Save / Reset action bars**, and **Edit modals** (**Wireless** `7` tabs / `153` controls, **Interfaces** `12` tabs / `93` controls, **Firewall Rule** `3` tabs / `163` controls).
+- **Responsive, Flicker & Layout Shift Viewports Verified:** **`360×800`**, **`390×844`**, **`768×1024`**, **`1024×768`**, **`1440×900`**, **`1920×1080`**, and **`2560×1440`** (`0` horizontal overflow on all `43 / 43` desktop & mobile routes, Overview CLS `0.0304`, zero `Save & Apply` close flicker, and multi-sensor Temperature & tile baseline alignment).
 - **Automated CI Targets:** Built and verified via GitHub Actions against OpenWrt `24.10.8` (`opkg`), `25.12.6` (`apk`), Linux `settings-backend` shell tests, `ucode` template checks, and headless Chromium Playwright tests.
 - **Legal Notice & Disclaimer for Other OpenWrt / LEDE Devices:** Compatible by design with OpenWrt `23.05 / 24.10 / 25.12` LuCI builds, **but non-Jio router models have not been physically device-tested by us**. All software and scripts in this repository are provided **"AS IS" under the [Apache License 2.0](LICENSE), without warranty or liability of any kind** (express or implied). Always take a router configuration backup (`sysupgrade -b`) before installing any theme or package and keep the instant rollback command (`uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci`) ready.
 
