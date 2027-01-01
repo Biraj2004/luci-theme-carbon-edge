@@ -118,6 +118,10 @@ msgstr "Добавить в «Система»"
 msgid "Added"
 msgstr "Добавлено"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "All"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "All custom device names cleared."
 msgstr "Все пользовательские имена устройств удалены."
@@ -426,6 +430,10 @@ msgid "Failed to save menu."
 msgstr "Не удалось сохранить меню."
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Filter devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Free"
 msgstr "Свободно"
 
@@ -545,6 +553,10 @@ msgstr "Недопустимая конфигурация простого ме�
 msgid "Invalid update request."
 msgstr "Неверный запрос на обновление."
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "IP address"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "IPK updates are downloaded over HTTPS and checked against the release SHA-256 and file size."
 msgstr "IPK-обновления скачиваются по HTTPS и сверяются с SHA-256 и размером, опубликованными для выпуска."
@@ -637,6 +649,10 @@ msgstr "Вверх"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Multi-WAN"
 msgstr "Мульти-WAN"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Name"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Name cannot contain control or invisible characters."
@@ -754,6 +770,10 @@ msgstr "Вкл."
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Online"
 msgstr "В сети"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Online first"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Open network"
@@ -926,6 +946,10 @@ msgid "Software"
 msgstr "Программы"
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Sort devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Speaker"
 msgstr "Колонка"
 
@@ -1013,6 +1037,10 @@ msgstr "Это устройство использует частный MAC-ад
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "This SVG contains scripts, event handlers, links or embedded documents and was rejected. Save it as a plain SVG or PNG."
 msgstr "Этот SVG содержит скрипты, обработчики событий, ссылки или встроенные документы и был отклонён. Сохраните его как простой SVG или PNG."
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Traffic"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Traffic interface"
@@ -1142,6 +1170,7 @@ msgstr "IPv6 в WAN"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Wired"
 msgstr "Проводные"

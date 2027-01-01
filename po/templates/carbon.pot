@@ -117,6 +117,10 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "All"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "All custom device names cleared."
 msgstr ""
@@ -425,6 +429,10 @@ msgid "Failed to save menu."
 msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Filter devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Free"
 msgstr ""
 
@@ -544,6 +552,10 @@ msgstr ""
 msgid "Invalid update request."
 msgstr ""
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "IP address"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "IPK updates are downloaded over HTTPS and checked against the release SHA-256 and file size."
 msgstr ""
@@ -635,6 +647,10 @@ msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Multi-WAN"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Name"
 msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
@@ -752,6 +768,10 @@ msgstr ""
 #: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Online"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Online first"
 msgstr ""
 
 #: htdocs/luci-static/carbon-edge/topology.js
@@ -925,6 +945,10 @@ msgid "Software"
 msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Sort devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Speaker"
 msgstr ""
 
@@ -1011,6 +1035,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "This SVG contains scripts, event handlers, links or embedded documents and was rejected. Save it as a plain SVG or PNG."
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Traffic"
 msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
@@ -1141,6 +1169,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Wired"
 msgstr ""

@@ -3157,3 +3157,104 @@ test('mwan3 overview cards and status views override late-loaded mwan3.css (#40)
 		}
 	}
 });
+
+test('r25: Discovered Devices direct filters/sort stay in sync with Topology and Associated Stations never clips across screens (src & min)', async () => {
+	/* 1. Direct filter pills + sort + bidirectional Topology sync on desktop & phone (both source and minified preview) */
+	for (const mount of ['src', 'min']) {
+		const pathBase = mount === 'src' ? '/src/preview/index.html?lang=en' : '/min/preview/index.html?lang=en';
+		const desk = await open(pathBase, { width: 1366, height: 800 });
+		try {
+			await dashboardReady(desk.page);
+			await desk.page.waitForSelector('.cb-clients-controls:not(.hidden) .cb-clients-pill');
+			const initialTotal = await desk.page.textContent('.cb-clients .cb-count');
+			assert.ok(Number(initialTotal) > 0, `${mount}: expected initial device count`);
+
+			// Filter directly via Online pill -> .cb-filter-bar stays hidden (no duplicate chip)
+			await desk.page.click('.cb-clients-pill[data-filter-key="active"]');
+			assert.equal(await desk.page.locator('.cb-clients .cb-filter-bar:not(.hidden)').count(), 0, `${mount}: direct pill omits duplicate filter chip`);
+			assert.match(await desk.page.textContent('.cb-clients .cb-count'), /\//);
+
+			// Filter directly via an SSID pill
+			const ssidPill = desk.page.locator('.cb-clients-pill[data-filter-key^="ssid:"]').first();
+			assert.equal(await ssidPill.count(), 1, `${mount}: auto-detected SSID pill rendered`);
+			await ssidPill.click();
+			assert.equal(await ssidPill.getAttribute('aria-pressed'), 'true');
+
+			// Click Topology SSID row -> shows .cb-filter-chip AND keeps matching direct pill active
+			await desk.page.click('.cb-topo-row >> nth=0');
+			await desk.page.waitForSelector('.cb-clients .cb-filter-bar:not(.hidden) .cb-filter-chip');
+			await desk.page.click('.cb-filter-chip');
+			assert.equal(await desk.page.textContent('.cb-clients .cb-count'), initialTotal);
+
+			// Sort by Name (A-Z) via Carbon listbox
+			await desk.page.click('.cb-clients-sort-sel');
+			await desk.page.click('[role="option"]:has-text("Name")');
+			const firstTwo = await desk.page.locator('.cb-clients .cb-list-title').allTextContents();
+			assert.ok(firstTwo.length >= 2, `${mount}: sorted device list still rendered`);
+			assert.deepEqual(desk.errors, []);
+		} finally { await desk.context.close(); }
+
+		const phone = await open(pathBase, { width: 390, height: 844 });
+		try {
+			await dashboardReady(phone.page);
+			await phone.page.waitForSelector('.cb-clients-controls:not(.hidden) .cb-clients-pill');
+			const mobileMetrics = await phone.page.evaluate(() => ({
+				docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+				clippedPills: Array.from(document.querySelectorAll('.cb-clients-pill')).filter((b) => b.getBoundingClientRect().right > window.innerWidth + 0.5).length
+			}));
+			assert.equal(mobileMetrics.docOverflow, false, `${mount} 390px: no horizontal overflow with device filter bar`);
+			assert.equal(mobileMetrics.clippedPills, 0, `${mount} 390px: all filter pills stay inside viewport`);
+			assert.deepEqual(phone.errors, []);
+		} finally { await phone.context.close(); }
+	}
+
+	/* 2. Associated Stations multi-line HOST / RX-TX parity and unclipped Disconnect across desktop, laptop, tablet, and phone */
+	for (const mount of ['src', 'min']) {
+		for (const width of [1440, 1366, 1280, 1100, 390]) {
+			const { page, context, errors } = await open('/src/preview/form.html', { width, height: 900 });
+			try {
+				await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+					<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
+					</head><body data-page="admin-network-wireless"><div class="cb-app"><aside class="cb-sidebar"></aside><main class="cb-main"><div class="cb-content"><div id="maincontent"><div id="view">
+					<div class="cbi-section"><h3>Associated Stations</h3><div>
+					<table id="wifi_assoclist_table" class="table assoclist">
+						<tr class="tr table-titles">
+							<th class="th">Network</th><th class="th">MAC address</th><th class="th">Host</th>
+							<th class="th">Signal / Noise</th><th class="th">RX Rate / TX Rate</th><th class="th"></th>
+						</tr>
+						<tr class="tr">
+							<td class="td" data-title="Network"><span class="ifacebadge">Access Point "BIRAJ HOME 2.4G" (phy0-ap0)</span></td>
+							<td class="td" data-title="MAC address">26:23:51:28:AC:59</td>
+							<td class="td" data-title="Host"><span class="cb-host"><span class="cb-avatar"></span><span class="cb-host-name"><span class="cb-host-alias">Router - Archer C64</span><span class="cb-host-orig">Galaxy-A55-5G.lan (192.168.0.3, fd06:2ffc:b495:0:4020:58fd:4c0b:1903)</span></span></span></td>
+							<td class="td" data-title="Signal / Noise"><span class="ifacebadge">-51/-92 dBm</span></td>
+							<td class="td" data-title="RX Rate / TX Rate"><span>458.8 Mbit/s, 40 MHz, HE-MCS 9, HE-NSS 2<br>573.5 Mbit/s, 40 MHz, HE-MCS 11, HE-NSS 2</span></td>
+							<td class="td" data-title=""><button type="button" class="btn cbi-button cbi-button-negative">Disconnect</button></td>
+						</tr>
+					</table>
+					</div></div></div></div></div></main></div></body></html>`, { waitUntil: 'load' });
+				const m = await page.evaluate(() => {
+					const tbl = document.getElementById('wifi_assoclist_table');
+					const tr = tbl.getBoundingClientRect();
+					const btn = tbl.querySelector('button');
+					const br = btn.getBoundingClientRect();
+					return {
+						docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+						btnClipped: br.right > tr.right - 0.5 || br.left < tr.left - 0.5,
+						rightGap: Math.round(tr.right - br.right),
+						hostW: Math.round(tbl.querySelectorAll('.tr.table-titles .th')[2].getBoundingClientRect().width),
+						btnH: Math.round(br.height)
+					};
+				});
+				const label = `${mount} ${width}px`;
+				assert.equal(m.docOverflow, false, `${label}: no page horizontal overflow`);
+				assert.equal(m.btnClipped, false, `${label}: Disconnect button never clips against table edge (rightGap=${m.rightGap})`);
+				if (width >= 761) {
+					assert.ok(m.rightGap >= 12, `${label}: Disconnect maintains clean right margin (got ${m.rightGap}px)`);
+					assert.ok(m.hostW >= 120, `${label}: Host column never collapses (got ${m.hostW}px)`);
+					assert.equal(m.btnH, 28, `${label}: Disconnect uses compact 28px action height`);
+				}
+				assert.deepEqual(errors, []);
+			} finally { await context.close(); }
+		}
+	}
+});

@@ -666,6 +666,13 @@ test('device rename adds Router icon, assoclist shows renamed host aliases, and 
 	assert.match(carbonSrc, /const LEASE_TABLES = \[[^\]]*'#wifi_assoclist_table',\s*'\.table\.assoclist'\]/);
 	assert.match(carbonSrc, /const isAssoc = table\.id === 'wifi_assoclist_table' \|\| table\.classList\.contains\('assoclist'\)/);
 	assert.match(edgeCss, /\.table\.assoclist\s*\{[\s\S]*table-layout:\s*fixed/);
+	assert.match(edgeCss, /\.table\.assoclist[\s\S]*min-width:\s*880px/);
 	assert.match(edgeCss, /\.table\.assoclist[\s\S]*min-height:\s*5\.8em/);
+	assert.match(edgeCss, /\.table\.assoclist[\s\S]*td:nth-child\(6\) :is\(\.btn, \.cbi-button\)[\s\S]*padding:\s*3px 11px/);
+	assert.match(carbonSrc, /isAssoc && !cell\.querySelector/);
+	assert.match(carbonSrc, /function buildClientFilterOptions\(list\)/);
+	assert.match(carbonSrc, /function sortClientRows\(rows\)/);
+	assert.doesNotMatch(edgeCss, /\.table \.cb-host-name,\s*\.table \.td \.ifacebadge/);
 	assert.match(builtCss, /\.table\.assoclist/);
+	assert.match(builtCss, /\.cb-clients-controls/);
 });

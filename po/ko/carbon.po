@@ -118,6 +118,10 @@ msgstr "시스템에 추가"
 msgid "Added"
 msgstr "추가됨"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "All"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "All custom device names cleared."
 msgstr "모든 사용자 지정 기기 이름이 삭제되었습니다."
@@ -426,6 +430,10 @@ msgid "Failed to save menu."
 msgstr "메뉴 저장에 실패했습니다."
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Filter devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Free"
 msgstr "여유"
 
@@ -545,6 +553,10 @@ msgstr "유효하지 않은 간편 메뉴 설정입니다."
 msgid "Invalid update request."
 msgstr "잘못된 업데이트 요청입니다."
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "IP address"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "IPK updates are downloaded over HTTPS and checked against the release SHA-256 and file size."
 msgstr "IPK 업데이트는 HTTPS로 다운로드하며 릴리스의 SHA-256과 파일 크기로 확인합니다."
@@ -637,6 +649,10 @@ msgstr "위로 이동"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Multi-WAN"
 msgstr "멀티 WAN"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Name"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Name cannot contain control or invisible characters."
@@ -754,6 +770,10 @@ msgstr "켜짐"
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Online"
 msgstr "온라인"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Online first"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Open network"
@@ -926,6 +946,10 @@ msgid "Software"
 msgstr "소프트웨어"
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Sort devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Speaker"
 msgstr "스피커"
 
@@ -1013,6 +1037,10 @@ msgstr "이 기기는 비공개 MAC 주소를 사용하고 있습니다. 이름�
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "This SVG contains scripts, event handlers, links or embedded documents and was rejected. Save it as a plain SVG or PNG."
 msgstr "이 SVG에는 스크립트, 이벤트 핸들러, 링크 또는 포함된 문서가 있어 거부되었습니다. 일반 SVG 또는 PNG로 저장하세요."
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Traffic"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Traffic interface"
@@ -1142,6 +1170,7 @@ msgstr "WAN IPv6"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Wired"
 msgstr "유선"

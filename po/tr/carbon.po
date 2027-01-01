@@ -118,6 +118,10 @@ msgstr "Sisteme ekle"
 msgid "Added"
 msgstr "Eklendi"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "All"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "All custom device names cleared."
 msgstr "Tüm özel cihaz adları temizlendi."
@@ -426,6 +430,10 @@ msgid "Failed to save menu."
 msgstr "Menü kaydedilemedi."
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Filter devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Free"
 msgstr "Boş"
 
@@ -545,6 +553,10 @@ msgstr "Geçersiz basit menü yapılandırması."
 msgid "Invalid update request."
 msgstr "Geçersiz güncelleme isteği."
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "IP address"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "IPK updates are downloaded over HTTPS and checked against the release SHA-256 and file size."
 msgstr "IPK güncellemeleri HTTPS ile indirilir ve sürümün SHA-256 değeri ile dosya boyutuna göre denetlenir."
@@ -637,6 +649,10 @@ msgstr "Yukarı taşı"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Multi-WAN"
 msgstr "Çoklu WAN"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Name"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Name cannot contain control or invisible characters."
@@ -754,6 +770,10 @@ msgstr "Açık"
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Online"
 msgstr "Çevrimiçi"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Online first"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Open network"
@@ -926,6 +946,10 @@ msgid "Software"
 msgstr "Yazılım"
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Sort devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Speaker"
 msgstr "Hoparlör"
 
@@ -1013,6 +1037,10 @@ msgstr "Bu cihaz özel MAC adresi kullanıyor. Adın bağlı kalması için ciha
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "This SVG contains scripts, event handlers, links or embedded documents and was rejected. Save it as a plain SVG or PNG."
 msgstr "Bu SVG betik, olay işleyicisi, bağlantı veya gömülü belge içerdiği için reddedildi. Düz SVG veya PNG olarak kaydedin."
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Traffic"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Traffic interface"
@@ -1142,6 +1170,7 @@ msgstr "WAN IPv6"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Wired"
 msgstr "Kablolu"

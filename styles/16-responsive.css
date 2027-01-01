@@ -136,6 +136,9 @@
 	/* source/lease text gets its own line so badges cannot crowd out the name */
 	.cb-clients .cb-device-source { display: block; }
 	.cb-clients .cb-list-aside { max-width: 55%; }
+	.cb-clients-controls { gap: 8px; }
+	.cb-clients-filters { flex-basis: 100%; }
+	.cb-clients-sort { margin-left: 0; }
 
 	#view > h2, .cbi-map > h2, h2[name="content"] { font-size: 24px; }
 

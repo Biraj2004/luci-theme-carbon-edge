@@ -4149,6 +4149,19 @@
 				origNodes.length ? h('span', { class: 'cb-host-orig' }, origNodes) : null
 			]);
 		}
+		else if (isAssoc && !cell.querySelector('a, button, input, select')) {
+			const split = rawText.match(/^(.+?)\s*(\([^)]+\))\s*$/);
+			if (split && split[1] !== '?' && split[1] !== '-') {
+				cell.innerHTML = '';
+				nameEl = h('span', { class: 'cb-host-name' }, [
+					h('span', { class: 'cb-host-alias', text: split[1].trim() }),
+					h('span', { class: 'cb-host-orig', text: split[2].trim() })
+				]);
+			}
+			else {
+				nameEl = h('span', { class: 'cb-host-name' }, [h('span', null, origNodes)]);
+			}
+		}
 		else {
 			nameEl = h('span', { class: 'cb-host-name' }, isAssoc ? [h('span', null, origNodes)] : origNodes);
 		}
@@ -4498,7 +4511,7 @@
 				allDevs: null, topoRates: new Map(), topoPrevDevs: null, topoRateGen: 0,
 				fdb: null, fdbCrowded: false, fdbSwitches: null, routes: null, gateways: null,
 				wiredMacs: null, wiredMacKey: '',
-				topoBackendRetryAt: 0, topoBackendGen: 0, topoBackendInFlight: false, clientFilter: null,
+				topoBackendRetryAt: 0, topoBackendGen: 0, topoBackendInFlight: false, clientFilter: null, clientSort: 'ip',
 				fetched: { ifs: false, devices: false, wireless: false, stations: false, info: false, conntrack: false, temps: false, cpu: false, topoBackend: false }
 			};
 			const deviceRates = new C.DeviceRates();
@@ -4685,7 +4698,7 @@
 				if (typeof C.TopologyPanel !== 'function') return;
 				const panel = new C.TopologyPanel({
 					urls: urls,
-					onFilter: (filter) => applyClientFilter(filter),
+					onFilter: (filter) => applyClientFilter(filter, true),
 					onNavigate: (key) => { if (urls[key]) window.location.assign(urls[key]); }
 				});
 				dash.appendChild(panel.el);
@@ -4803,16 +4816,38 @@
 				]);
 				filterChip.addEventListener('click', () => { st.clientFilter = null; st.showAll = false; paintClients(); });
 				const filterBar = h('div', { class: 'cb-filter-bar hidden' }, [filterChip]);
+				const filtersEl = h('div', { class: 'cb-clients-filters', role: 'group', 'aria-label': t('Filter devices') });
+				const sortSel = listbox({
+					options: [
+						{ value: 'ip', label: t('IP address') },
+						{ value: 'active', label: t('Online first') },
+						{ value: 'name', label: t('Name') }
+					],
+					value: st.clientSort || 'ip',
+					label: t('Sort devices'),
+					className: 'cb-clients-sort-sel',
+					onChange: (v) => {
+						st.clientSort = v || 'ip';
+						st.showAll = false;
+						paintClients();
+					}
+				});
+				const sortWrap = h('div', { class: 'cb-clients-sort' }, sortSel.el);
+				const controlsBar = h('div', { class: 'cb-clients-controls hidden' }, [filtersEl, sortWrap]);
 				const list = h('ul', { class: 'cb-list' });
 				const more = h('button', { type: 'button', class: 'cb-more hidden' });
 				const rateNote = h('p', { class: 'cb-device-rate-note hidden', title: t('Device speeds use existing traffic statistics. Only traffic observed by this router is included.') });
 				more.addEventListener('click', () => { st.showAll = !st.showAll; paintClients(); });
 				const el = h('div', { class: 'cb-card cb-clients span-12', 'data-panel-key': 'detail:clients' }, [
 					h('div', { class: 'cb-card-head' }, [h('h3', null, [deviceTitle(), count]), manage(urls.devices)]),
-					filterBar, rateNote, list, more
+					filterBar, controlsBar, rateNote, list, more
 				]);
 				dash.appendChild(el);
-				view.clients = { el: el, count: count, filterBar: filterBar, filterChip: filterChip, filterChipText: filterChipText, list: list, more: more, rateNote: rateNote, rateNodes: new Map() };
+				view.clients = {
+					el: el, count: count, filterBar: filterBar, filterChip: filterChip, filterChipText: filterChipText,
+					controlsBar: controlsBar, filtersEl: filtersEl, sortSel: sortSel, sortRateShown: false, filtersStructKey: '',
+					list: list, more: more, rateNote: rateNote, rateNodes: new Map()
+				};
 			}
 
 			function buildWireless() {
@@ -4857,35 +4892,157 @@
 				st.wiredMacs = macs ? new Set(macs) : null;
 				st.wiredMacKey = nextKey;
 				view.topology.render(model);
-				if (changed && st.clientFilter && st.clientFilter.type === 'wired') paintClients();
+				if (changed) paintClients();
 			}
 
+			const isClientOnline = (d) => !!(d && (d.active || d.wifi || d.gateway));
+			const sameSubnet4 = (ip, netIp, maskBits) => {
+				if (!ip || !netIp || !IP_ADDR.test(ip) || ip.indexOf(':') >= 0) return false;
+				const bits = Number(maskBits);
+				if (!Number.isInteger(bits) || bits <= 0 || bits > 32) return false;
+				const m = (0xffffffff << (32 - bits)) >>> 0;
+				return ((ipNum(ip) >>> 0) & m) === ((ipNum(netIp) >>> 0) & m);
+			};
 			function matchesClientFilter(d, f) {
 				if (!f) return true;
+				if (f.type === 'active') return isClientOnline(d);
 				if (f.type === 'ssid') return !!(f.ifname && d.wifi && d.wifiIfname === f.ifname);
 				if (f.type === 'radio') return !!(d.wifi && Array.isArray(f.ifnames) && f.ifnames.indexOf(d.wifiIfname) >= 0);
 				if (f.type === 'wired') {
 					if (d.wifi || d.gateway) return false;
-					return st.wiredMacs ? st.wiredMacs.has(String(d.macaddr || '').toLowerCase()) : true;
+					if (st.wiredMacs) return st.wiredMacs.has(String(d.macaddr || '').toLowerCase());
+					return !!(d.active || d.port != null);
 				}
 				if (f.type === 'port') return !!(f.port && !d.wifi && !d.gateway && d.port === f.port);
+				if (f.type === 'iface') return sameSubnet4(d.ipaddr, f.addr, f.mask);
 				return true;
 			}
+			function clientFilterKey(f) {
+				if (!f) return 'all';
+				if (f.type === 'active') return 'active';
+				if (f.type === 'ssid' && f.ifname) return 'ssid:' + f.ifname;
+				if (f.type === 'wired') return 'wired';
+				if (f.type === 'iface' && f.iface) return 'iface:' + f.iface;
+				return '';
+			}
+			function buildClientFilterOptions(list) {
+				const optsList = [
+					{ key: 'all', filter: null, label: t('All'), count: list.length },
+					{ key: 'active', filter: { type: 'active', label: t('Online') }, label: t('Online'), count: list.filter(isClientOnline).length, color: COLORS.green }
+				];
+				const summary = C.wirelessSummary(st.wireless, st.stations);
+				const apRows = (summary && Array.isArray(summary.rows) ? summary.rows : []).filter((r) => r.ifname);
+				const seenIf = new Set();
+				const ssidCount = Object.create(null);
+				apRows.forEach((r) => {
+					const nm = r.ssid || t('Hidden network');
+					ssidCount[nm] = (ssidCount[nm] || 0) + 1;
+				});
+				const bandCss = { '2g': COLORS.teal, '5g': COLORS.blue, '6g': COLORS.purple, '60g': COLORS.indigo };
+				apRows.forEach((r) => {
+					if (seenIf.has(r.ifname)) return;
+					seenIf.add(r.ifname);
+					const base = r.ssid || t('Hidden network');
+					const label = ssidCount[base] > 1 && r.band ? base + ' · ' + r.band : base;
+					const chipLabel = base + (r.band ? ' · ' + r.band : '');
+					const cnt = list.filter((d) => d.wifi && d.wifiIfname === r.ifname).length;
+					optsList.push({
+						key: 'ssid:' + r.ifname,
+						filter: { type: 'ssid', ifname: r.ifname, label: chipLabel },
+						label: label,
+						count: cnt,
+						color: bandCss[r.bandKey] || COLORS.blue
+					});
+				});
+				list.forEach((d) => {
+					if (!d.wifi || !d.wifiIfname || seenIf.has(d.wifiIfname)) return;
+					seenIf.add(d.wifiIfname);
+					const cnt = list.filter((x) => x.wifi && x.wifiIfname === d.wifiIfname).length;
+					optsList.push({
+						key: 'ssid:' + d.wifiIfname,
+						filter: { type: 'ssid', ifname: d.wifiIfname, label: d.wifiIfname },
+						label: d.wifiIfname,
+						count: cnt,
+						color: COLORS.blue
+					});
+				});
+				const wiredCount = list.filter((d) => matchesClientFilter(d, { type: 'wired' })).length;
+				const hasWiredNet = wiredCount > 0 || st.wiredMacs !== null;
+				if (hasWiredNet) {
+					optsList.push({
+						key: 'wired',
+						filter: { type: 'wired', label: t('Wired') },
+						label: t('Wired'),
+						count: wiredCount,
+						color: COLORS.indigo
+					});
+				}
+				if (Array.isArray(st.ifs)) {
+					st.ifs.forEach((i) => {
+						if (!i || !i.up || isLoopbackIface(i)) return;
+						const name = String(i.interface || '');
+						if (!name || name === 'lan' || /^wan\d*(?:_\d+)?$/i.test(name) || hasDefaultRoute(i)) return;
+						const v4 = (i['ipv4-address'] || [])[0];
+						if (!v4 || !v4.address || v4.mask == null) return;
+						const cnt = list.filter((d) => sameSubnet4(d.ipaddr, v4.address, v4.mask)).length;
+						if (cnt > 0 || /^br-/.test(i.l3_device || i.device || '')) {
+							optsList.push({
+								key: 'iface:' + name,
+								filter: { type: 'iface', iface: name, addr: v4.address, mask: v4.mask, label: name.toUpperCase() },
+								label: name.toUpperCase(),
+								count: cnt,
+								color: COLORS.teal
+							});
+						}
+					});
+				}
+				return optsList;
+			}
+			function sortClientRows(rows) {
+				const mode = st.clientSort || 'ip';
+				if (mode === 'ip') return rows;
+				const rates = st.rateData && st.rateData.rates ? st.rateData.rates : null;
+				return rows.slice().sort((a, b) => {
+					if (mode === 'active') {
+						const oa = isClientOnline(a) ? 1 : 0, ob = isClientOnline(b) ? 1 : 0;
+						if (oa !== ob) return ob - oa;
+						const wa = a.wifi ? 1 : 0, wb = b.wifi ? 1 : 0;
+						if (wa !== wb) return wb - wa;
+						if (wa && wb && a.wifi.signal != null && b.wifi.signal != null && a.wifi.signal !== b.wifi.signal)
+							return b.wifi.signal - a.wifi.signal;
+					}
+					else if (mode === 'name') {
+						const na = a.alias || a.hostname || a.macaddr || '';
+						const nb = b.alias || b.hostname || b.macaddr || '';
+						const cmp = na.localeCompare(nb, C.locale || undefined, { sensitivity: 'base' });
+						if (cmp !== 0) return cmp;
+					}
+					else if (mode === 'rate' && rates) {
+						const ra = rates.get(a.macaddr), rb = rates.get(b.macaddr);
+						const ta = ra ? (ra.down || 0) + (ra.up || 0) : -1;
+						const tb = rb ? (rb.down || 0) + (rb.up || 0) : -1;
+						if (ta !== tb) return tb - ta;
+					}
+					return (!a.ipaddr - !b.ipaddr) || (ipNum(a.ipaddr) - ipNum(b.ipaddr)) || a.macaddr.localeCompare(b.macaddr);
+				});
+			}
 
-			function applyClientFilter(filter) {
+			function applyClientFilter(filter, fromTopo) {
 				if (!view.clients) {
 					if (urls.devices) window.location.assign(urls.devices);
 					return;
 				}
-				st.clientFilter = filter || null;
+				st.clientFilter = filter ? Object.assign({ _fromTopo: !!fromTopo }, filter) : null;
 				st.showAll = false;
 				paintClients();
-				if (typeof view.clients.el.scrollIntoView === 'function')
-					view.clients.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-				if (!reducedMotion()) {
-					view.clients.el.classList.remove('cb-card-flash');
-					void view.clients.el.offsetWidth;
-					view.clients.el.classList.add('cb-card-flash');
+				if (fromTopo) {
+					if (typeof view.clients.el.scrollIntoView === 'function')
+						view.clients.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+					if (!reducedMotion()) {
+						view.clients.el.classList.remove('cb-card-flash');
+						void view.clients.el.offsetWidth;
+						view.clients.el.classList.add('cb-card-flash');
+					}
 				}
 			}
 
@@ -5014,18 +5171,69 @@
 				view.clients.list.innerHTML = '';
 				view.clients.rateNodes.clear();
 				const filter = st.clientFilter;
-				view.clients.filterBar.classList.toggle('hidden', !filter);
-				if (filter) {
+				view.clients.filterBar.classList.toggle('hidden', !(filter && filter._fromTopo));
+				if (filter && filter._fromTopo) {
 					view.clients.filterChipText.textContent = filter.label || '';
 					view.clients.filterChip.setAttribute('aria-label', filter.label ? t('Clear filter') + ': ' + filter.label : t('Clear filter'));
 				}
 				if (!list) {
 					view.clients.count.textContent = '';
+					view.clients.controlsBar.classList.add('hidden');
 					view.clients.list.appendChild(h('li', { class: 'cb-empty', text: t('Unavailable') }));
 					view.clients.more.classList.add('hidden');
 					return;
 				}
-				const filtered = filter ? list.filter((d) => matchesClientFilter(d, filter)) : list;
+				view.clients.controlsBar.classList.toggle('hidden', !list.length);
+				if (list.length) {
+					const filterOpts = buildClientFilterOptions(list);
+					const activeKey = clientFilterKey(filter);
+					const structKey = filterOpts.map((o) => o.key + ':' + o.label).join('|');
+					if (structKey !== view.clients.filtersStructKey) {
+						view.clients.filtersStructKey = structKey;
+						view.clients.filtersEl.innerHTML = '';
+						filterOpts.forEach((o) => {
+							const btn = h('button', {
+								type: 'button',
+								class: 'cb-clients-pill' + (o.key === activeKey ? ' is-active' : ''),
+								'data-filter-key': o.key,
+								'aria-pressed': o.key === activeKey ? 'true' : 'false'
+							}, [
+								o.color ? h('span', { class: 'cb-clients-pill-dot', style: '--c:' + o.color }) : null,
+								h('span', { class: 'cb-clients-pill-label', text: o.label }),
+								h('span', { class: 'cb-clients-pill-n', text: String(o.count) })
+							]);
+							btn.addEventListener('click', () => {
+								const next = (o.key === 'all' || clientFilterKey(st.clientFilter) === o.key) ? null : o.filter;
+								applyClientFilter(next, false);
+							});
+							view.clients.filtersEl.appendChild(btn);
+						});
+					}
+					else {
+						filterOpts.forEach((o) => {
+							const btn = Array.from(view.clients.filtersEl.children).find((b) => b.getAttribute('data-filter-key') === o.key);
+							if (!btn) return;
+							const on = o.key === activeKey;
+							btn.classList.toggle('is-active', on);
+							btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+							const nEl = btn.querySelector('.cb-clients-pill-n');
+							if (nEl) nEl.textContent = String(o.count);
+						});
+					}
+					const showRateSort = !!st.rateSeen;
+					if (showRateSort !== view.clients.sortRateShown) {
+						view.clients.sortRateShown = showRateSort;
+						const sortOpts = [
+							{ value: 'ip', label: t('IP address') },
+							{ value: 'active', label: t('Online first') },
+							{ value: 'name', label: t('Name') }
+						];
+						if (showRateSort) sortOpts.push({ value: 'rate', label: t('Traffic') });
+						else if (st.clientSort === 'rate') st.clientSort = 'ip';
+						view.clients.sortSel.setOptions(sortOpts, st.clientSort || 'ip');
+					}
+				}
+				const filtered = sortClientRows(filter ? list.filter((d) => matchesClientFilter(d, filter)) : list);
 				view.clients.count.textContent = filter ? filtered.length + ' / ' + list.length : String(list.length);
 				if (!list.length) {
 					view.clients.list.appendChild(h('li', { class: 'cb-empty', text: t('No devices yet') }));

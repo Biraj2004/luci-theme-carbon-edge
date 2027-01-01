@@ -923,7 +923,6 @@ select,
 		overflow-wrap: break-word;
 		word-break: normal;
 	}
-	.table .cb-host-name,
 	.table .td .ifacebadge,
 	.table .td.cbi-section-actions { white-space: nowrap; overflow-wrap: normal; }
 }
@@ -1114,7 +1113,7 @@ select,
 	}
 }
 
-/* Associated Stations (#wifi_assoclist_table / .table.assoclist): prevent horizontal & vertical layout shift when RX/TX rates or signals fluctuate, and render host avatars cleanly */
+/* Associated Stations (#wifi_assoclist_table / .table.assoclist): prevent horizontal & vertical layout shift when RX/TX rates or signals fluctuate, align headings/buttons cleanly, and prevent action-button clipping */
 .table.assoclist .cb-host {
 	display: flex;
 	align-items: center;
@@ -1124,15 +1123,21 @@ select,
 }
 .table.assoclist .cb-host-name {
 	white-space: normal;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
+	word-break: normal;
+}
+.table.assoclist .cb-host-orig {
+	font-size: 11px;
+	overflow-wrap: break-word;
 	word-break: normal;
 }
 .table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(4) .ifacebadge {
-	min-width: 102px;
-	justify-content: center;
+	min-width: 92px;
+	justify-content: flex-start;
 	font-variant-numeric: tabular-nums;
 }
 .table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) {
+	font-size: 12.5px;
 	font-variant-numeric: tabular-nums;
 }
 .table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) > span {
@@ -1140,17 +1145,44 @@ select,
 	min-height: 4.35em;
 	line-height: 1.45;
 }
+.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(6) {
+	text-align: right;
+	white-space: nowrap;
+}
+.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(6) :is(.btn, .cbi-button) {
+	min-height: 28px;
+	padding: 3px 11px;
+	font-size: 12.5px;
+}
 @media (min-width: 761px) {
 	.table.assoclist {
 		table-layout: fixed;
 		width: 100%;
+		min-width: 880px;
 	}
-	.table.assoclist .tr.table-titles > .th:nth-child(1) { width: 19%; }
-	.table.assoclist .tr.table-titles > .th:nth-child(2) { width: 142px; }
-	.table.assoclist .tr.table-titles > .th:nth-child(3) { width: auto; }
-	.table.assoclist .tr.table-titles > .th:nth-child(4) { width: 122px; }
-	.table.assoclist .tr.table-titles > .th:nth-child(5) { width: 25%; }
-	.table.assoclist .tr.table-titles > .th:nth-child(6) { width: 110px; }
+	.table.assoclist .tr.table-titles > .th,
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td {
+		padding: 11px 12px;
+	}
+	.table.assoclist .tr.table-titles > .th:first-child,
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:first-child {
+		padding-left: 16px;
+	}
+	.table.assoclist .tr.table-titles > .th:last-child,
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:last-child {
+		padding-right: 16px;
+	}
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(1) { width: 15%; }
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(2) { width: 142px; }
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(3) { width: auto; }
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(4) { width: 124px; }
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(5) { width: 25%; }
+	.table.assoclist:has(.tr.table-titles > .th:nth-child(6)) .tr.table-titles > .th:nth-child(6) { width: 114px; }
+	.table.assoclist:not(:has(.tr.table-titles > .th:nth-child(6))) .tr.table-titles > .th:nth-child(1) { width: 16%; }
+	.table.assoclist:not(:has(.tr.table-titles > .th:nth-child(6))) .tr.table-titles > .th:nth-child(2) { width: 142px; }
+	.table.assoclist:not(:has(.tr.table-titles > .th:nth-child(6))) .tr.table-titles > .th:nth-child(3) { width: auto; }
+	.table.assoclist:not(:has(.tr.table-titles > .th:nth-child(6))) .tr.table-titles > .th:nth-child(4) { width: 124px; }
+	.table.assoclist:not(:has(.tr.table-titles > .th:nth-child(6))) .tr.table-titles > .th:nth-child(5) { width: 28%; }
 	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) > span {
 		min-height: 5.8em;
 	}
@@ -1162,6 +1194,7 @@ select,
 	}
 	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(2) {
 		white-space: nowrap;
+		font-size: 12.5px;
 		font-variant-numeric: tabular-nums;
 	}
 }

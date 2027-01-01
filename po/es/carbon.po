@@ -118,6 +118,10 @@ msgstr "Añadir a Sistema"
 msgid "Added"
 msgstr "Añadido"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "All"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "All custom device names cleared."
 msgstr "Se borraron todos los nombres personalizados."
@@ -426,6 +430,10 @@ msgid "Failed to save menu."
 msgstr "No se pudo guardar el menú."
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Filter devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Free"
 msgstr "Libre"
 
@@ -545,6 +553,10 @@ msgstr "Configuración de menú simple no válida."
 msgid "Invalid update request."
 msgstr "Solicitud de actualización no válida."
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "IP address"
+msgstr ""
+
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "IPK updates are downloaded over HTTPS and checked against the release SHA-256 and file size."
 msgstr "Las actualizaciones IPK se descargan por HTTPS y se comprueban con el SHA-256 y el tamaño publicados de la versión."
@@ -637,6 +649,10 @@ msgstr "Subir"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Multi-WAN"
 msgstr "Multi-WAN"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Name"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Name cannot contain control or invisible characters."
@@ -754,6 +770,10 @@ msgstr "Activado"
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Online"
 msgstr "En línea"
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Online first"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Open network"
@@ -926,6 +946,10 @@ msgid "Software"
 msgstr "Software"
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Sort devices"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Speaker"
 msgstr "Altavoz"
 
@@ -1013,6 +1037,10 @@ msgstr "Este dispositivo usa una dirección MAC privada. Configura la dirección
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "This SVG contains scripts, event handlers, links or embedded documents and was rejected. Save it as a plain SVG or PNG."
 msgstr "Este SVG contiene scripts, controladores de eventos, enlaces o documentos incrustados y se ha rechazado. Guárdelo como SVG simple o PNG."
+
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Traffic"
+msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Traffic interface"
@@ -1142,6 +1170,7 @@ msgstr "IPv6 WAN"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
 #: htdocs/luci-static/carbon-edge/topology.js
 msgid "Wired"
 msgstr "Cableado"
