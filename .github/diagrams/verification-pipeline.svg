@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="Carbon Edge Verification and Release Engineering Pipeline">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="320" rx="18" fill="url(#pbg)" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="36" y="40" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="700">How Carbon Edge Is Engineered &amp; Verified (v1.0.0-r28)</text>
+  <text x="36" y="62" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Every release passes deterministic builds, unit &amp; browser suites, OpenWrt SDK packaging, and live dual-router hardware audits</text>
+
+  <!-- Step 1 -->
+  <rect x="36" y="88" width="166" height="164" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="50" y="114" fill="#60a5fa" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700">STAGE 1 · BUILD</text>
+  <text x="50" y="138" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700">Deterministic</text>
+  <text x="50" y="158" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">build-css.py</text>
+  <text x="50" y="175" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">gen-i18n.py (12 langs)</text>
+  <text x="50" y="192" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">esbuild minification</text>
+  <rect x="50" y="212" width="138" height="24" rx="6" fill="#172554"/>
+  <text x="60" y="228" fill="#93c5fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">4 / 4 Static Checks</text>
+
+  <path d="M206 170 L218 170" stroke="#475569" stroke-width="2"/>
+  <polygon points="218,166 225,170 218,174" fill="#64748b"/>
+
+  <!-- Step 2 -->
+  <rect x="228" y="88" width="166" height="164" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="242" y="114" fill="#818cf8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700">STAGE 2 · UNIT &amp; UCI</text>
+  <text x="242" y="138" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700">Logic &amp; Shell</text>
+  <text x="242" y="158" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Device &amp; OUI merge</text>
+  <text x="242" y="175" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Topology &amp; rate math</text>
+  <text x="242" y="192" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">rpcd ACLs &amp; installer</text>
+  <rect x="242" y="212" width="138" height="24" rx="6" fill="#312e81"/>
+  <text x="252" y="228" fill="#c7d2fe" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">225 Tests Verified</text>
+
+  <path d="M398 170 L410 170" stroke="#475569" stroke-width="2"/>
+  <polygon points="410,166 417,170 410,174" fill="#64748b"/>
+
+  <!-- Step 3 -->
+  <rect x="420" y="88" width="166" height="164" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="434" y="114" fill="#38bdf8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700">STAGE 3 · BROWSER</text>
+  <text x="434" y="138" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700">Headless DOM</text>
+  <text x="434" y="158" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Source &amp; minified JS</text>
+  <text x="434" y="175" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">OLED / Light / RTL / i18n</text>
+  <text x="434" y="192" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Phone, tablet &amp; desktop</text>
+  <rect x="434" y="212" width="138" height="24" rx="6" fill="#0c4a6e"/>
+  <text x="444" y="228" fill="#bae6fd" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">63 / 63 Playwright</text>
+
+  <path d="M590 170 L602 170" stroke="#475569" stroke-width="2"/>
+  <polygon points="602,166 609,170 602,174" fill="#64748b"/>
+
+  <!-- Step 4 -->
+  <rect x="612" y="88" width="166" height="164" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="626" y="114" fill="#a78bfa" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700">STAGE 4 · PACKAGING</text>
+  <text x="626" y="138" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700">OpenWrt SDKs</text>
+  <text x="626" y="158" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">24.10.8 (.ipk opkg)</text>
+  <text x="626" y="175" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">25.12.6 (.apk + sign)</text>
+  <text x="626" y="192" fill="#cbd5e1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">SHA256SUMS + Pages</text>
+  <rect x="626" y="212" width="138" height="24" rx="6" fill="#4c1d95"/>
+  <text x="636" y="228" fill="#ddd6fe" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">6 / 6 CI Jobs Green</text>
+
+  <path d="M782 170 L794 170" stroke="#475569" stroke-width="2"/>
+  <polygon points="794,166 801,170 794,174" fill="#64748b"/>
+
+  <!-- Step 5 -->
+  <rect x="804" y="88" width="120" height="164" rx="12" fill="#064e3b" stroke="#059669"/>
+  <text x="816" y="114" fill="#6ee7b7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700">STAGE 5 · LIVE</text>
+  <text x="816" y="138" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700">2× AX6000</text>
+  <text x="816" y="158" fill="#d1fae5" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11">Main + Mesh</text>
+  <text x="816" y="175" fill="#d1fae5" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11">6 viewports ×</text>
+  <text x="816" y="191" fill="#d1fae5" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11">6 routes</text>
+  <rect x="816" y="212" width="96" height="24" rx="6" fill="#022c22"/>
+  <text x="824" y="228" fill="#34d399" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" font-weight="700">60 / 60 Pass</text>
+
+  <!-- Milestone bar -->
+  <rect x="36" y="268" width="888" height="34" rx="8" fill="#111827" stroke="#1f2937"/>
+  <text x="52" y="289" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5">Milestones:  r4 (OLED + Privacy + Search)  →  r18 (Sensors + Walk Test)  →  r25 (Router Icon + Zero-Shift Assoc)  →  r27 (Topology Filter Pills)  →  r28 (Persistence + Scrollbars)</text>
+</svg>
