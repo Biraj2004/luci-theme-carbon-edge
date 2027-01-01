@@ -3368,6 +3368,25 @@ test('r26: Device names drawer renders icons & scrolls 25+ entries, Password rev
 
 			await page.click('#pw-btn');
 			assert.equal(await page.getAttribute('#pw-btn', 'aria-pressed'), 'false');
+
+			/* Dynamically inserted password field via MutationObserver must settle cleanly without an infinite mutation loop */
+			const dynStats = await page.evaluate(async () => {
+				let mutCount = 0;
+				const view = document.getElementById('view');
+				const obs = new MutationObserver(() => { mutCount++; });
+				obs.observe(view, { childList: true, subtree: true });
+				const row = document.createElement('div');
+				row.className = 'cbi-value';
+				row.innerHTML = '<div class="cbi-value-field"><div class="control-group"><input id="pw2" type="password" class="cbi-input-password"><button id="pw-btn2" class="cbi-button cbi-button-neutral" title="Reveal/hide password">∗</button></div></div>';
+				view.appendChild(row);
+				await new Promise(r => setTimeout(r, 150));
+				obs.disconnect();
+				const btn2 = document.getElementById('pw-btn2');
+				return { mutCount, hasObs: !!window.Carbon._edgeHoldObs, hasSvg: !!btn2.querySelector('svg'), state: btn2.dataset.cbPwState, html2: btn2.outerHTML };
+			});
+			assert.ok(dynStats.mutCount <= 4, `${mount}: dynamic password toggle does not loop MutationObserver (${JSON.stringify(dynStats)})`);
+			assert.equal(dynStats.hasSvg, true, `${mount}: missing svg (${JSON.stringify(dynStats)})`);
+			assert.equal(dynStats.state, '0');
 			assert.deepEqual(errors, []);
 		} finally { await context.close(); }
 	}

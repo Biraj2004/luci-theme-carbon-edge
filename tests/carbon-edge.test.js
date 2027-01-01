@@ -677,6 +677,7 @@ test('device rename adds Router icon, assoclist shows renamed host aliases, and 
 	assert.match(carbonSrc, /h\('div', \{ class: 'cb-sheet-text' \}/);
 	assert.match(edgeSrc, /function decoratePasswordToggles\(root\)/);
 	assert.match(edgeSrc, /function syncPasswordToggle\(btn, input\)/);
+	assert.match(edgeSrc, /cbPwState === nextState && hasSvg/);
 	assert.doesNotMatch(edgeCss, /\.table \.cb-host-name,\s*\.table \.td \.ifacebadge/);
 	assert.match(builtCss, /\.table\.assoclist/);
 	assert.match(builtCss, /\.cb-clients-controls/);

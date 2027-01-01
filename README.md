@@ -142,7 +142,7 @@ Whether you are new to OpenWrt or upgrading from official Carbon, follow these f
 
 ### Step 2 — Choose What to Download
 
-Open [**Latest Release (`v1.0.0-r26`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and match the file to your OpenWrt firmware:
+Open [**Latest Release (`v1.0.0-r27`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and match the file to your OpenWrt firmware:
 
 | Your Router's OpenWrt Version | Recommended File to Download | Why This Method? |
 |---|---|---|
@@ -184,15 +184,15 @@ Connect to your router (`ssh root@192.168.1.1`) and run:
 > [!IMPORTANT]
 > **Log out once and log back in** right after installing so OpenWrt applies the new `rpcd` permissions (`uci`, `iwinfo`, thermal sensors, `CarbonEdge` device names).
 
-### Step 4 — Upgrading to New Releases Later (e.g. `v1.0.0-r26` → `v1.0.0-r27+`)
+### Step 4 — Upgrading to New Releases Later (e.g. `v1.0.0-r27` → `v1.0.0-r28+`)
 
 How your users upgrade depends on how they originally installed Carbon Edge — **both paths preserve `/etc/config/carbon_edge`, custom device names, custom logos, menu customizations, OLED preference, and all router settings (`100%` untouched):**
 
 1. **Installed via Native `.apk` / `.ipk` or Standard `carbon-edge-install.sh` (OpenWrt `23.05 / 24.10 / 25.x`):**
-   - **1-Click In-Browser Upgrade (No SSH Needed):** Go to **Pro → System → Carbon Edge Settings**. The built-in updater checks GitHub Releases (with automatic GitHub Pages manifest fallback), verifies SHA-256 + byte size + `.apk` public key signature (`/usr/share/carbon-edge/keys/carbon-edge-apk.pem`), shows the `v1.0.0-r27` release notes, and upgrades cleanly with **Update to 1.0.0-r27**.
+   - **1-Click In-Browser Upgrade (No SSH Needed):** Go to **Pro → System → Carbon Edge Settings**. The built-in updater checks GitHub Releases (with automatic GitHub Pages manifest fallback), verifies SHA-256 + byte size + `.apk` public key signature (`/usr/share/carbon-edge/keys/carbon-edge-apk.pem`), shows the `v1.0.0-r28` release notes, and upgrades cleanly with **Update to 1.0.0-r28**.
    - **Manual Alternative:** Upload the new `.ipk` / `.apk` in **System → Software → Upload Package...** or re-run `sh /tmp/carbon-edge-install.sh`.
 2. **Installed via `carbon-edge-install.sh --files` (`JIDU-6J01 / JIDU-6J11`):**
-   - **What happens in the UI:** **Pro → System → Carbon Edge Settings** still notifies you that **`v1.0.0-r26`** is available and shows its changelog, while disabling the browser Install button (`manual_install`) because `apk`/`opkg` has no registered package entry in `--files` mode.
+   - **What happens in the UI:** **Pro → System → Carbon Edge Settings** still notifies you that **`v1.0.0-r27`** is available and shows its changelog, while disabling the browser Install button (`manual_install`) because `apk`/`opkg` has no registered package entry in `--files` mode.
    - **How to upgrade (`10 seconds` via SSH):** Re-run the installer's `--files` command — it cleanly replaces theme files while keeping `/www/luci-static/carbon-edge/custom/` logos and `/etc/config/carbon_edge`:
      ```sh
      curl -fsSL https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh -o /tmp/carbon-edge-install.sh
@@ -243,11 +243,11 @@ See [SECURITY.md](SECURITY.md) for the complete auditable security & privacy bre
   - **Physically Tested on Hardware (`JIDU-6J01` / `JIDU 6401`):** MediaTek Filogic 830 (`MT7986A` ARMv8 4-core, `483 MiB` usable RAM), running official **[OpenWrt `25.12.7`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7) (`r33553-be3d18fc70`) / Kernel `6.12.122` / LuCI `26.351.65177`** (`9.0 MiB / 108.9 MiB` `/overlay` used = **`9%`**, `95.1 MiB` free; [Official 25.12.7 Downloads](https://downloads.openwrt.org/releases/25.12.7/targets/mediatek/filogic/) · [Jio ToH](https://toh.openwrt.org/?view=normal&brand=jio)).
   - **Snapdragon `JIDU-6J11` (`6111 / 6411 / 6611 / 6711 / 6811 / 6911`) Support (`OpenWrt SNAPSHOT`):** The Qualcomm Snapdragon `IPQ9554` `JIDU-6J11` variants currently require **[Official OpenWrt `SNAPSHOT` (`qualcommbe/ipq95xx`)](https://downloads.openwrt.org/snapshots/targets/qualcommbe/ipq95xx/)** (merged in [PR #26498](https://github.com/openwrt/openwrt/pull/26498); not included in `25.12.7`). Because `SNAPSHOT` omits LuCI by default, pre-bundle `luci` + `luci-ssl` + `owut` via **[OpenWrt Firmware Selector (`SNAPSHOT`)](https://firmware-selector.openwrt.org/?version=SNAPSHOT&target=qualcommbe%2Fipq95xx&id=jiorouter_ax6000-jidu6111)** (choosing your exact SKU) or run `apk update && apk add luci luci-ssl`, and **never cross-flash `6J01` images onto `6J11`**. Once LuCI is running, Carbon Edge renders identically across both families (reading standard OpenWrt `ubus` / `hwmon` / `iwinfo` / `L.cbi` APIs with Qualcomm `ath11k`/`nss` and MediaTek `mt7915` sensor support).
 
-### Device-Specific Parity Audit: Default LuCI (`Bootstrap`) vs `Carbon Edge` (`v1.0.0-r26`)
+### Device-Specific Parity Audit: Default LuCI (`Bootstrap`) vs `Carbon Edge` (`v1.0.0-r27`)
 
 Carbon Edge never overrides core LuCI form engines (`L.cbi.Map`, `ui.Dropdown`, `uci.apply`) — it styles and organizes them cleanly. Re-audited across **every single active LuCI route** on `OpenWrt 25.12.7` (`192.168.1.1`):
 
-| Audit Dimension | Default LuCI (`Bootstrap`) | `Carbon Edge` (`v1.0.0-r26` `Pro` + `Simple`) | Parity Result |
+| Audit Dimension | Default LuCI (`Bootstrap`) | `Carbon Edge` (`v1.0.0-r27` `Pro` + `Simple`) | Parity Result |
 |---|---|---|---|
 | **Satisfied Native LuCI Leaf Routes** | `43` routes (`/admin/menu`) | **`43 / 43` accessible (`28` Pro sidebar links + `9` Simple links + `Ctrl+K` Search, `0` uncovered routes, `0` 404s)** | **`100%` Match** |
 | **Native Sections (`Overview` / Settings)** | Native `#view` CBI sections | **`166` rendered sections across all `43` routes (`0` hidden/dropped views)** | **`100%` Match** |

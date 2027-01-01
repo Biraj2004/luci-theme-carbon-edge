@@ -538,6 +538,10 @@
 	function syncPasswordToggle(btn, input) {
 		if (!btn || !input) return;
 		const revealed = String(input.type || '').toLowerCase() !== 'password';
+		const nextState = revealed ? '1' : '0';
+		const hasSvg = !!(btn.querySelector && btn.querySelector('svg'));
+		if (btn.dataset && btn.dataset.cbPwState === nextState && hasSvg) return;
+		if (btn.dataset) btn.dataset.cbPwState = nextState;
 		btn.innerHTML = ico(revealed ? 'eyeOff' : 'eye');
 		btn.classList.toggle('is-revealed', revealed);
 		btn.setAttribute('aria-pressed', revealed ? 'true' : 'false');
@@ -1475,7 +1479,9 @@
 		bindDestructiveHolds(document);
 		decoratePasswordToggles(document);
 		initTooltipViewportGuard();
-		if (typeof MutationObserver === 'function' && !C._edgeHoldObs && document.body) {
+		if (typeof MutationObserver === 'function' && document.body && C._edgeHoldObsTarget !== document.body) {
+			if (C._edgeHoldObs) C._edgeHoldObs.disconnect();
+			C._edgeHoldObsTarget = document.body;
 			C._edgeHoldObs = new MutationObserver(() => {
 				bindDestructiveHolds(document);
 				decoratePasswordToggles(document);
