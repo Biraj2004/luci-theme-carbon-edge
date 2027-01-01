@@ -827,6 +827,24 @@ body.cb-login {
 	text-overflow: clip;
 	line-height: 1.35;
 }
+.cbi-button.cb-pw-eye-btn,
+.btn.cb-pw-eye-btn {
+	width: 34px;
+	min-width: 34px;
+	padding: 0;
+	--btn-fg: var(--cb-text-2);
+}
+.cbi-button.cb-pw-eye-btn svg,
+.btn.cb-pw-eye-btn svg {
+	width: 16px;
+	height: 16px;
+	display: block;
+}
+.cbi-button.cb-pw-eye-btn.is-revealed,
+.btn.cb-pw-eye-btn.is-revealed {
+	--btn-bg: var(--cb-accent-t);
+	--btn-fg: var(--cb-accent);
+}
 select,
 .cbi-select select {
 	padding-right: 32px;

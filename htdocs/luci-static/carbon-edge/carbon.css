@@ -3973,6 +3973,10 @@ body.cb-dragging * {
 .cb-sheet-devices .cb-dev-mgr-row .cb-avatar .cb-logo { width: 15px; height: 15px; }
 .cb-sheet-devices .cb-sheet-name.is-auto { color: var(--cb-text-2); font-weight: 500; }
 .cb-sheet-devices .cb-sheet-actions [hidden] { display: none; }
+.cb-sheet-devices .cb-sheet-btn:hover:not(:disabled):not(.cb-sheet-rm) { --btn-ring: var(--cb-accent); --btn-fg: var(--cb-accent-strong); }
+.cb-sheet-devices .cb-sheet-body { scrollbar-width: thin; -ms-overflow-style: auto; }
+.cb-sheet-devices .cb-sheet-body::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+.cb-sheet-devices .cb-sheet-body::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--cb-border-strong); }
 @media (prefers-reduced-motion: reduce) {
 	.cb-dialog-scrim,
 	.cb-dev-dialog,
@@ -6328,6 +6332,24 @@ body.cb-login {
 	overflow: visible;
 	text-overflow: clip;
 	line-height: 1.35;
+}
+.cbi-button.cb-pw-eye-btn,
+.btn.cb-pw-eye-btn {
+	width: 34px;
+	min-width: 34px;
+	padding: 0;
+	--btn-fg: var(--cb-text-2);
+}
+.cbi-button.cb-pw-eye-btn svg,
+.btn.cb-pw-eye-btn svg {
+	width: 16px;
+	height: 16px;
+	display: block;
+}
+.cbi-button.cb-pw-eye-btn.is-revealed,
+.btn.cb-pw-eye-btn.is-revealed {
+	--btn-bg: var(--cb-accent-t);
+	--btn-fg: var(--cb-accent);
 }
 select,
 .cbi-select select {

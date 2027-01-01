@@ -3920,7 +3920,7 @@
 					else if (id.brand) subParts.push(id.brand.n);
 					subParts.push(item.mac.toUpperCase());
 					const editBtn = h('button', {
-						type: 'button', class: 'cb-sheet-btn',
+						type: 'button', class: 'cbi-button cbi-button-neutral cb-sheet-ico-btn cb-sheet-btn',
 						'aria-label': t('Edit device name') + ': ' + (item.name || item.mac.toUpperCase()),
 						title: t('Edit device name'),
 						html: icon('pencil')
@@ -3933,7 +3933,7 @@
 						paint();
 					});
 					const delBtn = h('button', {
-						type: 'button', class: 'cb-sheet-btn cb-sheet-rm',
+						type: 'button', class: 'cbi-button cbi-button-remove cb-sheet-ico-btn cb-sheet-btn cb-sheet-rm',
 						'aria-label': t('Remove') + ': ' + (item.name || item.mac.toUpperCase()),
 						title: t('Remove'),
 						html: icon('close')
@@ -3957,7 +3957,7 @@
 					});
 					return h('div', { class: 'cb-sheet-row cb-dev-mgr-row', 'data-mac': item.mac }, [
 						deviceAvatar({ hostname: '', alias: item.name, macaddr: item.mac }, id),
-						h('div', { class: 'cb-sheet-name-wrap' }, [
+						h('div', { class: 'cb-sheet-text' }, [
 							h('span', { class: 'cb-sheet-name' + (item.name ? '' : ' is-auto'), text: item.name || t('Automatic name') }),
 							h('span', { class: 'cb-sheet-sub cb-mono', text: subParts.join(' · ') })
 						]),

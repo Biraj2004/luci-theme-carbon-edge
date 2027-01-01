@@ -659,6 +659,7 @@ test('r23 centers mobile page action bars, formats Realtime Graphs 6-cell summar
 
 test('device rename adds Router icon, assoclist shows renamed host aliases, and assoclist prevents RX/TX layout shift', () => {
 	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const edgeSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/edge.js', 'utf8');
 	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
 	const builtCss = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.css', 'utf8');
 
@@ -672,7 +673,12 @@ test('device rename adds Router icon, assoclist shows renamed host aliases, and 
 	assert.match(carbonSrc, /isAssoc && !cell\.querySelector/);
 	assert.match(carbonSrc, /function buildClientFilterOptions\(list\)/);
 	assert.match(carbonSrc, /function sortClientRows\(rows\)/);
+	assert.match(carbonSrc, /cbi-button cbi-button-neutral cb-sheet-ico-btn cb-sheet-btn/);
+	assert.match(carbonSrc, /h\('div', \{ class: 'cb-sheet-text' \}/);
+	assert.match(edgeSrc, /function decoratePasswordToggles\(root\)/);
+	assert.match(edgeSrc, /function syncPasswordToggle\(btn, input\)/);
 	assert.doesNotMatch(edgeCss, /\.table \.cb-host-name,\s*\.table \.td \.ifacebadge/);
 	assert.match(builtCss, /\.table\.assoclist/);
 	assert.match(builtCss, /\.cb-clients-controls/);
+	assert.match(builtCss, /\.cb-pw-eye-btn/);
 });

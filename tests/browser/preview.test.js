@@ -3258,3 +3258,149 @@ test('r25: Discovered Devices direct filters/sort stay in sync with Topology and
 		}
 	}
 });
+
+test('r26: Device names drawer renders icons & scrolls 25+ entries, Password reveal swaps Eye/Crossed-Eye, and Standard/Full width hold parity (src & min)', async () => {
+	/* 1. Device names manager: visible 14px SVG buttons, stacked text, right-aligned controls, and 25-device scrolling on desktop + phone */
+	for (const width of [1200, 390]) {
+		const { page, context, errors } = await open('/src/preview/index.html?lang=en', { width, height: 844 });
+		try {
+			await dashboardReady(page);
+			await page.evaluate(async () => {
+				const map = {};
+				for (let i = 1; i <= 25; i++) {
+					const hex = i.toString(16).padStart(2, '0');
+					map[`02:11:22:33:44:${hex}`] = { name: `Lab Device ${String(i).padStart(2, '0')}`, type: i % 2 ? 'phone' : 'router' };
+				}
+				window.Carbon.deviceNames.configure(null);
+				window.Carbon.deviceNames.set(map, true);
+				window.Carbon.openDeviceNamesManager(null);
+			});
+			await page.waitForSelector('.cb-sheet.cb-sheet-devices.show');
+			await page.waitForFunction(() => document.querySelectorAll('.cb-sheet-devices .cb-dev-mgr-row').length === 25);
+
+			const metrics = await page.evaluate(() => {
+				const body = document.querySelector('.cb-sheet-devices .cb-sheet-body');
+				const row1 = document.querySelector('.cb-sheet-devices .cb-dev-mgr-row');
+				const editBtn = row1.querySelector('.cb-sheet-btn:not(.cb-sheet-rm)');
+				const delBtn = row1.querySelector('.cb-sheet-rm');
+				const editSvg = editBtn.querySelector('svg').getBoundingClientRect();
+				const delSvg = delBtn.querySelector('svg').getBoundingClientRect();
+				const rowRect = row1.getBoundingClientRect();
+				const ctrlRect = row1.querySelector('.cb-sheet-ctrl').getBoundingClientRect();
+				const textRect = row1.querySelector('.cb-sheet-text').getBoundingClientRect();
+				const beforeTop = body.scrollTop;
+				body.scrollTop = body.scrollHeight;
+				return {
+					count: document.querySelectorAll('.cb-sheet-devices .cb-dev-mgr-row').length,
+					scrollH: body.scrollHeight,
+					clientH: body.clientHeight,
+					scrolledTo: body.scrollTop,
+					beforeTop,
+					editW: Math.round(editBtn.getBoundingClientRect().width),
+					editSvgW: Math.round(editSvg.width),
+					delSvgW: Math.round(delSvg.width),
+					rightAlignedGap: Math.round(rowRect.right - ctrlRect.right),
+					textFlexW: Math.round(textRect.width)
+				};
+			});
+			assert.equal(metrics.count, 25);
+			assert.ok(metrics.scrollH > metrics.clientH + 100, `drawer body overflows vertically (${metrics.scrollH} > ${metrics.clientH})`);
+			assert.ok(metrics.scrolledTo > metrics.beforeTop + 50, `drawer body scrolls cleanly (${metrics.scrolledTo})`);
+			assert.ok(metrics.editW >= 28 && metrics.editSvgW >= 13 && metrics.delSvgW >= 13, `edit/delete SVGs visible (${JSON.stringify(metrics)})`);
+			assert.ok(metrics.rightAlignedGap <= 6, `action controls flush right (${metrics.rightAlignedGap}px)`);
+			assert.ok(metrics.textFlexW >= 120, `device text flexes to fill row (${metrics.textFlexW}px)`);
+			assert.deepEqual(errors, []);
+		} finally { await context.close(); }
+	}
+
+	/* 2. Password reveal "*" -> Eye (hidden) / Crossed-Eye (revealed) across static and dynamically added CBI controls */
+	for (const mount of ['src', 'min']) {
+		const { page, context, errors } = await open('/src/preview/form.html', { width: 1280, height: 800 });
+		try {
+			await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+				<link rel="stylesheet" href="/${mount}/htdocs/luci-static/carbon-edge/carbon.css">
+				<script src="/${mount}/htdocs/luci-static/carbon-edge/carbon.js"></script>
+				<script src="/${mount}/htdocs/luci-static/carbon-edge/edge.js"></script>
+				</head><body><div id="maincontent"><div id="view">
+				<div class="cbi-value"><div class="cbi-value-field"><div class="control-group">
+					<input id="pw1" type="password" class="cbi-input-password" value="secret">
+					<button id="pw-btn" class="cbi-button cbi-button-neutral" title="Reveal/hide password" aria-label="Reveal/hide password">∗</button>
+				</div></div></div>
+				</div></div>
+				<script>
+					document.getElementById('pw-btn').addEventListener('click', function () {
+						var i = document.getElementById('pw1');
+						i.type = i.type === 'password' ? 'text' : 'password';
+					});
+					Carbon._edgeInitShell();
+				</script></body></html>`, { waitUntil: 'load' });
+			const before = await page.evaluate(() => {
+				const b = document.getElementById('pw-btn');
+				const svg = b.querySelector('svg');
+				return {
+					txt: b.textContent.trim(),
+					hasCircle: !!b.querySelector('circle'),
+					hasSlash: !!b.querySelector('path[d="M3.5 3.5l17 17"]'),
+					pressed: b.getAttribute('aria-pressed'),
+					w: Math.round(svg.getBoundingClientRect().width)
+				};
+			});
+			assert.equal(before.txt, '');
+			assert.equal(before.hasCircle, true, `${mount}: shows open eye SVG when masked`);
+			assert.equal(before.hasSlash, false);
+			assert.equal(before.pressed, 'false');
+			assert.equal(before.w, 16);
+
+			await page.click('#pw-btn');
+			const afterReveal = await page.evaluate(() => {
+				const b = document.getElementById('pw-btn');
+				return {
+					type: document.getElementById('pw1').type,
+					hasSlash: !!b.querySelector('path[d="M3.5 3.5l17 17"]'),
+					pressed: b.getAttribute('aria-pressed'),
+					revealedCls: b.classList.contains('is-revealed')
+				};
+			});
+			assert.equal(afterReveal.type, 'text');
+			assert.equal(afterReveal.hasSlash, true, `${mount}: switches to crossed eye when password is visible`);
+			assert.equal(afterReveal.pressed, 'true');
+			assert.equal(afterReveal.revealedCls, true);
+
+			await page.click('#pw-btn');
+			assert.equal(await page.getAttribute('#pw-btn', 'aria-pressed'), 'false');
+			assert.deepEqual(errors, []);
+		} finally { await context.close(); }
+	}
+
+	/* 3. Standard (default) vs Full content width parity at 1920x1080 */
+	const wide = await open('/src/preview/index.html?lang=en', { width: 1920, height: 1080 });
+	try {
+		await dashboardReady(wide.page);
+		const stdMode = await wide.page.evaluate(() => ({
+			mode: window.Carbon.contentWidth.get(),
+			attr: document.documentElement.getAttribute('data-content-width'),
+			contentW: Math.round(document.querySelector('.cb-content').getBoundingClientRect().width),
+			overflow: document.documentElement.scrollWidth > window.innerWidth
+		}));
+		assert.equal(stdMode.mode, 'standard', 'content width defaults to standard');
+		assert.equal(stdMode.attr, null);
+		assert.equal(stdMode.overflow, false);
+
+		await wide.page.evaluate(() => { window.Carbon.contentWidth.set('full'); });
+		await wide.page.waitForTimeout(150);
+		await assertTopologyWiresConnected(wide.page, 'full width 1920px');
+		const fullMode = await wide.page.evaluate(() => ({
+			mode: window.Carbon.contentWidth.get(),
+			attr: document.documentElement.getAttribute('data-content-width'),
+			contentW: Math.round(document.querySelector('.cb-content').getBoundingClientRect().width),
+			overflow: document.documentElement.scrollWidth > window.innerWidth,
+			clientsCols: getComputedStyle(document.querySelector('.cb-clients .cb-list')).gridTemplateColumns.trim().split(/\s+/).length
+		}));
+		assert.equal(fullMode.mode, 'full');
+		assert.equal(fullMode.attr, 'full');
+		assert.ok(fullMode.contentW > stdMode.contentW + 100, `full width expands cleanly (${stdMode.contentW} -> ${fullMode.contentW})`);
+		assert.equal(fullMode.overflow, false, 'full width causes zero horizontal overflow');
+		assert.equal(fullMode.clientsCols, 2, 'full width keeps 2-column Discovered devices grid');
+		assert.deepEqual(wide.errors, []);
+	} finally { await wide.context.close(); }
+});

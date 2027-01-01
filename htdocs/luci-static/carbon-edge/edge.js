@@ -534,6 +534,46 @@
 		});
 	}
 
+	/* ---- Replace LuCI "*" password reveal buttons with clear Eye / Crossed-Eye icons ---- */
+	function syncPasswordToggle(btn, input) {
+		if (!btn || !input) return;
+		const revealed = String(input.type || '').toLowerCase() !== 'password';
+		btn.innerHTML = ico(revealed ? 'eyeOff' : 'eye');
+		btn.classList.toggle('is-revealed', revealed);
+		btn.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+		btn.setAttribute('title', revealed ? 'Hide password' : 'Reveal password');
+		btn.setAttribute('aria-label', revealed ? 'Hide password' : 'Reveal password');
+	}
+
+	function decoratePasswordToggles(root) {
+		const scope = root && root.querySelectorAll ? root : document;
+		if (!scope || typeof scope.querySelectorAll !== 'function') return;
+		scope.querySelectorAll('.control-group').forEach((grp) => {
+			const input = grp.querySelector('input.cbi-input-password, input[type="password"]');
+			if (!input) return;
+			const btn = Array.from(grp.querySelectorAll('button')).find((b) => {
+				if (b.dataset && b.dataset.cbPwEye) return true;
+				const txt = (b.textContent || '').trim();
+				const lbl = ((b.getAttribute('title') || '') + ' ' + (b.getAttribute('aria-label') || ''));
+				return /^[*∗•]$/.test(txt) || (/reveal|password/i.test(lbl) && !b.querySelector('svg'));
+			});
+			if (!btn) return;
+			if (!btn.dataset || !btn.dataset.cbPwEye) {
+				if (btn.dataset) btn.dataset.cbPwEye = '1';
+				btn.classList.add('cb-pw-eye-btn');
+				if (!btn.getAttribute('type')) btn.setAttribute('type', 'button');
+				btn.addEventListener('click', () => {
+					const sync = () => syncPasswordToggle(btn, input);
+					sync();
+					if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(sync);
+					else window.setTimeout(sync, 0);
+				});
+			}
+			syncPasswordToggle(btn, input);
+		});
+	}
+	C._edgeDecoratePasswordToggles = decoratePasswordToggles;
+
 	/* ---- Keep .cbi-tooltip popovers unclipped and strictly inside safe viewport bounds ---- */
 	function positionTooltipInViewport(container) {
 		if (!container || typeof window === 'undefined' || !container.querySelector) return;
@@ -1431,9 +1471,23 @@
 		setInterval(paintWg, 10000);
 	}
 
+	function bindDomEnhancements() {
+		bindDestructiveHolds(document);
+		decoratePasswordToggles(document);
+		initTooltipViewportGuard();
+		if (typeof MutationObserver === 'function' && !C._edgeHoldObs && document.body) {
+			C._edgeHoldObs = new MutationObserver(() => {
+				bindDestructiveHolds(document);
+				decoratePasswordToggles(document);
+			});
+			C._edgeHoldObs.observe(document.body, { childList: true, subtree: true });
+		}
+	}
+
 	/* ---- Lifecycle hooks called by carbon.js ---- */
 	C._edgeInitShell = function () {
 		applyPrivacy(getStore(PRIVACY_KEY, '0') === '1');
+		bindDomEnhancements();
 		const toolbar = document.querySelector('.cb-toolbar');
 		if (!toolbar || document.getElementById('cb-edge-tools')) return;
 
@@ -1513,13 +1567,6 @@
 			toolbar.insertBefore(box, appearance);
 		} else {
 			toolbar.appendChild(box);
-		}
-
-		bindDestructiveHolds(document);
-		initTooltipViewportGuard();
-		if (typeof MutationObserver === 'function' && !C._edgeHoldObs && document.body) {
-			C._edgeHoldObs = new MutationObserver(() => bindDestructiveHolds(document));
-			C._edgeHoldObs.observe(document.body, { childList: true, subtree: true });
 		}
 
 		if (!C._edgeKeyBound) {
