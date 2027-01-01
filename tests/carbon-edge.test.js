@@ -28,11 +28,12 @@ test('header.ut, footer.ut, and settings page include Carbon Edge identity and u
 	const view = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-edge.js', 'utf8');
 	const menu = fs.readFileSync('htdocs/luci-static/resources/menu-carbon-edge.js', 'utf8');
 	assert.match(hdr, /cb-login-badge">Carbon Edge<\/div>/);
+	assert.match(hdr, /class="cb-login-gh" href="https:\/\/github\.com\/Biraj2004\/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer"/);
 	assert.match(hdr, /edge\.js\?v=\{\{ carbon_version \}\}/);
-	assert.match(ftr, /Biraj2004\/luci-theme-carbon-edge/);
-	assert.match(ftr, /mrjoechen\/luci-theme-carbon/);
+	assert.match(ftr, /cb-foot-brand" href="https:\/\/github\.com\/Biraj2004\/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer"/);
+	assert.match(ftr, /cb-foot-upstream[\s\S]*mrjoechen\/luci-theme-carbon/);
 	assert.match(view, /cb-edge-fallback-style/);
-	assert.match(view, /Biraj2004\/luci-theme-carbon-edge/);
+	assert.match(view, /Biraj2004\/luci-theme-carbon-edge\/releases/);
 	assert.match(view, /mrjoechen\/luci-theme-carbon/);
 	assert.match(menu, /'require carbon-edge\.traffic as traffic';/);
 	assert.match(view, /'require carbon-edge\.markdown as markdown';/);
@@ -215,6 +216,7 @@ test('login footer renders cleanly on two lines across template, preview, and CS
 	assert.match(footerUt, /cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen/);
 	assert.match(footerUt, /cb-login-foot-line">\{\{ version\.distname \}\} \{\{ version\.distversion \}\}/);
 	assert.match(loginHtml, /cb-login-foot-line">Carbon Edge · Based on Carbon by mrjoechen/);
+	assert.match(loginHtml, /class="cb-login-gh" href="https:\/\/github\.com\/Biraj2004\/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer"/);
 	assert.match(loginHtml, /id="login-foot-dist"/);
 	assert.match(loginCss, /\.cb-login-foot-line\s*\{\s*display:\s*block;\s*\}/);
 	assert.doesNotMatch(edgeCss, /\.cb-hold-btn::after/);

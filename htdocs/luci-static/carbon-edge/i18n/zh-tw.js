@@ -105,7 +105,6 @@
 	"Game console": "遊戲主機",
 	"Gateway": "閘道",
 	"GbE PHY": "GbE PHY",
-	"GitHub (opens in a new tab)": "GitHub（在新分頁開啟）",
 	"Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades.": "依 MAC 位址為連線裝置設定自訂名稱與圖示。儲存在路由器設定中，不會修改 DHCP 靜態租約，升級主題或保留設定升級韌體後仍會保留。",
 	"Hidden network": "隱藏網路",
 	"Hide detailed status": "收合詳細狀態",

@@ -184,6 +184,10 @@ msgstr "Камера"
 msgid "Cancel"
 msgstr "Отмена"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Carbon Edge on GitHub (opens in a new tab)"
+msgstr ""
+
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""
@@ -453,10 +457,6 @@ msgstr "Шлюз"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "GbE PHY"
 msgstr "GbE PHY"
-
-#: htdocs/luci-static/carbon-edge/carbon.js
-msgid "GitHub (opens in a new tab)"
-msgstr "GitHub (откроется в новой вкладке)"
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
@@ -844,6 +844,10 @@ msgstr "Примечания к выпуску"
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Release notes will appear after checking."
 msgstr "Примечания к выпуску появятся после проверки."
+
+#: htdocs/luci-static/resources/view/system/carbon-edge.js
+msgid "Releases on GitHub"
+msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Reload page"

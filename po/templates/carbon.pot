@@ -183,6 +183,10 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Carbon Edge on GitHub (opens in a new tab)"
+msgstr ""
+
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""
@@ -451,10 +455,6 @@ msgstr ""
 
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "GbE PHY"
-msgstr ""
-
-#: htdocs/luci-static/carbon-edge/carbon.js
-msgid "GitHub (opens in a new tab)"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
@@ -842,6 +842,10 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Release notes will appear after checking."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/system/carbon-edge.js
+msgid "Releases on GitHub"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js

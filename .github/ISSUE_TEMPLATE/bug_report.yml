@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a visual, layout, or functional issue in Carbon Edge
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Carbon Edge Version
+      placeholder: "v1.0.0-r29"
+    validations:
+      required: true
+  - type: input
+    id: openwrt
+    attributes:
+      label: OpenWrt Firmware & Target
+      placeholder: "e.g., OpenWrt 25.12.7 / mediatek/filogic"
+    validations:
+      required: true
+  - type: input
+    id: router
+    attributes:
+      label: Router Model
+      placeholder: "e.g., JioRouter AX6000 JIDU-6J01"
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method
+      options:
+        - carbon-edge-install.sh (signed apk/opkg)
+        - carbon-edge-install.sh --files
+        - .apk / .ipk package upload
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened & Steps to Reproduce
+      placeholder: Describe the page, viewport/browser, and behavior. Use Privacy Mask before attaching router screenshots!
+    validations:
+      required: true

@@ -605,7 +605,13 @@ function updateSections(data) {
 				E('span', {}, [tr('Installed version'), ' ', installedText]),
 				E('span', {}, [tr('Latest stable version'), ' ', latestText])
 			]),
-			tip: securityText, status: stateText,
+			tip: securityText,
+			status: E('div', { 'class': 'cb-set-label-stack' }, [
+				stateText,
+				E('p', { 'class': 'cb-set-links cb-update-note cb-set-sub' }, [
+					external('https://github.com/Biraj2004/luci-theme-carbon-edge/releases', tr('Releases on GitHub'))
+				])
+			]),
 			control: actions([checkButton, updateButton, refresh]),
 			extra: [errorText]
 		}),
@@ -656,10 +662,15 @@ return view.extend({
 			title: 'Carbon Edge',
 			status: E('p', { 'class': 'cb-update-note cb-set-sub' }, [
 				'Enhanced English LuCI theme for OpenWrt · ',
-				external('https://github.com/Biraj2004/luci-theme-carbon-edge', 'Biraj2004/luci-theme-carbon-edge'),
-				' · Based on ',
-				external('https://github.com/mrjoechen/luci-theme-carbon', 'Carbon by mrjoechen'),
-				' (Apache-2.0).'
+				external('https://github.com/Biraj2004/luci-theme-carbon-edge', 'GitHub Repository'),
+				' · ',
+				external('https://github.com/Biraj2004/luci-theme-carbon-edge/releases', 'Releases'),
+				' ',
+				E('span', { 'class': 'cb-foot-upstream' }, [
+					'(based on ',
+					external('https://github.com/mrjoechen/luci-theme-carbon', 'Carbon by mrjoechen'),
+					', Apache-2.0)'
+				])
 			])
 		});
 		return E('div', { 'class': 'cbi-map cb-update' }, [

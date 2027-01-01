@@ -1,0 +1,32 @@
+name: Hardware Verification Report
+description: Share a test report confirming Carbon Edge compatibility on another router model
+labels: ["hardware-report"]
+body:
+  - type: input
+    id: router
+    attributes:
+      label: Router Model & SoC
+      placeholder: "e.g., JioRouter AX6000 JIDU-6J11 (IPQ9554) or GL.iNet MT6000"
+    validations:
+      required: true
+  - type: input
+    id: openwrt
+    attributes:
+      label: OpenWrt Release & Kernel
+      placeholder: "e.g., OpenWrt 25.12.7 / Kernel 6.12"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verified Checks
+      options:
+        - label: Installed cleanly (.apk / .ipk / --files) and loads Overview without errors
+        - label: Topology wires, Wi-Fi Associated Stations, and Discovered Devices work
+        - label: Thermal sensors & Wi-Fi Walk Test display cleanly
+        - label: Mobile (390px) & Desktop (1440px+) have zero horizontal overflow
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes or Quirks
+      placeholder: Mention any hardware-specific sensor naming, DSA/swconfig behavior, or plugins tested.

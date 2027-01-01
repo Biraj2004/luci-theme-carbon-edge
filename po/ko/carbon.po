@@ -184,6 +184,10 @@ msgstr "카메라"
 msgid "Cancel"
 msgstr "취소"
 
+#: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Carbon Edge on GitHub (opens in a new tab)"
+msgstr ""
+
 #: root/usr/share/luci/menu.d/luci-theme-carbon-edge.json
 msgid "Carbon Edge Settings"
 msgstr ""
@@ -453,10 +457,6 @@ msgstr "게이트웨이"
 #: htdocs/luci-static/carbon-edge/carbon.js
 msgid "GbE PHY"
 msgstr "GbE PHY"
-
-#: htdocs/luci-static/carbon-edge/carbon.js
-msgid "GitHub (opens in a new tab)"
-msgstr "GitHub(새 탭에서 열기)"
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
@@ -844,6 +844,10 @@ msgstr "릴리스 노트"
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Release notes will appear after checking."
 msgstr "확인 후 릴리스 노트가 표시됩니다."
+
+#: htdocs/luci-static/resources/view/system/carbon-edge.js
+msgid "Releases on GitHub"
+msgstr ""
 
 #: htdocs/luci-static/resources/view/system/carbon-edge.js
 msgid "Reload page"

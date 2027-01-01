@@ -7,7 +7,7 @@
   </defs>
 
   <rect width="960" height="320" rx="18" fill="url(#pbg)" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="36" y="40" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="700">How Carbon Edge Is Engineered &amp; Verified (v1.0.0-r28)</text>
+  <text x="36" y="40" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="700">How Carbon Edge Is Engineered &amp; Verified (v1.0.0-r29)</text>
   <text x="36" y="62" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Every release passes deterministic builds, unit &amp; browser suites, OpenWrt SDK packaging, and live dual-router hardware audits</text>
 
   <!-- Step 1 -->

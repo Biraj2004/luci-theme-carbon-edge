@@ -105,7 +105,6 @@
 	"Game console": "Spielkonsole",
 	"Gateway": "Gateway",
 	"GbE PHY": "GbE-PHY",
-	"GitHub (opens in a new tab)": "GitHub (öffnet in neuem Tab)",
 	"Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades.": "Weisen Sie verbundenen Geräten anhand ihrer MAC-Adresse eigene Namen und Symbole zu. Auf diesem Router gespeichert, ohne statische DHCP-Leases zu ändern; bleibt bei Theme- und Firmware-Upgrades erhalten.",
 	"Hidden network": "Verstecktes Netzwerk",
 	"Hide detailed status": "Detaillierten Status ausblenden",

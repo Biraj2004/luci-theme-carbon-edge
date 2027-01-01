@@ -1217,3 +1217,19 @@ select,
 		font-variant-numeric: tabular-nums;
 	}
 }
+.cb-foot-brand {
+	font-weight: 600;
+	color: var(--cb-text-2);
+}
+.cb-foot-upstream {
+	color: var(--cb-text-3);
+	opacity: .85;
+}
+.cb-set-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin-top: 4px;
+	font-size: 12.5px;
+}

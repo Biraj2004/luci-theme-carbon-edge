@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Interactive Live Demo
+    url: https://biraj2004.github.io/luci-theme-carbon-edge/
+    about: Test UI behavior against the live demo before reporting a theme bug.
+  - name: Upstream Carbon Repository
+    url: https://github.com/mrjoechen/luci-theme-carbon
+    about: Upstream Apache-2.0 theme project.

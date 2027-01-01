@@ -15,7 +15,7 @@
 [![Longevity](https://img.shields.io/badge/5--Year%20Stability-0%20Idle%20CPU%20%7C%200%20Flash%20Wear-10b981)](#5-year-unattended-longevity--zero-drain-audit)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
-[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release (`v1.0.0-r28`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**How We Built It**](#how-we-built--verified-carbon-edge-r1--r28) · [**Architecture**](#architecture--isolation-model) · [**Footprint**](#size-resource-costing--footprint) · [**Install & Rollback**](#download--step-by-step-installation-guide) · [**Security & Privacy**](SECURITY.md)
+[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release (`v1.0.0-r29`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Key Metrics**](#key-metrics--what-to-keep-in-mind) · [**How We Built It**](#how-we-built--verified-carbon-edge-r1--r29) · [**Architecture**](#architecture--isolation-model) · [**Install & Rollback**](#download--step-by-step-installation-guide) · [**Security & Privacy**](SECURITY.md)
 
 </div>
 
@@ -38,7 +38,7 @@ Stock OpenWrt gives you carrier-grade networking power inside a dated 2008 table
 
 ---
 
-## Visual Preview (`v1.0.0-r28`)
+## Visual Preview (`v1.0.0-r29`)
 
 | Carbon Edge OLED Black (Live `25.12.7`, Privacy Mask ON) | Carbon Edge Light (Live `25.12.7`, Privacy Mask ON) |
 |---|---|
@@ -54,9 +54,9 @@ Stock OpenWrt gives you carrier-grade networking power inside a dated 2008 table
 
 ---
 
-## How We Built & Verified Carbon Edge (`r1 → r28`)
+## How We Built & Verified Carbon Edge (`r1 → r29`)
 
-Carbon Edge was crafted through **28 iterative releases** verified both in headless CI and live against a real two-router OpenWrt AX6000 mesh (`192.168.0.1` primary gateway + `192.168.0.2` wireless backhaul node):
+Carbon Edge was crafted across **29 releases** into this stable baseline, verified both in headless CI and live against a real two-router OpenWrt AX6000 mesh (`192.168.0.1` primary gateway + `192.168.0.2` wireless backhaul node):
 
 <p align="center">
   <img src=".github/diagrams/verification-pipeline.svg" alt="Carbon Edge Verification and Release Engineering Pipeline" width="100%">
@@ -69,6 +69,7 @@ Carbon Edge was crafted through **28 iterative releases** verified both in headl
    - **`r19–r24`:** Clamped hover tooltips inside viewports, eliminated scrollbar layout shifts (`scrollbar-gutter: stable`), leveled multi-sensor dashboard tiles, added full-parity updater alert spacing & mirror helptips.
    - **`r25–r27`:** Added the missing **Router** icon (`12` device icon cards total), expanded vendor/OUI coverage (`62+` India & global brands), showed custom device aliases & icons inside Wi-Fi **Associated Stations**, eliminated polling rate layout shift (`0px`), kept `Disconnect` buttons cleanly aligned (`16px` right gap, `0` clipping across screens), wired bidirectional **Topology ↔ Discovered Devices** filter pills with clean multi-line wrapping, upgraded password reveal toggles to animated **Eye / Crossed-Eye** SVGs everywhere, and made the `Device names` drawer (`256`-entry cap) cleanly scrollable.
    - **`r28`:** Added permanent Device Sort persistence (`localStorage`: `carbon.clientSort` with async traffic-rate recovery), in-session Interface/SSID Filter persistence (`sessionStorage`: `carbon.clientFilter` with self-healing removal of extinct SSIDs), unified visible `thin` (`6px`) scrollbars across `Search`, drawers & `overflow-y: auto` page-action dropdowns, and cushioned **Associated Stations** signal badges (`min-width: 84px`).
+   - **`r29` (Final Baseline Milestone):** Enabled first-party persistent ECDSA P-256 **`.apk` signing (`APK_SIGNING_KEY`)** with updated `carbon-edge-apk.pem` (`SHA-256: 161cfcc1795cbd30fc8e9e80617ece32f5505e6a6e7a641635a8b885070733fa`) and `carbon-edge-empty.adb` for native OpenWrt 25.12 `apk` trust & 1-click browser updates, cross-platform Windows/Linux test portability, and community issue templates. Future `r30+` updates will focus strictly on targeted bug fixes and small polish improvements.
 
 ---
 
@@ -136,7 +137,7 @@ Audited directly across both `Carbon Edge` source code (`root/`, `htdocs/`, `uco
 
 ## Feature & Quality Matrix: Default LuCI vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r28`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r29`) |
 |---|---|---|---|
 | **Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, `SQM`, `Sysupgrade`)** | Yes (`43/43`) | Yes | **Yes (`43/43` verified in `Pro` mode on `25.12.7`; `Simple` + `Ctrl+K` Search)** |
 | **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — coexists side-by-side with `Bootstrap` & `Carbon`** |
@@ -148,6 +149,26 @@ Audited directly across both `Carbon Edge` source code (`root/`, `htdocs/`, `uco
 | **Password Field Reveal & Privacy Mask** | Text/plain star fallback | Basic inputs | **SVG Eye / Crossed-Eye toggles on all password inputs/modals (`0` `*` fallbacks) + 1-click Privacy Mask (`WAN/LAN IP`, `MAC`, `WireGuard`)** |
 | **Multi-Sensor Thermals, WireGuard & Walk Test** | Minimal | Single temp (`+2` hidden) | **All thermal sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`), WireGuard VPN standby card, & phone-first `iwinfo` Wi-Fi Walk Test** |
 | **Typo-Tolerant Search & Hold Confirm** | No | No | **Fuzzy `Ctrl+K` Search + `650ms` hold-to-confirm on `Log out` & `Clear`** |
+
+---
+
+## Key Metrics & What to Keep in Mind
+
+Whether you deploy Carbon Edge on one gateway or a multi-router home mesh, keep these engineering guardrails and design principles in mind:
+
+| Metric / Operational Principle | Observed Value (`JIDU-6J01`, OpenWrt `25.12.7`) | Why It Matters |
+| --- | --- | --- |
+| **Theme Idle CPU & Background Daemons** | **`0` daemons · `0.00` idle load** | All rendering runs inside your browser on demand; closing LuCI drops router CPU cost back to zero. |
+| **Flash Wear (`/overlay` Budget)** | **`< 0.8%`** of `108.9 MiB` flash (`0 B/s` idle writes) | `/etc/config/carbon_edge` (`< 1 KB`) writes only on explicit Save/Reset. Safe for **5+ years** of unattended operation. |
+| **Syslog & RAM Footprint** | **`0` continuous logs · `~350+ MB` free RAM** | Transient files live in `/tmp` (`tmpfs` RAM) with `nlbwmon` also writing to RAM (`/var -> tmp`). |
+| **UI Responsiveness & Visual Stability** | **`0px` overflow** across `390px–1920px+` | Associated Stations polls update in-place with `0px` table jitter; `Standard` & `Full` widths (`1480px`/`1617px`) stay consistent. |
+| **First-Party APK Trust Fingerprint** | `161cfcc1795cbd30fc8e9e80617ece32f5505e6a6e7a641635a8b885070733fa` | Lets OpenWrt `25.12` verify `.apk` updates natively in browser without `--allow-untrusted` (`docs/apk-install.md`). |
+| **Role-Based Mesh Packages** | Gateway (`pbr`, `wireguard`, `dnsmasq-full`) vs Node (`relayd`, `wpad-mesh-openssl`, `usteer`) | **Do not blindly clone every package between Gateway and Mesh/AP nodes** — `wpad-openssl` vs `wpad-mesh-openssl` and `dnsmasq-full` vs `dnsmasq` directly conflict. Keep shared tools/theme aligned and network roles separate. |
+
+### Key Principles to Understand Before Customizing
+- **Isolated Coexistence:** Stock `Bootstrap`, official `Carbon`, and `Carbon Edge` stay completely independent (`/luci-static/carbon-edge/`). You can test or roll back in one UCI command without touching firewall, Wi-Fi, or VPN settings.
+- **Privacy Mask Before Sharing:** Always click **Privacy** (`Masked`) before screenshotting Topology, Overview, or Discovery cards so WAN IPs, MACs, and WireGuard endpoints stay blurred locally.
+- **Log Out Once After First Package Install:** Always sign out and back in once after a new install so OpenWrt `rpcd` reloads ACL grants cleanly.
 
 ---
 
@@ -167,13 +188,14 @@ Nothing touches or overwrites your network, firewall, Wi-Fi, or VPN settings.
 
 ### Step 2 — Choose What to Download
 
-Open [**Latest Release (`v1.0.0-r28`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and pick the installer or package for your OpenWrt version:
+Open [**Latest Release (`v1.0.0-r29`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and pick the installer or package for your OpenWrt version:
 
 | Your Router's OpenWrt Version | Recommended Asset | Notes |
 |---|---|---|
-| **OpenWrt `25.12.x` / `SNAPSHOT`** (`JioRouter AX6000 JIDU-6J01 / 6J11` without custom signed APK repos) | **`carbon-edge-install.sh`** (`--files`) | Copies files cleanly into `/luci-static/carbon-edge` while preserving configs and logos. |
-| **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-1.0.0-r28.apk`** (`272.1 KiB`) or **`carbon-edge-install.sh`** | Native `apk` package with public signing key `carbon-edge-apk.pem`. |
-| **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_1.0.0-r28_all.ipk`** (`275.0 KiB`) or **`carbon-edge-install.sh`** | Native `opkg` package supporting 1-click upgrades in **Pro → System → Carbon Edge Settings**. |
+| **Any OpenWrt `23.05 / 24.10 / 25.x`** (Signed `.apk` + `.ipk`) | **`carbon-edge-install.sh`** | Automatically embeds the signed `.apk` (and empty index for tagged `/etc/apk/world` feeds) on OpenWrt 25.x or `.ipk` on 23.05/24.10 — enables native 1-click UI updates. Add `--trust-key` to trust `carbon-edge-apk.pem` for LuCI package uploads. |
+| **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-1.0.0-r29.apk`** (`~272 KiB`) | Signed `.apk` package verified with `carbon-edge-apk.pem` (`161cfcc1795...`). |
+| **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_1.0.0-r29_all.ipk`** (`~275 KiB`) | Native `opkg` package supporting 1-click upgrades in **Pro → System → Carbon Edge Settings**. |
+| **Read-only / Custom-ROM Fallback** | **`carbon-edge-install.sh --files`** | Copies files directly into `/luci-static/carbon-edge` without registering a package. |
 
 > **Optional Integrity Check:** Download `SHA256SUMS` alongside any file and run `sha256sum -c SHA256SUMS --ignore-missing` before installing.
 
@@ -183,12 +205,12 @@ Open [**Latest Release (`v1.0.0-r28`)**](https://github.com/Biraj2004/luci-theme
 
 Connect to your router (`ssh root@192.168.1.1`) and run:
 
-- **On Stable OpenWrt (`23.05 / 24.10 / 25.x`):**
+- **On Any OpenWrt (`23.05 / 24.10 / 25.x`, Recommended — Signed `.apk`/`.ipk`):**
   ```sh
   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
-  sh /tmp/carbon-edge-install.sh
+  sh /tmp/carbon-edge-install.sh --trust-key
   ```
-- **On OpenWrt `25.12` / `SNAPSHOT` without signed custom APK repos (`JIDU-6J01 / JIDU-6J11`):**
+- **Force File-Copy Mode (When no package manager / feed is desired):**
   ```sh
   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
   sh /tmp/carbon-edge-install.sh --files
@@ -234,7 +256,7 @@ See [docs/online-update.md](docs/online-update.md) and [docs/releases/install.md
 - **Physically Verified Dual-Router Mesh (`JioRouter AX6000 JIDU-6J01` Primary + Wireless Mesh Node 2):** MediaTek Filogic 830 (`MT7986A`, `484 MiB` usable RAM) running official **[OpenWrt `25.12.7`](https://github.com/openwrt/openwrt/releases/tag/v25.12.7) (`r33553-be3d18fc70` / Kernel `6.12.122` / LuCI `26.351.65177`)**.
 - **Snapdragon `JIDU-6J11` (`6111 / 6411 / 6611 / 6711 / 6811 / 6911`):** Supported on **[OpenWrt `SNAPSHOT` (`qualcommbe/ipq95xx`)](https://downloads.openwrt.org/snapshots/targets/qualcommbe/ipq95xx/)** ([PR #26498](https://github.com/openwrt/openwrt/pull/26498)); pre-bundle `luci`, `luci-ssl`, and `owut` via Firmware Selector and never cross-flash `6J01` images onto `6J11`.
 
-### Verified Test & Live Audit Scorecard (`v1.0.0-r28`)
+### Verified Test & Live Audit Scorecard (`v1.0.0-r28` Hardware Baseline → `v1.0.0-r29` Signed Release)
 
 | Verification Gate | Exact Scope | Result |
 |---|---|---|

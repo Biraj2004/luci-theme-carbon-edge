@@ -13,6 +13,12 @@ The steps below apply to manual APK uploads through LuCI.
 
 ## One-Time SSH Public Key Import (Older LuCI Builds)
 
+Expected public key SHA-256 (`keys/carbon-edge-apk.pem`):
+
+```text
+161cfcc1795cbd30fc8e9e80617ece32f5505e6a6e7a641635a8b885070733fa
+```
+
 If your firmware lacks a **Repo Public Keys** view, verify the key's SHA-256 over SSH before adding it to `/etc/apk/keys`:
 
 ```sh

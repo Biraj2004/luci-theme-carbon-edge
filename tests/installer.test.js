@@ -14,6 +14,12 @@ const VERSION = fs.readFileSync(path.join(REPO, 'root/usr/share/carbon-edge/vers
 let tmp, installer, plainInstaller;
 
 const STUBS = path.join(__dirname, 'installer-stubs');   // stub apk / opkg / uci
+const SH_EXE = process.env.CARBON_TEST_SH || (process.platform === 'win32'
+	? ['C:\\Program Files\\Git\\usr\\bin\\sh.exe', 'C:\\Program Files\\Git\\bin\\sh.exe'].find((p) => fs.existsSync(p)) || 'sh'
+	: 'sh');
+const SYS_BIN = process.platform === 'win32'
+	? path.dirname(SH_EXE) + path.delimiter + path.dirname(process.execPath) + path.delimiter + (process.env.SystemRoot || 'C:\\Windows') + '\\System32'
+	: '/usr/bin:/bin';
 
 test.before(() => {
 	tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'carbon-installer-'));
@@ -21,8 +27,8 @@ test.before(() => {
 	const fakeIndex = path.join(tmp, 'carbon-edge-empty.adb');
 	fs.writeFileSync(fakeApk, 'signed apk stand-in');
 	fs.writeFileSync(fakeIndex, 'signed empty index stand-in');
-	execFileSync('sh', [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'full'), '--apk', fakeApk, '--index', fakeIndex], { stdio: 'pipe' });
-	execFileSync('sh', [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'plain')], { stdio: 'pipe' });
+	execFileSync(SH_EXE, [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'full'), '--apk', fakeApk, '--index', fakeIndex], { stdio: 'pipe', env: { ...process.env, PATH: SYS_BIN + path.delimiter + (process.env.PATH || '') } });
+	execFileSync(SH_EXE, [path.join(REPO, 'scripts/build-installer.sh'), path.join(tmp, 'plain')], { stdio: 'pipe', env: { ...process.env, PATH: SYS_BIN + path.delimiter + (process.env.PATH || '') } });
 	installer = path.join(tmp, 'full', 'carbon-edge-install.sh');
 	plainInstaller = path.join(tmp, 'plain', 'carbon-edge-install.sh');
 	for (const [name, tools] of Object.entries({ apk: ['apk', 'uci'], opkg: ['opkg', 'uci'], none: ['uci'] })) {
@@ -46,9 +52,9 @@ function router(manager, { installed = {} } = {}) {
 	fs.writeFileSync(path.join(state, 'log'), '');
 	for (const [name, version] of Object.entries(installed)) fs.writeFileSync(path.join(state, 'pkgs', name), version);
 	const run = (args = [], env = {}, file = installer) => {
-		const r = spawnSync('sh', [file, ...args], {
+		const r = spawnSync(SH_EXE, [file, ...args], {
 			encoding: 'utf8',
-			env: { PATH: path.join(tmp, 'bin-' + manager) + ':/usr/bin:/bin', CARBON_ROOT: root, STATE: state, ...env }
+			env: { PATH: path.join(tmp, 'bin-' + manager) + path.delimiter + SYS_BIN, CARBON_ROOT: root, STATE: state, ...env }
 		});
 		return { code: r.status, out: r.stdout + r.stderr };
 	};

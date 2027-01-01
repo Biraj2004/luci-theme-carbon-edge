@@ -1178,7 +1178,7 @@
 			toolbar.appendChild(h('a', {
 				class: 'cb-github', href: 'https://github.com/Biraj2004/luci-theme-carbon-edge',
 				target: '_blank', rel: 'noopener noreferrer',
-				title: t('GitHub (opens in a new tab)'), 'aria-label': t('GitHub (opens in a new tab)'),
+				title: t('Carbon Edge on GitHub (opens in a new tab)'), 'aria-label': t('Carbon Edge on GitHub (opens in a new tab)'),
 				html: icon('github')
 			}));
 		}
