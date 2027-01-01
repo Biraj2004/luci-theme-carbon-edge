@@ -3423,3 +3423,57 @@ test('r26: Device names drawer renders icons & scrolls 25+ entries, Password rev
 		assert.deepEqual(wide.errors, []);
 	} finally { await wide.context.close(); }
 });
+
+test('r28: Device sort persists via localStorage, interface filter persists in-session & prunes extinct interfaces, and 8+ filter pills wrap cleanly (src & min)', async () => {
+	for (const mount of ['src', 'min']) {
+		const url = mount === 'src' ? '/src/preview/index.html?lang=en' : '/min/preview/index.html?lang=en';
+		const { page, context, errors } = await open(url, { width: 1366, height: 800 });
+		try {
+			await dashboardReady(page);
+			await page.waitForSelector('.cb-clients-controls:not(.hidden) .cb-clients-pill');
+
+			// 1. Select 'Name' sort + 'Online' filter -> reload page (same tab session) -> both survive
+			await page.click('.cb-clients-sort-sel');
+			await page.click('[role="option"]:has-text("Name")');
+			await page.click('.cb-clients-pill[data-filter-key="active"]');
+			assert.equal(await page.evaluate(() => localStorage.getItem('carbon.clientSort')), 'name');
+			assert.match(await page.evaluate(() => sessionStorage.getItem('carbon.clientFilter') || ''), /"type":"active"/);
+
+			await page.reload({ waitUntil: 'load' });
+			await dashboardReady(page);
+			assert.equal(await page.textContent('.cb-clients-sort-sel .cb-lb-text'), 'Name', `${mount}: sort order persisted across reload`);
+			assert.equal(await page.locator('.cb-clients-pill[data-filter-key="active"]').getAttribute('aria-pressed'), 'true', `${mount}: active filter preserved in session`);
+			assert.equal(await page.locator('.cb-clients .cb-filter-bar:not(.hidden)').count(), 0, `${mount}: restored direct filter does not show duplicate topo chip`);
+
+			// 2. Extinct SSID/interface filter in sessionStorage auto-resets cleanly to 'All'
+			await page.evaluate(() => {
+				sessionStorage.setItem('carbon.clientFilter', JSON.stringify({ type: 'ssid', ifname: 'phy99-deleted', label: 'GhostNet' }));
+			});
+			await page.reload({ waitUntil: 'load' });
+			await dashboardReady(page);
+			assert.equal(await page.locator('.cb-clients-pill[data-filter-key="all"]').getAttribute('aria-pressed'), 'true', `${mount}: extinct SSID falls back cleanly to All`);
+			assert.equal(await page.evaluate(() => sessionStorage.getItem('carbon.clientFilter')), null, `${mount}: stale session filter removed`);
+
+			// 3. Inject 6 extra synthetic filter pills to verify multi-row wrapping & scrollbar visibility on sheets/cmd list
+			const wrapMetrics = await page.evaluate(() => {
+				const filters = document.querySelector('.cb-clients-filters');
+				for (let i = 1; i <= 6; i++) {
+					const b = document.createElement('button');
+					b.type = 'button';
+					b.className = 'cb-clients-pill';
+					b.innerHTML = `<span class="cb-clients-pill-dot"></span><span class="cb-clients-pill-label">VLAN_${i}_GUEST</span><span class="cb-clients-pill-n">0</span>`;
+					filters.appendChild(b);
+				}
+				const cardRect = document.querySelector('.cb-clients').getBoundingClientRect();
+				const pillRects = [...filters.querySelectorAll('.cb-clients-pill')].map(p => p.getBoundingClientRect());
+				const distinctRows = new Set(pillRects.map(r => Math.round(r.top / 10))).size;
+				const anyClippedRight = pillRects.some(r => r.right > cardRect.right - 8);
+				return { distinctRows, anyClippedRight, docOverflow: document.documentElement.scrollWidth > window.innerWidth };
+			});
+			assert.ok(wrapMetrics.distinctRows >= 2, `${mount}: many interfaces wrap onto multiple rows cleanly (${wrapMetrics.distinctRows})`);
+			assert.equal(wrapMetrics.anyClippedRight, false, `${mount}: wrapped pills stay inside card bounds`);
+			assert.equal(wrapMetrics.docOverflow, false, `${mount}: zero page horizontal overflow with many filter pills`);
+			assert.deepEqual(errors, []);
+		} finally { await context.close(); }
+	}
+});

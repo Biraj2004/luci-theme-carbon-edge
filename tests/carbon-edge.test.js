@@ -350,7 +350,7 @@ test('Simple menu hides Carbon Edge Settings by default and Overview details sta
 	assert.match(cssSrc, /scroll-padding-top:\s*calc\(var\(--cb-toolbar-h/);
 	assert.doesNotMatch(cssSrc, /scroll-margin-top:\s*calc\(var\(--cb-toolbar-h/);
 	assert.match(tabsCss, /\[data-tab-title\]:not\(\[data-tab-active="true"\]\)\s*\{[^}]*margin:\s*0\s*!important/);
-	assert.match(cssSrc, /\.cbi-page-actions\s+\.cbi-dropdown\[open\]\s*>\s*ul\.dropdown\s*\{[^}]*overflow-y:\s*hidden\s*!important/);
+	assert.match(cssSrc, /\.cbi-page-actions\s+\.cbi-dropdown\[open\]\s*>\s*ul\.dropdown\s*\{[^}]*overflow-y:\s*auto\s*!important/);
 	assert.match(cssSrc, /\[data-page="admin-network-wireless"\]\s+\.td\.cbi-section-actions\s*>\s*div:has/);
 });
 
@@ -678,6 +678,12 @@ test('device rename adds Router icon, assoclist shows renamed host aliases, and 
 	assert.match(edgeSrc, /function decoratePasswordToggles\(root\)/);
 	assert.match(edgeSrc, /function syncPasswordToggle\(btn, input\)/);
 	assert.match(edgeSrc, /cbPwState === nextState && hasSvg/);
+	assert.match(carbonSrc, /const CLIENT_SORT_KEY = 'carbon\.clientSort'/);
+	assert.match(carbonSrc, /const CLIENT_FILTER_KEY = 'carbon\.clientFilter'/);
+	assert.match(carbonSrc, /const clearClientFilter = \(\) =>/);
+	assert.match(edgeCss, /\.cb-cmd-list\s*\{[\s\S]*scrollbar-width:\s*thin/);
+	assert.match(edgeCss, /\.cb-sheet-body\s*\{[\s\S]*scrollbar-width:\s*thin/);
+	assert.match(edgeCss, /\.cbi-page-actions \.cbi-dropdown\[open\] > ul\.dropdown\s*\{[\s\S]*overflow-y:\s*auto\s*!important/);
 	assert.doesNotMatch(edgeCss, /\.table \.cb-host-name,\s*\.table \.td \.ifacebadge/);
 	assert.match(builtCss, /\.table\.assoclist/);
 	assert.match(builtCss, /\.cb-clients-controls/);
