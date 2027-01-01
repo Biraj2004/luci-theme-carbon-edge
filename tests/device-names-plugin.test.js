@@ -29,6 +29,7 @@ test('luci.carbon_edge_names exists, has zero netlink/shell dependencies, and en
 	// Caps and validation rules align with carbon.js
 	assert.match(src, /MAX_DEVICES\s*=\s*256/);
 	assert.match(src, /NAME_MAX\s*=\s*48/);
+	assert.match(src, /router:\s*true/);
 	assert.match(src, /00:00:00:00:00:00/);
 	assert.match(src, /ff:ff:ff:ff:ff:ff/);
 	assert.match(src, /return\s*\{\s*'luci\.carbon_edge_names'\s*:\s*methods\s*\}/);

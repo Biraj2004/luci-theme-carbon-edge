@@ -1113,3 +1113,55 @@ select,
 		padding: 12px;
 	}
 }
+
+/* Associated Stations (#wifi_assoclist_table / .table.assoclist): prevent horizontal & vertical layout shift when RX/TX rates or signals fluctuate, and render host avatars cleanly */
+.table.assoclist .cb-host {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	max-width: 100%;
+}
+.table.assoclist .cb-host-name {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(4) .ifacebadge {
+	min-width: 102px;
+	justify-content: center;
+	font-variant-numeric: tabular-nums;
+}
+.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) {
+	font-variant-numeric: tabular-nums;
+}
+.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) > span {
+	display: block;
+	min-height: 4.35em;
+	line-height: 1.45;
+}
+@media (min-width: 761px) {
+	.table.assoclist {
+		table-layout: fixed;
+		width: 100%;
+	}
+	.table.assoclist .tr.table-titles > .th:nth-child(1) { width: 19%; }
+	.table.assoclist .tr.table-titles > .th:nth-child(2) { width: 142px; }
+	.table.assoclist .tr.table-titles > .th:nth-child(3) { width: auto; }
+	.table.assoclist .tr.table-titles > .th:nth-child(4) { width: 122px; }
+	.table.assoclist .tr.table-titles > .th:nth-child(5) { width: 25%; }
+	.table.assoclist .tr.table-titles > .th:nth-child(6) { width: 110px; }
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(5) > span {
+		min-height: 5.8em;
+	}
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(1),
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(1) .ifacebadge {
+		white-space: normal;
+		justify-content: flex-start;
+		text-align: left;
+	}
+	.table.assoclist .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder) > .td:nth-child(2) {
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+}

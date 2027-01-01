@@ -470,6 +470,15 @@ test('brand identification by hostname, OUI and randomised MAC', () => {
 	assert.equal(C.identify('', 'f0:ee:7a:66:0b:3e').brand.n, 'Apple');
 	assert.equal(C.identify('', 'de:ad:be:ef:12:34').priv, true);
 	assert.equal(C.identify('', 'de:ad:be:ef:12:34').brand, null);
+	// Indian & Chinese model IDs + router type detection
+	assert.equal(C.identify('V2561', 'de:d3:87:5f:6c:7d').key, 'vivo');
+	assert.equal(C.identify('I2302', 'c2:99:0f:53:06:0f').key, 'iqoo');
+	assert.equal(C.identify('OPPO-Reno14-5G', '6e:68:8f:3e:86:ed').key, 'oppo');
+	assert.equal(C.identify('Galaxy-A55-5G', '8a:74:28:32:a9:34').key, 'samsung');
+	assert.equal(C.identify('Main-Router', '02:11:22:33:44:55').type, 'router');
+	assert.equal(C.deviceNames.validateType('router').ok, true);
+	assert.equal(C.deviceNames.TYPES.includes('router'), true);
+	assert.notEqual(C.icon('router'), C.icon('nonexistent'));
 });
 
 test('Docker uses the whale icon and its pages get their own icons', () => {

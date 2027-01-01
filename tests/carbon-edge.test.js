@@ -10,10 +10,13 @@ test('brands.js preserves core brands and adds Indian and global coverage', () =
 	const C = {};
 	vm.runInNewContext(src, { window: { Carbon: C } });
 	assert.ok(C.BRAND_DATA && C.BRAND_DATA.brands);
-	for (const k of ['apple', 'xiaomi', 'samsung', 'oneplus', 'tplink', 'jio', 'airtel', 'motorola', 'nothing', 'nokia', 'boat', 'glinet', 'netgear', 'mikrotik', 'hikvision', 'epson', 'canon', 'brother']) {
+	for (const k of ['apple', 'xiaomi', 'samsung', 'oppo', 'vivo', 'iqoo', 'oneplus', 'realme', 'infinix', 'tecno', 'itel', 'lava', 'tplink', 'jio', 'airtel', 'motorola', 'nothing', 'nokia', 'boat', 'glinet', 'netgear', 'linksys', 'cudy', 'netis', 'syrotech', 'digisol', 'genexis', 'mikrotik', 'cpplus', 'hikvision', 'ezviz', 'imou', 'uniview', 'epson', 'canon', 'brother']) {
 		assert.ok(C.BRAND_DATA.brands[k], 'missing brand: ' + k);
 	}
-	assert.ok(Object.keys(C.BRAND_DATA.brands).length >= 60);
+	for (const svgBrand of ['samsung', 'oppo', 'vivo', 'honor', 'lenovo', 'asus', 'sony', 'roku', 'jio', 'airtel', 'tplink', 'xiaomi', 'apple', 'oneplus', 'motorola', 'nokia', 'boat', 'linksys', 'imou', 'jbl', 'bose', 'bosch']) {
+		assert.ok(C.BRAND_DATA.brands[svgBrand].p, 'expected SVG path for brand: ' + svgBrand);
+	}
+	assert.ok(Object.keys(C.BRAND_DATA.brands).length >= 75);
 });
 
 test('header.ut, footer.ut, and settings page include Carbon Edge identity and upstream credit', () => {
@@ -652,4 +655,17 @@ test('r23 centers mobile page action bars, formats Realtime Graphs 6-cell summar
 	assert.match(edgeCss, /\[data-page\^="admin-status-realtime"\]\s+\.cbi-section:has\(svg\s*>\s*#label_25\)\s*>\s*\.table\s+\.tr:has\(>\s*\.td:nth-child\(6\):last-child\)/);
 	assert.match(edgeCss, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
 	assert.match(previewTest, /document\.querySelector\('\.cb-tile-temp'\)\s*\?\s*1\s*:\s*2/);
+});
+
+test('device rename adds Router icon, assoclist shows renamed host aliases, and assoclist prevents RX/TX layout shift', () => {
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const builtCss = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.css', 'utf8');
+
+	assert.match(carbonSrc, /router:\s*N_\('Router'\)/);
+	assert.match(carbonSrc, /const LEASE_TABLES = \[[^\]]*'#wifi_assoclist_table',\s*'\.table\.assoclist'\]/);
+	assert.match(carbonSrc, /const isAssoc = table\.id === 'wifi_assoclist_table' \|\| table\.classList\.contains\('assoclist'\)/);
+	assert.match(edgeCss, /\.table\.assoclist\s*\{[\s\S]*table-layout:\s*fixed/);
+	assert.match(edgeCss, /\.table\.assoclist[\s\S]*min-height:\s*5\.8em/);
+	assert.match(builtCss, /\.table\.assoclist/);
 });

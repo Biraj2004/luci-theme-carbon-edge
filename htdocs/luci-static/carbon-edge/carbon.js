@@ -284,6 +284,7 @@
 		camera: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
 		nas: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M5 9.5h14M5 15h14"/><circle cx="15.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12.2" r=".8" fill="currentColor" stroke="none"/>',
 		iot: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/>',
+		router: '<rect x="3" y="13.5" width="18" height="7" rx="2.2"/><path d="M7.5 13.5V6.5M16.5 13.5V6.5M9.8 8.8a3.2 3.2 0 0 1 4.4 0"/><circle cx="7" cy="17" r=".85" fill="currentColor" stroke="none"/><circle cx="10.5" cy="17" r=".85" fill="currentColor" stroke="none"/><path d="M14 17h3.5"/>',
 		pencil: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/><path d="M14.5 5.5l4 4"/>'
 	};
 	const icon = C.icon = (name) =>
@@ -2909,7 +2910,8 @@
 	 * ------------------------------------------------------------------ */
 	const TYPE_LABEL = {
 		phone: N_('Phone'), tablet: N_('Tablet'), pc: N_('Computer'), tv: N_('TV'), speaker: N_('Speaker'),
-		game: N_('Game console'), printer: N_('Printer'), camera: N_('Camera'), nas: N_('Storage'), iot: N_('Smart device')
+		game: N_('Game console'), printer: N_('Printer'), camera: N_('Camera'), nas: N_('Storage'), iot: N_('Smart device'),
+		router: N_('Router')
 	};
 	const TYPE_GLYPH = { game: 'gamepad' };
 	const DEVICE_TYPES = Object.keys(TYPE_LABEL);
@@ -4092,7 +4094,7 @@
 	 * status or interface column. MAC addresses come from any cell holding
 	 * one, or from a DUID-LL/LLT on DHCPv6 rows.
 	 * ------------------------------------------------------------------ */
-	const LEASE_TABLES = ['#lease_status_table', '#lease6_status_table', '#status_leases', '#status_leases6'];
+	const LEASE_TABLES = ['#lease_status_table', '#lease6_status_table', '#status_leases', '#status_leases6', '#wifi_assoclist_table', '.table.assoclist'];
 	const LEASE_TABLE_SEL = LEASE_TABLES.join(', ');
 	const LEASE_ROW_SEL = '.tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder)';
 	const MAC_TEXT = /\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b/i;
@@ -4119,7 +4121,7 @@
 		return out.trim();
 	}
 	const leaseCellOrig = typeof WeakMap === 'function' ? new WeakMap() : null;
-	function leaseAvatar(cells, hostCol) {
+	function leaseAvatar(cells, hostCol, isAssoc) {
 		const cell = cells[hostCol];
 		if (!cell || cell.querySelector('.cb-host')) return;
 		let mac = '';
@@ -4131,7 +4133,9 @@
 		}
 		const origNodes = Array.from(cell.childNodes);
 		if (leaseCellOrig && !leaseCellOrig.has(cell)) leaseCellOrig.set(cell, origNodes);
-		const host = cleanHostname(cell.textContent);
+		const rawText = cell.textContent.trim();
+		const hostOnly = isAssoc ? rawText.replace(/\s*\([^)]*\)\s*$/, '').trim() : rawText;
+		const host = cleanHostname(hostOnly);
 		const custom = mac ? deviceNames.getEntry(mac) : null;
 		const alias = custom && custom.name ? custom.name : '';
 		const id = C.identify(host.replace(/\s*\(.*\)$/, ''), mac, custom);
@@ -4142,11 +4146,11 @@
 			cell.innerHTML = '';
 			nameEl = h('span', { class: 'cb-host-name' }, [
 				h('span', { class: 'cb-host-alias', text: alias }),
-				host ? h('span', { class: 'cb-host-orig', text: host }) : null
+				origNodes.length ? h('span', { class: 'cb-host-orig' }, origNodes) : null
 			]);
 		}
 		else {
-			nameEl = h('span', { class: 'cb-host-name' }, origNodes);
+			nameEl = h('span', { class: 'cb-host-name' }, isAssoc ? [h('span', null, origNodes)] : origNodes);
 		}
 		cell.appendChild(h('span', { class: 'cb-host' }, [avatar, nameEl]));
 	}
@@ -4165,6 +4169,21 @@
 			.map((tr) => Array.from(tr.children).filter((c) => c.classList.contains('td')))
 			.filter((cells) => cells.length > 1);
 		if (!rows.length || rows.every((cells) => cells.some((c) => c.querySelector('.cb-host')))) return;
+		const isAssoc = table.id === 'wifi_assoclist_table' || table.classList.contains('assoclist');
+		if (isAssoc) {
+			let macCol = -1;
+			for (const cells of rows) {
+				for (let i = 0; i < cells.length; i++) {
+					if (MAC_TEXT.test(cells[i].textContent)) { macCol = i; break; }
+				}
+				if (macCol >= 0) break;
+			}
+			if (macCol < 0 || macCol + 1 >= rows[0].length) return;
+			const hostCol = macCol + 1;
+			for (const cells of rows)
+				leaseAvatar(cells, hostCol, true);
+			return;
+		}
 		const counts = [];
 		for (const cells of rows) {
 			for (let i = 1; i < cells.length; i++) {
@@ -4182,7 +4201,7 @@
 		if (ipCol < 1) return;
 		const hostCol = ipCol - 1;
 		for (const cells of rows)
-			leaseAvatar(cells, hostCol);
+			leaseAvatar(cells, hostCol, false);
 	}
 	C.initLeaseAvatars = function (root) {
 		if (!root || !window.MutationObserver) return;

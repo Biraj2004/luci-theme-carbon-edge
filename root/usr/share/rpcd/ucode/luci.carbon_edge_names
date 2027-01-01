@@ -33,7 +33,8 @@ const TYPES = {
 	printer: true,
 	camera: true,
 	nas: true,
-	iot: true
+	iot: true,
+	router: true
 };
 
 // Precompiled patterns (avoid per-call musl regex compilation cost).

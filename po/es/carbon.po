@@ -843,6 +843,10 @@ msgid "Restore default"
 msgstr "Restaurar predeterminado"
 
 #: htdocs/luci-static/carbon-edge/carbon.js
+msgid "Router"
+msgstr ""
+
+#: htdocs/luci-static/carbon-edge/carbon.js
 msgid "Router overview"
 msgstr "Resumen del router"
 

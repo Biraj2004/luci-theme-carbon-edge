@@ -351,8 +351,8 @@
 /* brand avatars */
 .cb-avatar.cb-avatar-brand { color: var(--f, #fff); }
 .cb-avatar.cb-avatar-brand.inv { background-color: var(--cb-text); color: var(--cb-card); }
-.cb-avatar .cb-logo { width: 17px; height: 17px; fill: currentColor; }
-.cb-avatar b { font-size: 15px; font-weight: 700; line-height: 1; text-transform: none; }
+.cb-avatar .cb-logo { width: 20px; height: 20px; fill: currentColor; }
+.cb-avatar b { font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: -.03em; text-transform: none; }
 .cb-avatar.cb-type {
 	background: var(--cb-fill);
 	background-image: none;
@@ -365,8 +365,8 @@
 .cb-host-orig { font-size: 11.5px; color: var(--cb-text-2); }
 .cb-host > .cb-avatar { width: 26px; height: 26px; font-size: 12px; }
 .cb-host > .cb-avatar svg { width: 15px; height: 15px; }
-.cb-host > .cb-avatar .cb-logo { width: 14px; height: 14px; }
-.cb-host > .cb-avatar b { font-size: 12px; }
+.cb-host > .cb-avatar .cb-logo { width: 17px; height: 17px; }
+.cb-host > .cb-avatar b { font-size: 11px; }
 .cb-kind { color: var(--cb-text-2); }
 .cb-kind::after { content: " · "; }
 .cb-tag {
