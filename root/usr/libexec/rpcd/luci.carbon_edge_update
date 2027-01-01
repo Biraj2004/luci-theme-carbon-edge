@@ -161,8 +161,8 @@ parse_release() {
 	[ -s "$1" ] && [ "$(wc -c < "$1")" -le 1048576 ] && json_load_file "$1" 2>/dev/null || return 1
 	tag_name=''; draft=''; prerelease=''; body=''
 	json_get_vars tag_name draft prerelease body
-	[ "$draft" = 0 ] && [ "$prerelease" = 0 ] && printf '%s\n' "$tag_name" | grep -Eq '^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$' || return 1
-	tag=$tag_name; version=${tag#v}; notes=$(printf '%s' "$body" | head -c 12000)
+	[ "$draft" = 0 ] && [ "$prerelease" = 0 ] && printf '%s\n' "$tag_name" | grep -Eq '^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(-r[0-9]{1,6})?$' || return 1
+	tag=$tag_name; version=${tag#v}; base_ver=${version%%-r*}; notes=$(printf '%s' "$body" | head -c 12000)
 	json_select assets 2>/dev/null || return 1
 	assets=''; json_get_keys assets
 	found=0; filename=''; hash=''; bytes=''
@@ -171,8 +171,8 @@ parse_release() {
 		name=''; digest=''; size=''
 		json_get_vars name digest size
 		case "$manager" in
-			apk) pattern="^luci-theme-carbon-edge-${version}-r[0-9]+\\.apk$" ;;
-			opkg) pattern="^luci-theme-carbon-edge_${version}-r[0-9]+_all\\.ipk$" ;;
+			apk) pattern="^luci-theme-carbon-edge-${base_ver}-r[0-9]+\\.apk$" ;;
+			opkg) pattern="^luci-theme-carbon-edge_${base_ver}-r[0-9]+_all\\.ipk$" ;;
 		esac
 		if printf '%s\n' "$name" | grep -Eq "$pattern"; then
 			[ "$found" = 0 ] || return 1
@@ -184,6 +184,7 @@ parse_release() {
 	[ "$found" = 1 ] && printf '%s\n' "$hash" | grep -Eq '^[a-f0-9]{64}$' &&
 	printf '%s\n' "$bytes" | grep -Eq '^[0-9]{1,7}$' && [ "$bytes" -gt 0 ] && [ "$bytes" -le 4194304 ] || return 1
 	target=$(printf '%s' "$filename" | sed -e 's/^luci-theme-carbon-edge[-_]//' -e 's/_all\.ipk$//' -e 's/\.apk$//')
+	[ "$version" = "$base_ver" ] || [ "$target" = "$version" ] || return 1
 	valid_version "$target" || return 1
 }
 check_release() {

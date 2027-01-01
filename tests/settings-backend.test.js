@@ -977,6 +977,38 @@ test('check_release prefers GitHub API and falls back to GitHub Pages on rate-li
 	} finally { env.cleanup(); }
 });
 
+test('parse_release accepts revisioned release tags (vX.Y.Z-rN) and rejects mismatched revision assets', () => {
+	const env = releaseFallbackEnv({ manager: 'apk' });
+	try {
+		const revJson = path.join(env.dir, 'rev-release.json');
+		fs.writeFileSync(revJson, JSON.stringify({
+			tag_name: 'v1.0.0-r30',
+			draft: false,
+			prerelease: false,
+			body: 'Revision release',
+			assets: [
+				{ name: 'luci-theme-carbon-edge-1.0.0-r30.apk', size: env.pkgBytes.length, digest: 'sha256:' + env.pkgHash },
+				{ name: 'luci-theme-carbon-edge_1.0.0-r30_all.ipk', size: env.pkgBytes.length, digest: 'sha256:' + env.pkgHash }
+			]
+		}));
+		const out = env.run(`parse_release "${revJson}" && printf '%s %s %s' "$tag" "$target" "$filename"`);
+		assert.equal(out.trim(), 'v1.0.0-r30 1.0.0-r30 luci-theme-carbon-edge-1.0.0-r30.apk');
+
+		const mismatchJson = path.join(env.dir, 'mismatch-release.json');
+		fs.writeFileSync(mismatchJson, JSON.stringify({
+			tag_name: 'v1.0.0-r30',
+			draft: false,
+			prerelease: false,
+			body: 'Mismatch',
+			assets: [
+				{ name: 'luci-theme-carbon-edge-1.0.0-r29.apk', size: env.pkgBytes.length, digest: 'sha256:' + env.pkgHash }
+			]
+		}));
+		const missOut = env.run(`parse_release "${mismatchJson}" && echo OK || echo BAD`);
+		assert.equal(missOut.trim(), 'BAD');
+	} finally { env.cleanup(); }
+});
+
 test('install_release tries mirror -> GitHub Releases -> GitHub Pages fallback across failures and checksum mismatches', () => {
 	// Helper snippet that exercises install_release download/checksum loop up to package verification.
 	const installSnippet = (verifyStub) => `
