@@ -3510,3 +3510,66 @@ test('r31: Wired pill precedes SSIDs, VPNLAN stays last, and scroll-padding-top 
 		}
 	}
 });
+
+test('GitHub Pages demo: Carbon Edge Settings interactive controls, password Eye toggle, and multi-screen parity (src & min)', async () => {
+	for (const mount of ['src', 'min']) {
+		for (const vp of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+			const settingsUrl = `/${mount}/preview/index.html?lang=en&page=admin%2Fsystem%2Fcarbon-edge`;
+			const { page, context, errors } = await open(settingsUrl, vp);
+			try {
+				await page.waitForSelector('.cb-update .cb-set-group');
+				const count = await page.locator('.cb-update .cb-set-group').count();
+				assert.equal(count, 4, `${mount} ${vp.width}px: renders Appearance, Customize, Updates, and About groups`);
+
+				/* No horizontal overflow across Desktop / Tablet / Phone */
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+				assert.equal(overflow, false, `${mount} ${vp.width}px: zero horizontal overflow on Carbon Edge Settings`);
+
+				/* "?" toggletip opens and Escape closes it */
+				const hintBtn = page.locator('.cb-hint-btn').first();
+				await hintBtn.click();
+				assert.equal(await hintBtn.getAttribute('aria-expanded'), 'true');
+				await hintBtn.press('Escape');
+				assert.equal(await hintBtn.getAttribute('aria-expanded'), 'false');
+
+				if (vp.width === 1440) {
+					/* Content width live toggle */
+					await page.click('#carbon-demo-width');
+					await page.locator('.cb-lb-list.show li[role="option"]', { hasText: 'Full width' }).click();
+					assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-content-width')), 'full');
+
+					/* Check for updates button updates status + latest version */
+					await page.click('#cb-demo-upd-check');
+					await page.waitForFunction(() => document.getElementById('cb-demo-latest')?.textContent !== 'Not checked');
+					assert.match(await page.textContent('#cb-upd-status'), /latest version/i);
+
+					/* Invalid mirror rejected, valid mirror saved */
+					await page.fill('#carbon-demo-mirror', 'http://insecure.example.com/');
+					await page.click('#cb-demo-mirror-save');
+					assert.match(await page.textContent('#cb-mirror-status'), /HTTPS/i);
+					await page.fill('#carbon-demo-mirror', 'https://mirror.example.com/');
+					await page.click('#cb-demo-mirror-save');
+					assert.match(await page.textContent('#cb-mirror-status'), /mirror first/i);
+
+					/* Simple Menu & Device Names sheets open directly from Settings */
+					await page.click('#cb-demo-menu-open');
+					await page.waitForSelector('.cb-sheet.show');
+					await page.click('.cb-sheet .cb-sheet-close');
+					await page.waitForFunction(() => !document.querySelector('.cb-sheet'));
+					await page.click('#cb-demo-names-manage');
+					await page.waitForSelector('.cb-sheet.cb-sheet-devices.show');
+					await page.click('.cb-sheet-devices .cb-sheet-close');
+					await page.waitForFunction(() => !document.querySelector('.cb-sheet'));
+
+					/* Password Eye reveal toggle swaps SVG cleanly on Administration page */
+					await page.goto(page.url().replace(/admin%2Fsystem%2Fcarbon-edge/, 'admin%2Fsystem%2Fadmin'), { waitUntil: 'networkidle' });
+					await page.waitForSelector('#password-form .cb-pw-eye-btn svg');
+					await page.click('#password-form .cb-pw-eye-btn');
+					assert.equal(await page.getAttribute('#password', 'type'), 'text');
+					assert.equal(await page.getAttribute('#password-form .cb-pw-eye-btn', 'aria-pressed'), 'true');
+				}
+				assert.deepEqual(errors, []);
+			} finally { await context.close(); }
+		}
+	}
+});

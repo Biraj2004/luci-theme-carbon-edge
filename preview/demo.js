@@ -15,6 +15,7 @@
 	const table = (headers, rows) => '<div class="table cbi-section-table" role="table"><div class="tr cbi-section-table-titles" role="row">' + headers.map((v) => '<div class="th" role="columnheader">' + esc(v) + '</div>').join('') + '</div>' + rows.map((row) => '<div class="tr cbi-section-table-row" role="row">' + row.map((v, i) => '<div class="td" role="cell" data-title="' + esc(headers[i]) + '">' + v + '</div>').join('') + '</div>').join('') + '</div>';
 	const field = (label, id, input, help) => '<div class="cbi-value"><label class="cbi-value-title" for="' + id + '">' + esc(label) + '</label><div class="cbi-value-field">' + input + (help ? '<div class="cbi-value-description">' + esc(help) + '</div>' : '') + '</div></div>';
 	const input = (id, value, attrs) => '<input class="cbi-input-text" id="' + id + '" name="' + id + '" value="' + esc(value) + '" ' + (attrs || '') + '>';
+	const pwInput = (id, value, attrs) => '<div class="control-group"><input class="cbi-input-password" id="' + id + '" name="' + id + '" value="' + esc(value) + '" ' + (attrs || '') + '><button type="button" class="btn cbi-button cbi-button-neutral" title="' + esc(T('Reveal/hide password', '显示/隐藏密码')) + '">*</button></div>';
 	const check = (id, on) => '<input type="checkbox" id="' + id + '" name="' + id + '"' + (on ? ' checked' : '') + '>';
 	const select = (id, options, current) => '<select id="' + id + '" name="' + id + '">' + options.map(([value, label]) => '<option value="' + value + '"' + (String(current) === value ? ' selected' : '') + '>' + esc(label) + '</option>').join('') + '</select>';
 	const form = (id, content) => '<form id="' + id + '"><div class="cbi-section-node">' + content + '</div><div class="cbi-page-actions"><button type="submit" class="btn cbi-button cbi-button-apply">' + T('Save & apply', '保存并应用') + '</button><button type="reset" class="btn cbi-button cbi-button-reset">' + T('Reset', '复位') + '</button></div></form>';
@@ -60,7 +61,36 @@
 	document.title = P.title(active).filter(Boolean).join(' · ') + ' — Carbon Edge';
 	document.querySelector('.cb-brand').href = P.url(overview);
 	document.querySelector('.cb-brand-text strong').textContent = P.settings.hostname;
-	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE v' + esc(P.meta.themeVersion) + '</strong>' + T('OpenWrt 25.12.7 · 79 device icons · 177 brands · 12.4k+ OUIs · OLED Black · Ctrl+K Search · Privacy Mask · Walk Test.', 'OpenWrt 25.12.7 · 79 设备图标 · 177 品牌 · 1.24 万+ OUI · OLED 纯黑 · Ctrl+K 搜索 · 隐私遮罩 · 漫游测速。') + '</span><div class="demo-links">' + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Releases ↗', '发布版本 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('Docs ↗', '文档 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
+	const defaultLogoSrc = document.querySelector('.cb-brand-logo')?.getAttribute('src') || '../htdocs/luci-static/carbon-edge/logo.svg';
+	function applyDemoLogo(src) {
+		const finalSrc = src || defaultLogoSrc;
+		document.querySelectorAll('.cb-brand-logo, .cb-hero-icon img').forEach((img) => {
+			img.src = finalSrc;
+			if (src) img.setAttribute('data-custom', '');
+			else img.removeAttribute('data-custom');
+		});
+		document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
+			lnk.href = finalSrc;
+			if (src) lnk.removeAttribute('type');
+		});
+	}
+	function wirePasswordToggles(root) {
+		if (!root) return;
+		root.querySelectorAll('.control-group').forEach((grp) => {
+			const inp = grp.querySelector('input[type="password"], input.cbi-input-password');
+			const btn = grp.querySelector('button');
+			if (!inp || !btn || btn.dataset.demoPwWired) return;
+			btn.dataset.demoPwWired = '1';
+			btn.addEventListener('click', () => {
+				inp.type = inp.type === 'password' ? 'text' : 'password';
+			});
+		});
+		if (typeof C._edgeDecoratePasswordToggles === 'function') C._edgeDecoratePasswordToggles(root);
+	}
+	if (P.settings.width === 'full' && C.contentWidth && typeof C.contentWidth.set === 'function') C.contentWidth.set('full');
+	if (P.settings.logo) applyDemoLogo(P.settings.logo);
+
+	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE v' + esc(P.meta.themeVersion) + '</strong>' + T('OpenWrt 25.12.7 · 79 device icons · 177 brands · 12.4k+ OUIs · OLED Black · Ctrl+K Search · Privacy Mask · Walk Test.', 'OpenWrt 25.12.7 · 79 设备图标 · 177 品牌 · 1.24 万+ OUI · OLED 纯黑 · Ctrl+K 搜索 · 隐私遮罩 · 漫游测速。') + '</span><div class="demo-links">' + link('admin/system/carbon-edge', T('Settings', '主题设置')) + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Releases ↗', '发布版本 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('Docs ↗', '文档 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
 	document.getElementById('indicators').textContent = T('Demo', '演示模式');
 	C.initShell({
 		logoutUrl: 'login.html?lang=' + document.documentElement.lang,
@@ -95,6 +125,7 @@
 			const host = document.createElement('div'); host.id = 'cb-dashboard';
 			view.before(host);
 			C.Dashboard.mount(host, P.provider, { urls: { network: P.url('admin/network/network'), wireless: P.url('admin/network/wireless'), devices: P.url('admin/network/dhcp') } });
+			if (P.settings.logo) applyDemoLogo(P.settings.logo);
 			C.detailsToggle(host, false);
 			return;
 		}
@@ -112,11 +143,12 @@
 			])) + section(T('Interface configuration', '接口配置'), form('wireless-form',
 				field(T('Enable 2.4 GHz', '启用 2.4 GHz'), 'enabled', check('enabled', s.enabled)) +
 				field(T('Network name (SSID)', '网络名称 (SSID)'), 'ssid', input('ssid', s.ssid, 'required maxlength="32"')) +
-				field(T('Demo password', '演示密码'), 'key', input('key', 'carbon-demo', 'type="password" required minlength="8" maxlength="63" autocomplete="off"'), T('8–63 characters. Use a sample password; it is not stored.', '8–63 位字符，请使用示例密码，演示不会保存密码。')) +
+				field(T('Demo password', '演示密码'), 'key', pwInput('key', 'carbon-demo', 'type="password" required minlength="8" maxlength="63" autocomplete="off"'), T('8–63 characters. Use a sample password; it is not stored.', '8–63 位字符，请使用示例密码，演示不会保存密码。')) +
 				field(T('Encryption', '加密方式'), 'encryption', select('encryption', [['psk2', 'WPA2-PSK'], ['sae-mixed', 'WPA2/WPA3']], s.encryption)) +
 				field(T('Channel', '信道'), 'channel', select('channel', [['auto', T('Auto', '自动')], ['1', '1 (2412 MHz)'], ['6', '6 (2437 MHz)'], ['11', '11 (2462 MHz)']], s.channel)) +
 				field(T('Guest network', '访客网络'), 'guest', check('guest', s.guest))
 			));
+			wirePasswordToggles(view);
 			document.getElementById('wireless-form').onsubmit = (e) => {
 				e.preventDefault(); const f = new FormData(e.target);
 				const ssid = f.get('ssid').trim();
@@ -151,9 +183,10 @@
 		}
 		if (active === 'admin/system/admin') {
 			view.innerHTML = intro(T('Administration', '管理密码'), T('Try form validation using a sample password. Nothing is sent or stored.', '使用示例密码体验表单校验，内容不会发送或保存。')) + section(T('Router password', '路由器密码'), form('password-form',
-				field(T('New demo password', '新演示密码'), 'password', input('password', '', 'type="password" required minlength="8" autocomplete="new-password"')) +
-				field(T('Confirm password', '确认密码'), 'confirm-password', input('confirm-password', '', 'type="password" required minlength="8" autocomplete="new-password"'))
+				field(T('New demo password', '新演示密码'), 'password', pwInput('password', '', 'type="password" required minlength="8" autocomplete="new-password"')) +
+				field(T('Confirm password', '确认密码'), 'confirm-password', pwInput('confirm-password', '', 'type="password" required minlength="8" autocomplete="new-password"'))
 			));
+			wirePasswordToggles(view);
 			const f = document.getElementById('password-form'), confirm = document.getElementById('confirm-password');
 			f.oninput = () => confirm.setCustomValidity(confirm.value === document.getElementById('password').value ? '' : T('Passwords do not match.', '两次输入的密码不一致。'));
 			f.onreset = () => confirm.setCustomValidity('');
@@ -195,16 +228,253 @@
 			});
 		}
 		if (active === 'admin/system/carbon-edge') {
-			view.innerHTML = intro('Carbon Edge', T('Isolated glassmorphic OpenWrt LuCI theme with offline brand detection, OLED Black, Quick Search, Privacy Mask, Live Network Topology, and self-updater.', '独立安装的 OpenWrt LuCI 毛玻璃主题，内置离线品牌识别、OLED 纯黑、快捷搜索、隐私遮罩、实时拓扑与在线更新。')) +
-				section(T('Release & Credits', '版本与致谢'), table([T('Item', '项目'), T('Details', '详情')], [
-					[T('Installed version', '当前版本'), '<strong>v' + esc(P.meta.themeVersion) + '</strong>'],
-					[T('Target firmware', '目标固件'), esc(P.meta.dist) + ' (OpenWrt 23.05 / 24.10 .ipk · 25.12 .apk)'],
-					[T('Device detection', '设备识别'), '79 SVG icons · 177 brand rules · 12,491 IEEE OUIs'],
-					[T('Author & Maintainer', '作者与维护者'), '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">Biraj2004 / luci-theme-carbon-edge ↗</a>'],
-					[T('Upstream Theme', '上游主题'), '<a href="https://github.com/mrjoechen/luci-theme-carbon" target="_blank" rel="noopener noreferrer">mrjoechen / luci-theme-carbon ↗</a>'],
-					[T('License', '开源协议'), '<a href="LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0 ↗</a>']
-				])) +
-				section(T('Links', '相关链接'), '<div class="cbi-section-node demo-tools"><a class="btn cbi-button cbi-button-apply" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('View Releases ↗', '查看发布版本 ↗') + '</a><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('README & Docs ↗', '文档说明 ↗') + '</a><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>');
+			let hintSeq = 0;
+			const hintHtml = (text) => {
+				const id = 'cb-demo-hint-' + (++hintSeq);
+				return '<span class="cb-hint"><button type="button" class="cb-hint-btn" aria-label="' + esc(T('About this setting', '关于此设置')) + '" aria-describedby="' + id + '" aria-expanded="false">?</button><span class="cb-hint-bubble" id="' + id + '" role="tooltip">' + esc(text) + '</span></span>';
+			};
+			const setRow = (id, title, labelFor, tip, statusId, statusText, controlHtml, extraHtml, wide) =>
+				'<section class="cbi-section cb-set-row' + (wide ? ' cb-set-wide' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' +
+					'<div class="cb-set-label"><h3>' + (labelFor ? '<label for="' + labelFor + '">' + esc(title) + '</label>' : title) + (tip ? hintHtml(tip) : '') + '</h3>' +
+					(statusId || statusText ? '<div class="cb-set-label-stack"><p class="cb-update-note cb-set-sub" role="status" aria-live="polite"' + (statusId ? ' id="' + statusId + '"' : '') + '>' + (statusText || '') + '</p>' + (extraHtml || '') + '</div>' : (extraHtml || '')) +
+					'</div>' +
+					(controlHtml ? '<div class="cb-set-control">' + controlHtml + '</div>' : '') +
+				'</section>';
+			const setGroup = (title, rowsHtml) => '<div class="cb-set-group"><h3 class="cb-set-heading">' + esc(title) + '</h3><div class="cb-set-card">' + rowsHtml + '</div></div>';
+			const themeVer = (C.version && C.version !== 'dev') ? C.version : P.meta.themeVersion;
+			const releaseNotesHtml =
+				'<p><strong>Carbon Edge v' + esc(themeVer) + '</strong> — ' + T('Latest Highlights', '最新版本特性') + '</p>' +
+				'<ul>' +
+				'<li><strong>' + T('79 SVG icons · 177 brands · 12,491 IEEE OUIs', '79 个 SVG 图标 · 177 个品牌 · 12,491 条 IEEE OUI') + ':</strong> ' + T('Offline detection for phones, tablets, laptops, smart TVs (Sony Bravia, Fire TV, Google TV), gaming consoles (PlayStation, Xbox, Steam Deck), printers, and IoT appliances.', '纯离线识别手机、平板、笔记本、智能电视（Sony Bravia / Fire TV / Google TV）、游戏主机、打印机及智能家居设备。') + '</li>' +
+				'<li><strong>' + T('Live Neighbor Online Parity & Rule-Based Filtering', '实时邻居在线状态与规则化接口过滤') + ':</strong> ' + T('Overview cards filter directly by Wired first, frequency-ordered SSIDs (5 GHz before 2.4 GHz), and VPN LAN last.', '概览页支持有线优先、按频段排序的无线 SSID 及末尾 VPN 接口过滤，并与实时拓扑联动。') + '</li>' +
+				'<li><strong>' + T('System Controls & Safety', '交互体验与防误触保护') + ':</strong> ' + T('OLED Black default, Ctrl+K typo-tolerant search, Privacy Mask, Eye/Crossed-Eye password reveal, hold-to-confirm red actions, Wi-Fi Walk Test, and SHA-256 + APK signature verification.', '默认 OLED 纯黑、Ctrl+K 容错搜索、隐私遮罩、密码显隐图标、红色操作长按确认、Wi-Fi 漫游测速，以及 SHA-256 与 APK 签名在线校验。') + '</li>' +
+				'</ul>';
+			const sampleInstallLog = [
+				'[demo] luci.carbon_edge_update check: reading https://biraj2004.github.io/luci-theme-carbon-edge/updates/latest.json',
+				'[demo] latest release v' + themeVer + ' matched installed v' + themeVer,
+				'[demo] APK signature verification: enabled (keys/carbon-edge-apk.pem)',
+				'[demo] SHA-256 & byte-size integrity checks: passed (0 local files modified in static preview)'
+			].join('\n');
+
+			const logoRow = setRow('cb-set-logo', T('Logo', '图标'), '',
+				T('Shown in the sidebar, on the login page, on the overview and as the browser icon. PNG, JPEG, WebP, GIF or SVG up to 256 KB; a square image of at least 128 × 128 pixels looks best. In this static demo, uploads are previewed in your browser tab only.', '显示在侧边栏、登录页、概览页和浏览器标签页。支持 256 KB 以内的 PNG、JPEG、WebP、GIF 或 SVG。静态演示仅在当前标签页内预览。'),
+				'cb-logo-status', '',
+				'<div class="cb-logo-row"><img id="cb-demo-logo-preview" class="cb-logo-preview" alt="' + esc(T('Current logo', '当前图标')) + '" src="' + esc(P.settings.logo || defaultLogoSrc) + '"><div class="cb-logo-actions"><button type="button" id="cb-demo-logo-upload" class="cbi-button cbi-button-action">' + esc(T('Upload logo…', '上传图标…')) + '</button><button type="button" id="cb-demo-logo-reset" class="cbi-button cbi-button-reset">' + esc(T('Restore default', '恢复默认')) + '</button><input type="file" id="cb-demo-logo-file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg"></div></div>'
+			);
+			const widthRow = setRow('cb-set-width', T('Content width', '页面宽度'), 'carbon-demo-width',
+				T('Standard keeps a consistent maximum width across pages (1240–1720 px by screen size). Full width fills the available screen width.', '标准模式在所有页面保持一致的 1240–1720 px 最大宽度；全宽模式填满可用视口。'),
+				'cb-width-status', '', '<div id="cb-demo-width-slot"></div>'
+			);
+			const dashRow = setRow('cb-set-dash', T('Dashboard layout', '概览布局'), '',
+				T('Choose which panels appear on Overview and arrange them in sections.', '选择概览页显示的卡片并自定义排列顺序。'),
+				'cb-dash-status', '',
+				'<div class="cb-update-actions"><a class="cbi-button cbi-button-action" href="' + esc(P.url(overview) + '#customize') + '">' + esc(T('Customize on Overview', '前往概览自定义')) + '</a><button type="button" id="cb-demo-dash-reset" class="cbi-button cbi-button-reset">' + esc(T('Restore default', '恢复默认')) + '</button></div>'
+			);
+			const menuRow = setRow('cb-set-menu', T('Simple menu', '简洁菜单'), '',
+				T('Choose which pages appear in the Simple sidebar and arrange their order.', '选择并调整简洁模式下侧边栏展示的常用页面。'),
+				'cb-menu-status', '',
+				'<div class="cb-update-actions"><button type="button" id="cb-demo-menu-open" class="cbi-button cbi-button-action">' + esc(T('Customize simple menu', '自定义简洁菜单')) + '</button><button type="button" id="cb-demo-menu-reset" class="cbi-button cbi-button-reset">' + esc(T('Restore default', '恢复默认')) + '</button></div>'
+			);
+			const devNamesRow = setRow('cb-set-devnames', T('Device names', '设备别名'), '',
+				T('Give connected devices custom names and icons by MAC address without modifying DHCP static leases.', '按 MAC 地址为已连接设备自定义名称和图标（79 图标与品牌支持），不修改系统静态租约。'),
+				'cb-devnames-status', '',
+				'<div class="cb-update-actions"><button type="button" id="cb-demo-names-manage" class="cbi-button cbi-button-action">' + esc(T('Manage', '管理')) + '</button><button type="button" id="cb-demo-names-clear" class="cbi-button cbi-button-reset">' + esc(T('Clear all', '全部清除')) + '</button></div>'
+			);
+			const updatesMainRow = setRow('cb-set-updates',
+				'<span class="cb-update-versions"><span>' + esc(T('Installed version', '当前版本')) + ' <strong id="cb-demo-installed">v' + esc(themeVer) + '</strong></span><span>' + esc(T('Latest stable version', '最新稳定版')) + ' <strong id="cb-demo-latest">' + esc(T('Not checked', '尚未检查')) + '</strong></span></span>',
+				'',
+				T('APK signature, SHA-256 and file size are verified before installation. Your signature checks remain enabled.', '安装前会验证 APK 数字签名、SHA-256 与文件大小，签名校验始终开启。'),
+				'cb-upd-status', esc(T('Check the latest stable Carbon Edge release.', '检查最新的 Carbon Edge 稳定版本。')),
+				'<div class="cb-update-actions"><button type="button" id="cb-demo-upd-check" class="cbi-button cbi-button-action">' + esc(T('Check for updates', '检查更新')) + '</button><button type="button" id="cb-demo-upd-install" class="cbi-button cbi-button-positive" disabled>' + esc(T('Install update', '安装更新')) + '</button></div>',
+				'<p class="cb-set-links cb-update-note cb-set-sub"><a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + esc(T('Releases on GitHub', 'GitHub 发布页面')) + '</a></p>'
+			);
+			const notesFold = '<details class="cb-set-row cb-set-fold" id="cb-demo-notes-fold"><summary>' + esc(T('Release notes', '更新日志')) + '</summary><div class="cb-release-notes" tabindex="0" role="region" aria-label="' + esc(T('Release notes', '更新日志')) + '">' + releaseNotesHtml + '</div><p class="cb-set-link"><a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + esc(T('View releases on GitHub', '前往 GitHub 查看版本详情')) + '</a></p></details>';
+			const mirrorRow = setRow('cb-set-mirror', T('Download mirror', '下载镜像'), 'carbon-demo-mirror',
+				T('Optional. Enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/. Release metadata and SHA-256 verification still use GitHub.', '可选。填写代理 GitHub 下载链接的 HTTPS 前缀（如 https://mirror.example.com/）。校验仍以 GitHub 元数据为准。'),
+				'cb-mirror-status', esc(P.settings.mirror ? T('Saved (demo tab): downloads try the mirror first.', '已保存（演示标签页）：下载优先尝试镜像。') : T('Downloads use GitHub directly.', '直接使用 GitHub 下载。')),
+				'<div class="cb-update-field"><input class="cbi-input-text" id="carbon-demo-mirror" type="url" inputmode="url" maxlength="200" placeholder="https://mirror.example.com/" spellcheck="false" autocomplete="off" value="' + esc(P.settings.mirror || '') + '"><button type="button" id="cb-demo-mirror-save" class="cbi-button cbi-button-save">' + esc(T('Save', '保存')) + '</button></div>',
+				'', true
+			);
+			const logFold = '<details class="cb-set-row cb-set-fold"><summary>' + esc(T('Installation log', '安装日志')) + '</summary><pre id="cb-demo-upd-log" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto">' + esc(sampleInstallLog) + '</pre></details>';
+			const aboutRow = setRow('cb-set-about', 'Carbon Edge', '', '', 'cb-about-status',
+				T('Enhanced English LuCI theme for OpenWrt · ', '专为 OpenWrt 强化的英文 LuCI 主题 · ') +
+				'<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub Repository</a> · ' +
+				'<a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + esc(T('Releases', '发布版本')) + '</a> · ' +
+				'<a href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + esc(T('Documentation', '使用文档')) + '</a> ' +
+				'<span class="cb-foot-upstream">(based on <a href="https://github.com/mrjoechen/luci-theme-carbon" target="_blank" rel="noopener noreferrer">Carbon by mrjoechen</a>, <a href="LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>)</span>',
+				''
+			);
+
+			view.innerHTML =
+				'<div class="cbi-map cb-update">' +
+					'<h2>' + esc(T('Carbon Edge Settings', 'Carbon Edge 设置')) + '</h2>' +
+					setGroup(T('Appearance', '外观'), logoRow + widthRow) +
+					setGroup(T('Customize', '自定义'), dashRow + menuRow + devNamesRow) +
+					setGroup(T('Updates', '在线更新'), updatesMainRow + notesFold + mirrorRow + logFold) +
+					setGroup(T('About', '关于'), aboutRow) +
+				'</div>';
+
+			/* Bind "?" toggletips identically to carbon-edge.js */
+			view.querySelectorAll('.cb-hint').forEach((wrap) => {
+				const btn = wrap.querySelector('.cb-hint-btn');
+				if (!btn) return;
+				const outside = (e) => { if (!wrap.contains(e.target)) setOpen(false); };
+				const setOpen = (on) => {
+					wrap.classList.toggle('open', on);
+					btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+					if (on) document.addEventListener('pointerdown', outside, true);
+					else document.removeEventListener('pointerdown', outside, true);
+				};
+				btn.addEventListener('click', () => setOpen(!wrap.classList.contains('open')));
+				btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+			});
+
+			/* 1. Logo preview upload & reset */
+			const logoImg = document.getElementById('cb-demo-logo-preview');
+			const logoStatus = document.getElementById('cb-logo-status');
+			const logoUploadBtn = document.getElementById('cb-demo-logo-upload');
+			const logoResetBtn = document.getElementById('cb-demo-logo-reset');
+			const logoInput = document.getElementById('cb-demo-logo-file');
+			const syncLogoState = () => {
+				const custom = !!P.settings.logo;
+				logoImg.src = P.settings.logo || defaultLogoSrc;
+				logoResetBtn.disabled = !custom;
+			};
+			logoUploadBtn.onclick = () => logoInput.click();
+			logoResetBtn.onclick = () => { P.save({ logo: '' }); logoStatus.textContent = T('The default logo is restored.', '已恢复默认图标。'); applyDemoLogo(''); syncLogoState(); };
+			logoInput.onchange = () => {
+				const file = logoInput.files && logoInput.files[0];
+				logoInput.value = '';
+				if (!file) return;
+				if (!/\.(png|jpe?g|gif|webp|svg)$/i.test(file.name)) { logoStatus.textContent = T('Unsupported file. Use PNG, JPEG, WebP, GIF or SVG.', '不支持的文件格式，请使用 PNG、JPEG、WebP、GIF 或 SVG。'); return; }
+				if (!file.size || file.size > 262144) { logoStatus.textContent = T('The logo must be at most 256 KB.', '图标文件不能超过 256 KB。'); return; }
+				const reader = new FileReader();
+				reader.onload = () => {
+					const dataUrl = String(reader.result || '');
+					P.save({ logo: dataUrl });
+					logoStatus.textContent = T('Logo saved for this demo tab.', '已保存为当前演示标签页图标。');
+					applyDemoLogo(dataUrl);
+					syncLogoState();
+				};
+				reader.readAsDataURL(file);
+			};
+			syncLogoState();
+
+			/* 2. Content width listbox */
+			const widthSlot = document.getElementById('cb-demo-width-slot');
+			const widthStatus = document.getElementById('cb-width-status');
+			const widthOptions = [{ value: 'standard', label: T('Standard', '标准宽度') }, { value: 'full', label: T('Full width', '全宽模式') }];
+			const curWidth = P.settings.width === 'full' ? 'full' : 'standard';
+			if (typeof C.listbox === 'function') {
+				const lb = C.listbox({
+					options: widthOptions, value: curWidth, label: T('Content width', '页面宽度'), matchWidth: true,
+					onChange: (next) => {
+						const v = next === 'full' ? 'full' : 'standard';
+						if (C.contentWidth && typeof C.contentWidth.set === 'function') C.contentWidth.set(v);
+						P.save({ width: v });
+						widthStatus.textContent = T('Saved.', '已保存。');
+					}
+				});
+				lb.el.id = 'carbon-demo-width';
+				widthSlot.replaceWith(lb.el);
+			}
+
+			/* 3. Dashboard layout */
+			const dashStatus = document.getElementById('cb-dash-status');
+			const dashReset = document.getElementById('cb-demo-dash-reset');
+			const syncDashState = () => {
+				let custom = false;
+				try { custom = !!localStorage.getItem('carbon.dashboard'); } catch (e) { /* ignore */ }
+				dashStatus.textContent = custom ? T('Using a custom dashboard layout.', '正在使用自定义概览布局。') : T('Using the default dashboard layout.', '正在使用默认概览布局。');
+				dashReset.disabled = !custom;
+			};
+			dashReset.onclick = () => { try { localStorage.removeItem('carbon.dashboard'); } catch (e) { /* ignore */ } syncDashState(); toast(T('Default dashboard layout restored.', '已恢复默认概览布局。')); };
+			syncDashState();
+
+			/* 4. Simple menu */
+			const menuStatus = document.getElementById('cb-menu-status');
+			const menuOpen = document.getElementById('cb-demo-menu-open');
+			const menuReset = document.getElementById('cb-demo-menu-reset');
+			const syncMenuState = () => {
+				let custom = false;
+				try { custom = !!localStorage.getItem('carbon.simpleMenu'); } catch (e) { /* ignore */ }
+				menuStatus.textContent = custom ? T('Using a custom simple menu.', '正在使用自定义简洁菜单。') : T('Using the default simple menu.', '正在使用默认简洁菜单。');
+				menuReset.disabled = !custom;
+			};
+			menuOpen.onclick = () => { if (typeof C.openSimpleMenuCustomizer === 'function') C.openSimpleMenuCustomizer(menuOpen); };
+			menuReset.onclick = () => {
+				try { localStorage.removeItem('carbon.simpleMenu'); } catch (e) { /* ignore */ }
+				if (typeof C.setSimpleMenuAttr === 'function') C.setSimpleMenuAttr('');
+				syncMenuState();
+				toast(T('Default simple menu restored.', '已恢复默认简洁菜单。'));
+			};
+			document.addEventListener('carbon:simple-menu-change', syncMenuState);
+			syncMenuState();
+
+			/* 5. Device names */
+			const namesStatus = document.getElementById('cb-devnames-status');
+			const namesManage = document.getElementById('cb-demo-names-manage');
+			const namesClear = document.getElementById('cb-demo-names-clear');
+			const syncNamesState = () => {
+				const dn = C.deviceNames;
+				const n = dn ? dn.count(dn.get()) : 0;
+				namesStatus.textContent = n === 0 ? T('No custom device names.', '暂无自定义设备名称。') : (n === 1 ? T('1 custom device name.', '已设置 1 个自定义设备名称。') : T(n + ' custom device names.', '已设置 ' + n + ' 个自定义设备名称。'));
+				namesManage.disabled = !(typeof C.openDeviceNamesManager === 'function');
+				namesClear.disabled = n === 0;
+			};
+			namesManage.onclick = () => { if (typeof C.openDeviceNamesManager === 'function') C.openDeviceNamesManager(namesManage); };
+			namesClear.onclick = () => confirmDemo(T('Clear all custom device names?', '清除所有自定义设备名称？'), T('Devices will return to their detected names.', '设备将恢复为自动识别名称。'), async () => {
+				if (C.deviceNames) await C.deviceNames.resetAll();
+				syncNamesState();
+				toast(T('All custom device names cleared.', '已清除所有自定义设备名称。'));
+			});
+			document.addEventListener('carbon:device-names-change', syncNamesState);
+			syncNamesState();
+
+			/* 6. Online updates simulation + live updates/latest.json fetch */
+			const checkBtn = document.getElementById('cb-demo-upd-check');
+			const latestEl = document.getElementById('cb-demo-latest');
+			const updStatus = document.getElementById('cb-upd-status');
+			const updLog = document.getElementById('cb-demo-upd-log');
+			checkBtn.onclick = async () => {
+				checkBtn.disabled = true;
+				updStatus.textContent = T('Checking for updates…', '正在检查更新…');
+				let foundTag = 'v' + themeVer;
+				let assetNames = [];
+				try {
+					const onPages = /^https?:$/i.test(location.protocol) && /\.github\.io$/i.test(location.hostname);
+					if (onPages) {
+						const res = await fetch('updates/latest.json', { cache: 'no-store' });
+						if (res.ok) {
+							const data = await res.json();
+							if (data && data.tag_name) foundTag = data.tag_name;
+							if (data && Array.isArray(data.assets)) assetNames = data.assets.map((a) => a.name + ' (' + Math.round((a.size || 0) / 1024) + ' KB)');
+						}
+					}
+				} catch (e) { /* offline file:// or local src preview uses fallback */ }
+				latestEl.textContent = foundTag;
+				updStatus.textContent = T('You are using the latest version.', '您正在使用最新版本。');
+				if (assetNames.length) updLog.textContent = sampleInstallLog + '\n[feed] ' + foundTag + ' assets: ' + assetNames.join(', ');
+				checkBtn.disabled = false;
+				toast(T('Update check complete: ', '检查更新完成：') + foundTag);
+			};
+
+			/* 7. Download mirror validation */
+			const mirrorInput = document.getElementById('carbon-demo-mirror');
+			const mirrorSave = document.getElementById('cb-demo-mirror-save');
+			const mirrorStatus = document.getElementById('cb-mirror-status');
+			const MIRROR_RE = /^https:\/\/[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?(\/[A-Za-z0-9._~%+-]+)*\/?$/;
+			mirrorSave.onclick = () => {
+				const v = mirrorInput.value.trim();
+				if (v && !MIRROR_RE.test(v)) {
+					mirrorStatus.textContent = T('Enter an HTTPS mirror prefix such as https://mirror.example.com/.', '请输入 HTTPS 镜像前缀，例如 https://mirror.example.com/。');
+					return;
+				}
+				P.save({ mirror: v });
+				mirrorInput.value = v;
+				mirrorStatus.textContent = v ? T('Saved (demo tab): downloads try the mirror first.', '已保存（演示标签页）：下载优先尝试镜像。') : T('Saved. Downloads use GitHub directly.', '已保存，直接使用 GitHub 下载。');
+				toast(T('Mirror setting saved for this demo tab.', '镜像设置已保存到当前演示标签页。'));
+			};
 		}
 		if (active === 'admin/status/syslog') {
 			view.innerHTML = intro(T('System Log', '系统日志'), T('A sample of typical network and system events.', '预览网络与系统事件的示例日志。')) + section(T('Recent events', '最近事件'), '<div class="cbi-section-node"><pre class="demo-output">' + esc([
