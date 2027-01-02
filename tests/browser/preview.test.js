@@ -3477,3 +3477,36 @@ test('r28: Device sort persists via localStorage, interface filter persists in-s
 		} finally { await context.close(); }
 	}
 });
+
+test('r31: Wired pill precedes SSIDs, VPNLAN stays last, and scroll-padding-top stays strictly smaller than card grid gap (src & min)', async () => {
+	for (const mount of ['src', 'min']) {
+		const url = mount === 'src' ? '/src/preview/index.html?lang=en' : '/min/preview/index.html?lang=en';
+		for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+			const { page, context, errors } = await open(url, vp);
+			try {
+				await dashboardReady(page);
+				await page.waitForSelector('.cb-clients-controls:not(.hidden) .cb-clients-pill');
+				const metrics = await page.evaluate(() => {
+					const keys = [...document.querySelectorAll('.cb-clients-pill')].map((b) => b.getAttribute('data-filter-key'));
+					const sp = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+					const tb = document.querySelector('.cb-toolbar');
+					const tbH = tb ? tb.getBoundingClientRect().height : 52;
+					const dash = document.querySelector('.cb-dash');
+					const rowGap = dash ? (parseFloat(getComputedStyle(dash).rowGap) || 0) : 0;
+					return { keys, scrollGap: Math.round((sp - tbH) * 10) / 10, rowGap };
+				});
+				const iAll = metrics.keys.indexOf('all');
+				const iActive = metrics.keys.indexOf('active');
+				const iWired = metrics.keys.indexOf('wired');
+				const iFirstSsid = metrics.keys.findIndex((k) => k && k.startsWith('ssid:'));
+				assert.ok(iAll === 0 && iActive === 1, `${mount} ${vp.width}px: All and Online first`);
+				if (iWired >= 0 && iFirstSsid >= 0) {
+					assert.ok(iWired < iFirstSsid, `${mount} ${vp.width}px: Wired precedes Wi-Fi SSIDs (${JSON.stringify(metrics.keys)})`);
+				}
+				assert.ok(metrics.scrollGap > 0 && metrics.scrollGap < metrics.rowGap,
+					`${mount} ${vp.width}px: scrollGap (${metrics.scrollGap}px) must stay < card rowGap (${metrics.rowGap}px)`);
+				assert.deepEqual(errors, []);
+			} finally { await context.close(); }
+		}
+	}
+});

@@ -124,6 +124,11 @@ test('luci.carbon_edge_topology exists, imports rtnl before uci/fs, and is stric
 	assert.match(src, /return\s*\{\s*'luci\.carbon_edge_topology'\s*:\s*methods\s*\}/);
 	const methodKeys = extractObjectKeys(src, /\bconst\s+methods\s*=\s*\{/);
 	assert.deepEqual(methodKeys.sort(), ['routes', 'wired']);
+
+	// r31: live neighbor NUD state helper inside wired() stays strictly read-only
+	assert.match(src, /const\s+LIVE_NUD\s*=\s*rtnl\.const\.NUD_REACHABLE\s*\|\s*rtnl\.const\.NUD_DELAY\s*\|\s*rtnl\.const\.NUD_PROBE/);
+	assert.match(src, /function\s+live_neigh\s*\(/);
+	assert.match(src, /reply\.live\s*=\s*live;/);
 });
 
 test('luci-theme-carbon-edge ACL grants read-only access to luci.carbon_edge_topology wired and routes', () => {

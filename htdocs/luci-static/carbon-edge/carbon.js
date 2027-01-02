@@ -4559,7 +4559,7 @@
 				devTrack: new Map(),
 				allDevs: null, topoRates: new Map(), topoPrevDevs: null, topoRateGen: 0,
 				fdb: null, fdbCrowded: false, fdbSwitches: null, routes: null, gateways: null,
-				wiredMacs: null, wiredMacKey: '',
+				wiredMacs: null, wiredMacKey: '', liveNeighMacs: null,
 				topoBackendRetryAt: 0, topoBackendGen: 0, topoBackendInFlight: false,
 				clientFilter: readClientFilter(), clientSort: readClientSort(),
 				fetched: { ifs: false, devices: false, wireless: false, stations: false, info: false, conntrack: false, temps: false, cpu: false, topoBackend: false }
@@ -4976,21 +4976,76 @@
 				if (f.type === 'iface' && f.iface) return 'iface:' + f.iface;
 				return '';
 			}
+			const isVpnTag = (s) => /(?:^|[\s._-])(?:vpn|wg\d*|wireguard|ovpn|openvpn|tor|mullvad|proton|nordvpn|expressvpn|surfshark|tailscale|zerotier|pia)(?=$|[\s._-\d])/i.test(String(s || ''));
+			const ssidFamilyKey = (s) => {
+				const stripped = String(s || '')
+					.replace(/(?:^|[\s._-])(?:2\.4|5|6|60)\s*(?:g(?:hz)?)?(?=$|[\s._-])/ig, ' ')
+					.replace(/\s+/g, ' ')
+					.trim();
+				return (stripped || String(s || '')).toLowerCase();
+			};
+			const BAND_RANK = { '60g': 4, '6g': 3, '5g': 2, '2g': 1 };
+
 			function buildClientFilterOptions(list) {
 				const optsList = [
 					{ key: 'all', filter: null, label: t('All'), count: list.length },
 					{ key: 'active', filter: { type: 'active', label: t('Online') }, label: t('Online'), count: list.filter(isClientOnline).length, color: COLORS.green }
 				];
+				const wiredCount = list.filter((d) => matchesClientFilter(d, { type: 'wired' })).length;
+				const hasWiredNet = wiredCount > 0 || st.wiredMacs !== null;
+				if (hasWiredNet) {
+					optsList.push({
+						key: 'wired',
+						filter: { type: 'wired', label: t('Wired') },
+						label: t('Wired'),
+						count: wiredCount,
+						color: COLORS.indigo
+					});
+				}
+				const vpnApIf = new Set();
+				if (st.wireless && typeof st.wireless === 'object') {
+					Object.keys(st.wireless).forEach((radio) => {
+						const r = st.wireless[radio] || {};
+						(r.interfaces || []).forEach((i) => {
+							const ic = i && i.config ? i.config : {};
+							const iw = i && i.iwinfo ? i.iwinfo : {};
+							const ifname = i.ifname || iw.ifname || '';
+							const nets = Array.isArray(ic.network) ? ic.network : (ic.network ? [ic.network] : []);
+							if (ifname && nets.some((n) => isVpnTag(n))) vpnApIf.add(ifname);
+						});
+					});
+				}
 				const summary = C.wirelessSummary(st.wireless, st.stations);
 				const apRows = (summary && Array.isArray(summary.rows) ? summary.rows : []).filter((r) => r.ifname);
 				const seenIf = new Set();
 				const ssidCount = Object.create(null);
+				const familyMeta = new Map();
 				apRows.forEach((r) => {
 					const nm = r.ssid || t('Hidden network');
 					ssidCount[nm] = (ssidCount[nm] || 0) + 1;
+					const fk = ssidFamilyKey(nm);
+					const prev = familyMeta.get(fk) || { vpn: false, maxBand: 0 };
+					if (isVpnTag(nm) || vpnApIf.has(r.ifname)) prev.vpn = true;
+					const br = BAND_RANK[r.bandKey] || 0;
+					if (br > prev.maxBand) prev.maxBand = br;
+					familyMeta.set(fk, prev);
+				});
+				const orderedApRows = apRows.slice().sort((a, b) => {
+					const na = a.ssid || t('Hidden network'), nb = b.ssid || t('Hidden network');
+					const fka = ssidFamilyKey(na), fkb = ssidFamilyKey(nb);
+					const ma = familyMeta.get(fka) || { vpn: false, maxBand: 0 };
+					const mb = familyMeta.get(fkb) || { vpn: false, maxBand: 0 };
+					if (ma.vpn !== mb.vpn) return ma.vpn ? 1 : -1;
+					if (fka !== fkb) {
+						const cmp = fka.localeCompare(fkb, C.locale || undefined, { numeric: true, sensitivity: 'base' });
+						if (cmp !== 0) return cmp;
+					}
+					const ba = BAND_RANK[a.bandKey] || 0, bb = BAND_RANK[b.bandKey] || 0;
+					if (ba !== bb) return bb - ba;
+					return String(a.ifname || '').localeCompare(String(b.ifname || ''), undefined, { numeric: true });
 				});
 				const bandCss = { '2g': COLORS.teal, '5g': COLORS.blue, '6g': COLORS.purple, '60g': COLORS.indigo };
-				apRows.forEach((r) => {
+				orderedApRows.forEach((r) => {
 					if (seenIf.has(r.ifname)) return;
 					seenIf.add(r.ifname);
 					const base = r.ssid || t('Hidden network');
@@ -5017,18 +5072,8 @@
 						color: COLORS.blue
 					});
 				});
-				const wiredCount = list.filter((d) => matchesClientFilter(d, { type: 'wired' })).length;
-				const hasWiredNet = wiredCount > 0 || st.wiredMacs !== null;
-				if (hasWiredNet) {
-					optsList.push({
-						key: 'wired',
-						filter: { type: 'wired', label: t('Wired') },
-						label: t('Wired'),
-						count: wiredCount,
-						color: COLORS.indigo
-					});
-				}
 				if (Array.isArray(st.ifs)) {
+					const ifaceOpts = [];
 					st.ifs.forEach((i) => {
 						if (!i || !i.up || isLoopbackIface(i)) return;
 						const name = String(i.interface || '');
@@ -5037,15 +5082,18 @@
 						if (!v4 || !v4.address || v4.mask == null) return;
 						const cnt = list.filter((d) => sameSubnet4(d.ipaddr, v4.address, v4.mask)).length;
 						if (cnt > 0 || /^br-/.test(i.l3_device || i.device || '')) {
-							optsList.push({
+							ifaceOpts.push({
 								key: 'iface:' + name,
 								filter: { type: 'iface', iface: name, addr: v4.address, mask: v4.mask, label: name.toUpperCase() },
 								label: name.toUpperCase(),
 								count: cnt,
-								color: COLORS.teal
+								color: COLORS.teal,
+								vpn: isVpnTag(name) || /^vpn/i.test(name)
 							});
 						}
 					});
+					ifaceOpts.sort((a, b) => (a.vpn - b.vpn) || a.label.localeCompare(b.label, C.locale || undefined, { numeric: true }));
+					ifaceOpts.forEach((o) => optsList.push({ key: o.key, filter: o.filter, label: o.label, count: o.count, color: o.color }));
 				}
 				return optsList;
 			}
@@ -5088,6 +5136,12 @@
 				st.showAll = false;
 				paintClients();
 				if (fromTopo) {
+					const tb = document.querySelector('.cb-toolbar');
+					if (tb && tb.getBoundingClientRect) {
+						const h = Math.round(tb.offsetHeight || tb.getBoundingClientRect().height || 0);
+						if (h > 0 && document.documentElement)
+							document.documentElement.style.setProperty('--cb-toolbar-h', h + 'px');
+					}
 					if (typeof view.clients.el.scrollIntoView === 'function')
 						view.clients.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
 					if (!reducedMotion()) {
@@ -5851,6 +5905,7 @@
 				st.gateways = null;
 				st.wiredMacs = null;
 				st.wiredMacKey = '';
+				st.liveNeighMacs = null;
 				st.fetched.topoBackend = false;
 			}
 
@@ -5867,6 +5922,12 @@
 				st.devices = (leases || arp || st.stations || fdbPorts.length) ? C.mergeDevices({
 					leases: leases, leases6: st.rawLeases && st.rawLeases.dhcp6_leases, stations: st.stations, arp: arp, fdbPorts: fdbPorts, hints: st.hints, bands: st.apsBands, aliases: deviceNames.get()
 				}) : null;
+				if (st.devices && st.liveNeighMacs instanceof Set) {
+					st.devices.forEach((d) => {
+						if (d.active && !d.wifi && !d.port && !d.gateway && !st.liveNeighMacs.has(d.macaddr))
+							d.active = false;
+					});
+				}
 				st.wifiCount = (st.devices && Array.isArray(st.stations)) ? st.devices.filter((d) => d.wifi).length : null;
 			}
 
@@ -5892,6 +5953,7 @@
 						st.fdb = null;
 						st.fdbCrowded = false;
 						st.fdbSwitches = null;
+						st.liveNeighMacs = null;
 					}
 					else if (!wiredOut.skipped) {
 						const wiredRes = wiredOut.ok ? wiredOut.val : null;
@@ -5899,11 +5961,15 @@
 							st.fdb = Array.isArray(wiredRes.hosts) ? wiredRes.hosts : null;
 							st.fdbCrowded = !!wiredRes.crowded;
 							st.fdbSwitches = wiredRes.switches && typeof wiredRes.switches === 'object' && !Array.isArray(wiredRes.switches) ? wiredRes.switches : null;
+							st.liveNeighMacs = Array.isArray(wiredRes.live)
+								? new Set(wiredRes.live.map((m) => String(m || '').toLowerCase()).filter((m) => MAC_RE.test(m)))
+								: null;
 						}
 						else {
 							st.fdb = null;
 							st.fdbCrowded = false;
 							st.fdbSwitches = null;
+							st.liveNeighMacs = null;
 						}
 					}
 					if (st.fetched.devices) { recomputeDevices(); paintClients(); }

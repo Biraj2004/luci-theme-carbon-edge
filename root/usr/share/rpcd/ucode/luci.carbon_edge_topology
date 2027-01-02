@@ -157,6 +157,37 @@ function pinned_gws() {
 	return macs;
 }
 
+const LIVE_NUD = rtnl.const.NUD_REACHABLE | rtnl.const.NUD_DELAY | rtnl.const.NUD_PROBE;
+
+function live_neigh() {
+	let out = [], seen = {}, ok = false;
+
+	for (let fam in [ rtnl.const.AF_INET, rtnl.const.AF_INET6 ]) {
+		let res = rtnl.request(rtnl.const.RTM_GETNEIGH, rtnl.const.NLM_F_DUMP, { family: fam });
+
+		if (type(res) != 'array')
+			continue;
+
+		ok = true;
+
+		for (let n in res) {
+			let mac = (type(n) == 'object') ? norm_mac(n.lladdr) : null;
+
+			if (!mac || is_multicast(mac) || type(n.state) != 'int' ||
+			    !(n.state & LIVE_NUD) || (n.state & rtnl.const.NUD_PERMANENT) || seen[mac])
+				continue;
+
+			seen[mac] = true;
+			push(out, mac);
+
+			if (length(out) >= MAX_HOSTS)
+				return out;
+		}
+	}
+
+	return ok ? out : null;
+}
+
 function wired() {
 	let tb = bridge_table();
 
@@ -372,11 +403,14 @@ function switches() {
 const methods = {
 	wired: {
 		call: function() {
-			let hosts = wired(), sw = switches();
+			let hosts = wired(), sw = switches(), live = live_neigh();
 			let reply = (hosts == null) ? { hosts: [], crowded: true } : { hosts, crowded: false };
 
 			if (length(sw))
 				reply.switches = sw;
+
+			if (live != null)
+				reply.live = live;
 
 			return reply;
 		}

@@ -15,7 +15,7 @@
 [![Longevity](https://img.shields.io/badge/5--Year%20Stability-0%20Idle%20CPU%20%7C%200%20Flash%20Wear-10b981)](#5-year-unattended-longevity--zero-drain-audit)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
-[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release (`v1.0.0-r30`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Key Metrics**](#key-metrics--what-to-keep-in-mind) · [**How We Built It**](#how-we-built--verified-carbon-edge-r1--r30) · [**Architecture**](#architecture--isolation-model) · [**Install & Rollback**](#download--step-by-step-installation-guide) · [**Security & Privacy**](SECURITY.md)
+[**Launch Interactive Live Demo**](https://biraj2004.github.io/luci-theme-carbon-edge/) · [**Download Latest Release (`v1.0.0-r31`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) · [**Key Metrics**](#key-metrics--what-to-keep-in-mind) · [**How We Built It**](#how-we-built--verified-carbon-edge-r1--r31) · [**Architecture**](#architecture--isolation-model) · [**Install & Rollback**](#download--step-by-step-installation-guide) · [**Security & Privacy**](SECURITY.md)
 
 </div>
 
@@ -32,13 +32,13 @@ Stock OpenWrt gives you carrier-grade networking power inside a dated 2008 table
 
 - **100% Native LuCI Control — Zero Settings Hidden (`43 / 43` Routes Verified):** Stay in clean **Simple** mode for everyday monitoring, or flip to **Pro** anytime for every OpenWrt page, plugin, and modal (`Interfaces`, `Wireless`, `DHCP/DNS`, `Firewall`, `SQM QoS`, `PBR Policy Routing`, `Bandwidth Monitor`, `WireGuard`, `Software`, `Attended Sysupgrade`).
 - **Tiny Footprint, Zero Background Load (`0%` Idle Router CPU):** Ships as a **`272.1 KiB` `.apk`** (`275.0 KiB` `.ipk`), adds zero resident daemons or cron jobs, and never writes continuously to router flash or syslog — engineered for **5+ years** of unattended stability.
-- **Interactive Discovery Filtering & Persistent Preferences (`r25–r28`):** Filter **Discovered devices** directly by **`Online`**, active **Wi-Fi SSIDs**, **`Wired`**, or custom **interfaces** — synchronized bidirectionally with **Network topology**, with persistent sort order (`localStorage`), session-scoped interface filters (`sessionStorage`) that self-heal when interfaces change, and `12` device icons (including **Router**) + **62+ brands / 10,387 IEEE OUIs**.
+- **Interactive Discovery Filtering & Persistent Preferences (`r25–r31`):** Filter **Discovered devices** directly in rule-based order (**`All`** → **`Online`** (live `rtnl` reachability + Wi-Fi/FDB parity, excluding `STALE` ARP ghosts) → **`Wired`** → Regular **Wi-Fi SSIDs** grouped by family with `5 GHz`/`6 GHz` before `2.4 GHz` → VPN SSIDs → custom VLANs → **`VPNLAN`**), synchronized bidirectionally with **Network topology** with crisp zero-peek auto-scroll (`--cb-scroll-gap`), persistent sort (`localStorage`), self-healing session filters (`sessionStorage`), `12` device icons (including **Router**), and **129 brands / 60 SVG icons / 12,174 IEEE OUIs**.
 - **Built-In Privacy Protection & Zero-Jitter UI:** One tap on **Privacy** blurs WAN/LAN IPs, MACs, and WireGuard endpoints before taking screenshots. Associated Stations tables hold `0px` poll-to-poll layout shift across screen sizes (`390px` to `1920px+`), and password fields use animated **Eye / Crossed-Eye** toggles everywhere.
 - **Fast Typo-Tolerant Search (`Ctrl+K`) & Accidental-Click Safety:** Jump straight to any route even with typos (`wireles`, `wirguard`), protect destructive actions (**Log out**, **Walk Test → Clear**) with **`650 ms` hold-to-confirm**, and inspect hardware with multi-sensor thermals (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`) + phone-first **Wi-Fi Walk Test**.
 
 ---
 
-## Visual Preview (`v1.0.0-r30`)
+## Visual Preview (`v1.0.0-r31`)
 
 | Carbon Edge OLED Black (Live `25.12.7`, Privacy Mask ON) | Carbon Edge Light (Live `25.12.7`, Privacy Mask ON) |
 |---|---|
@@ -54,9 +54,9 @@ Stock OpenWrt gives you carrier-grade networking power inside a dated 2008 table
 
 ---
 
-## How We Built & Verified Carbon Edge (`r1 → r30`)
+## How We Built & Verified Carbon Edge (`r1 → r31`)
 
-Carbon Edge was crafted across **30 releases** into this stable baseline, verified both in headless CI and live against a real two-router OpenWrt AX6000 mesh (`192.168.0.1` primary gateway + `192.168.0.2` wireless backhaul node):
+Carbon Edge was crafted across **31 releases** into this stable baseline, verified both in headless CI and live against a real two-router OpenWrt AX6000 mesh (`192.168.0.1` primary gateway + `192.168.0.2` wireless backhaul node):
 
 <p align="center">
   <img src=".github/diagrams/verification-pipeline.svg" alt="Carbon Edge Verification and Release Engineering Pipeline" width="100%">
@@ -69,7 +69,8 @@ Carbon Edge was crafted across **30 releases** into this stable baseline, verifi
    - **`r19–r24`:** Clamped hover tooltips inside viewports, eliminated scrollbar layout shifts (`scrollbar-gutter: stable`), leveled multi-sensor dashboard tiles, added full-parity updater alert spacing & mirror helptips.
    - **`r25–r27`:** Added the missing **Router** icon (`12` device icon cards total), expanded vendor/OUI coverage (`62+` India & global brands), showed custom device aliases & icons inside Wi-Fi **Associated Stations**, eliminated polling rate layout shift (`0px`), kept `Disconnect` buttons cleanly aligned (`16px` right gap, `0` clipping across screens), wired bidirectional **Topology ↔ Discovered Devices** filter pills with clean multi-line wrapping, upgraded password reveal toggles to animated **Eye / Crossed-Eye** SVGs everywhere, and made the `Device names` drawer (`256`-entry cap) cleanly scrollable.
    - **`r28`:** Added permanent Device Sort persistence (`localStorage`: `carbon.clientSort` with async traffic-rate recovery), in-session Interface/SSID Filter persistence (`sessionStorage`: `carbon.clientFilter` with self-healing removal of extinct SSIDs), unified visible `thin` (`6px`) scrollbars across `Search`, drawers & `overflow-y: auto` page-action dropdowns, and cushioned **Associated Stations** signal badges (`min-width: 84px`).
-   - **`r29–r30` (Final Signed Baseline):** Enabled first-party persistent ECDSA P-256 **`.apk` signing (`APK_SIGNING_KEY`)** with `carbon-edge-apk.pem` (`SHA-256: 161cfcc1795cbd30fc8e9e80617ece32f5505e6a6e7a641635a8b885070733fa`) and `carbon-edge-empty.adb`, added the top-right login GitHub pill & Settings Releases quick link, and fixed revisioned release tag parsing (`vX.Y.Z-rN`) in `luci.carbon_edge_update` so 1-click browser updates work end-to-end across OpenWrt `25.12` (`apk`) and `23.05 / 24.10` (`opkg`). Future releases remain bug fixes and small polish improvements.
+   - **`r29–r30`:** Enabled first-party persistent ECDSA P-256 **`.apk` signing (`APK_SIGNING_KEY`)** with `carbon-edge-apk.pem` (`SHA-256: 161cfcc1795cbd30fc8e9e80617ece32f5505e6a6e7a641635a8b885070733fa`) and `carbon-edge-empty.adb`, added the top-right login GitHub pill & Settings Releases quick link, and fixed revisioned release tag parsing (`vX.Y.Z-rN`) in `luci.carbon_edge_update` so 1-click browser updates work end-to-end across OpenWrt `25.12` (`apk`) and `23.05 / 24.10` (`opkg`).
+   - **`r31` (Current Baseline):** Added netlink neighbor state parity (`NUD_REACHABLE | NUD_DELAY | NUD_PROBE`) inside `luci.carbon_edge_topology/wired` so `STALE` ARP ghosts no longer inflate `Online` counts; standardized **Discovered devices** filter ordering (`All → Online → Wired → Regular SSIDs (5/6 GHz before 2.4 GHz) → VPN SSIDs → Custom VLANs → VPNLAN`); expanded brand recognition to **129 brands / 60 SVG icons / 12,174 IEEE OUIs** (fixed Tablet `HOST_RULES` precedence, added Indian & enterprise printers, desktops/motherboards/homelab & smart-home brands); and fixed Topology auto-scroll landing clearance (`--cb-scroll-gap` `12px` desktop / `9px` mobile + pre-scroll toolbar height sync).
 
 ---
 
@@ -137,14 +138,14 @@ Audited directly across both `Carbon Edge` source code (`root/`, `htdocs/`, `uco
 
 ## Feature & Quality Matrix: Default LuCI vs Official `Carbon` vs `Carbon Edge`
 
-| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r30`) |
+| Capability | Default `Bootstrap` | Official `Carbon` | `Carbon Edge` (`v1.0.0-r31`) |
 |---|---|---|---|
 | **Native LuCI Settings & Plugins (`Interfaces`, `Wireless`, `Firewall`, `PBR`, `SQM`, `Sysupgrade`)** | Yes (`43/43`) | Yes | **Yes (`43/43` verified in `Pro` mode on `25.12.7`; `Simple` + `Ctrl+K` Search)** |
 | **Isolated Coexistence (`/luci-static/carbon-edge`, `/etc/config/carbon_edge`)** | N/A | `/luci-static/carbon` | **Yes — coexists side-by-side with `Bootstrap` & `Carbon`** |
 | **Theme Appearance & Content Width** | Light only, fixed | Light / Dark / Auto | **OLED Black default + Light/Dark/Auto + `Standard` (default) / `Full` width (`1920×1080` parity)** |
 | **Discovered Devices Filtering, Sorting & Topology Sync** | Basic lease list | Topology jump only | **Direct `Online` / SSID / `Wired` / Interface filter pills synced with Topology · Persistent Sort (`localStorage`) + Self-Healing Session Filter (`sessionStorage`)** |
 | **Associated Stations Stability & Custom Names** | Raw host / rates | Raw host, row height jumps | **Custom aliases + brand icons (`Router` + `12` types), `0px` poll layout shift, cushioned signal badges (`84px`), zero-clip `Disconnect` buttons** |
-| **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **62+ brands / 10,387 IEEE OUIs** |
+| **Device Brand Coverage (India + Global)** | Generic | 35+ brands | **129 brands / 60 SVG icons / 12,174 IEEE OUIs** |
 | **Scrollbars & Long Action Menus** | Browser default | Hidden drawer bars, clipped action dropdowns | **Uniform visible `thin` (`6px`) scrollbars across Search (`Ctrl+K`), customization drawers & `256`-entry Device Names + `overflow-y: auto` dropdowns** |
 | **Password Field Reveal & Privacy Mask** | Text/plain star fallback | Basic inputs | **SVG Eye / Crossed-Eye toggles on all password inputs/modals (`0` `*` fallbacks) + 1-click Privacy Mask (`WAN/LAN IP`, `MAC`, `WireGuard`)** |
 | **Multi-Sensor Thermals, WireGuard & Walk Test** | Minimal | Single temp (`+2` hidden) | **All thermal sensors (`Wi-Fi 1`, `Wi-Fi 0`, `CPU`), WireGuard VPN standby card, & phone-first `iwinfo` Wi-Fi Walk Test** |
@@ -188,13 +189,13 @@ Nothing touches or overwrites your network, firewall, Wi-Fi, or VPN settings.
 
 ### Step 2 — Choose What to Download
 
-Open [**Latest Release (`v1.0.0-r30`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and pick the installer or package for your OpenWrt version:
+Open [**Latest Release (`v1.0.0-r31`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) and pick the installer or package for your OpenWrt version:
 
 | Your Router's OpenWrt Version | Recommended Asset | Notes |
 |---|---|---|
 | **Any OpenWrt `23.05 / 24.10 / 25.x`** (Signed `.apk` + `.ipk`) | **`carbon-edge-install.sh`** | Automatically embeds the signed `.apk` (and empty index for tagged `/etc/apk/world` feeds) on OpenWrt 25.x or `.ipk` on 23.05/24.10 — enables native 1-click UI updates. Add `--trust-key` to trust `carbon-edge-apk.pem` for LuCI package uploads. |
-| **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-1.0.0-r30.apk`** (`~272 KiB`) | Signed `.apk` package verified with `carbon-edge-apk.pem` (`161cfcc1795...`). |
-| **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_1.0.0-r30_all.ipk`** (`~275 KiB`) | Native `opkg` package supporting 1-click upgrades in **Pro → System → Carbon Edge Settings**. |
+| **OpenWrt `25.x` Stable** (`apk`) | **`luci-theme-carbon-edge-1.0.0-r31.apk`** (`~290 KiB`) | Signed `.apk` package verified with `carbon-edge-apk.pem` (`161cfcc1795...`). |
+| **OpenWrt `23.05 / 24.10` Stable** (`opkg`) | **`luci-theme-carbon-edge_1.0.0-r31_all.ipk`** (`~293 KiB`) | Native `opkg` package supporting 1-click upgrades in **Pro → System → Carbon Edge Settings**. |
 | **Read-only / Custom-ROM Fallback** | **`carbon-edge-install.sh --files`** | Copies files directly into `/luci-static/carbon-edge` without registering a package. |
 
 > **Optional Integrity Check:** Download `SHA256SUMS` alongside any file and run `sha256sum -c SHA256SUMS --ignore-missing` before installing.

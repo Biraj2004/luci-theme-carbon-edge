@@ -691,3 +691,56 @@ test('device rename adds Router icon, assoclist shows renamed host aliases, and 
 	assert.match(builtCss, /\.cb-clients-controls/);
 	assert.match(builtCss, /\.cb-pw-eye-btn/);
 });
+
+test('r31: live neighbor Online parity, rule-based filter pill order, expanded brands/tablets, and crisp auto-scroll offset', () => {
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const edgeCss = fs.readFileSync('styles/20-carbon-edge.css', 'utf8');
+	const builtCss = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.css', 'utf8');
+	const brandsSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/brands.js', 'utf8');
+
+	// 1. Live neighbor MAC set integration in carbon.js
+	assert.match(carbonSrc, /st\.liveNeighMacs\s*=/);
+	assert.match(carbonSrc, /!st\.liveNeighMacs\.has\(d\.macaddr\)/);
+
+	// 2. Rule-based filter order helpers: Wired after Online, SSIDs grouped by family (higher band first), VPN last
+	assert.match(carbonSrc, /function ssidFamilyKey|const ssidFamilyKey\s*=/);
+	const onlinePos = carbonSrc.indexOf("key: 'active'");
+	const wiredPos = carbonSrc.indexOf("key: 'wired'");
+	const ssidPos = carbonSrc.indexOf("key: 'ssid:'");
+	assert.ok(onlinePos > 0 && wiredPos > onlinePos && ssidPos > wiredPos, 'Online -> Wired -> Wireless SSIDs order in buildClientFilterOptions');
+
+	// 3. Responsive scroll-padding-top inside card gap + pre-scroll toolbar sync
+	assert.match(edgeCss, /scroll-padding-top:\s*calc\(var\(--cb-toolbar-h,\s*52px\)\s*\+\s*var\(--cb-scroll-gap,\s*12px\)\)/);
+	assert.match(edgeCss, /--cb-scroll-gap:\s*9px/);
+	assert.match(builtCss, /--cb-scroll-gap:\s*9px/);
+
+	// 4. Expanded brands & tablet precedence check
+	const C = {};
+	const win = {
+		Carbon: C, location: { search: '' }, navigator: { language: 'en' },
+		atob: (b64) => Buffer.from(b64, 'base64').toString('latin1'),
+		matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
+		CustomEvent: function () {}, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null }
+	};
+	vm.runInNewContext(carbonSrc + '\n' + brandsSrc, {
+		window: win, navigator: win.navigator, location: win.location, atob: win.atob,
+		matchMedia: win.matchMedia, addEventListener: win.addEventListener,
+		document: {
+			createElement: () => ({}),
+			querySelector: () => null,
+			addEventListener() {},
+			documentElement: { getAttribute: () => null, setAttribute() {}, classList: { toggle() {}, contains: () => false, add() {}, remove() {} } }
+		},
+		CustomEvent: win.CustomEvent, localStorage: win.localStorage, sessionStorage: win.sessionStorage
+	});
+	assert.ok(Object.keys(C.BRAND_DATA.brands).length >= 120, 'expected >= 120 brand entries');
+	for (const k of ['proxmox', 'truenas', 'ubuntu', 'pantum', 'kyocera', 'ricoh', 'xerox', 'cisco', 'garmin', 'roborock', 'tapo', 'gigabyte', 'asrock']) {
+		assert.ok(C.BRAND_DATA.brands[k], 'missing expanded r31 brand: ' + k);
+	}
+	assert.equal(C.identify('Galaxy-Tab-S9', '02:11:22:33:44:55').type, 'tablet');
+	assert.equal(C.identify('Xiaomi-Pad-6', '02:11:22:33:44:55').type, 'tablet');
+	assert.equal(C.identify('OnePlus-Pad', '02:11:22:33:44:55').type, 'tablet');
+	assert.equal(C.identify('Epson-EcoTank-L3250', '02:11:22:33:44:55').type, 'printer');
+	assert.equal(C.identify('Canon-PIXMA-G3010', '02:11:22:33:44:55').type, 'printer');
+	assert.equal(C.identify('proxmox', '02:11:22:33:44:55').key, 'proxmox');
+});
