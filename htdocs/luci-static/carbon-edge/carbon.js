@@ -5953,7 +5953,6 @@
 						st.fdb = null;
 						st.fdbCrowded = false;
 						st.fdbSwitches = null;
-						st.liveNeighMacs = null;
 					}
 					else if (!wiredOut.skipped) {
 						const wiredRes = wiredOut.ok ? wiredOut.val : null;
@@ -5961,15 +5960,11 @@
 							st.fdb = Array.isArray(wiredRes.hosts) ? wiredRes.hosts : null;
 							st.fdbCrowded = !!wiredRes.crowded;
 							st.fdbSwitches = wiredRes.switches && typeof wiredRes.switches === 'object' && !Array.isArray(wiredRes.switches) ? wiredRes.switches : null;
-							st.liveNeighMacs = Array.isArray(wiredRes.live)
-								? new Set(wiredRes.live.map((m) => String(m || '').toLowerCase()).filter((m) => MAC_RE.test(m)))
-								: null;
 						}
 						else {
 							st.fdb = null;
 							st.fdbCrowded = false;
 							st.fdbSwitches = null;
-							st.liveNeighMacs = null;
 						}
 					}
 					if (st.fetched.devices) { recomputeDevices(); paintClients(); }
@@ -5989,7 +5984,16 @@
 					if (st.fetched.devices && Array.isArray(st.fdb) && !st.fdbCrowded) { recomputeDevices(); paintClients(); }
 					paintTopology();
 				});
-				await Promise.all([pWired, pRoutes]);
+				const pNeigh = typeof P.topologyNeigh === 'function'
+					? safe(P.topologyNeigh).then((neighRes) => {
+						if (gen !== st.topoBackendGen || !computeNeeds(activeLayout).topologyBackend) return;
+						st.liveNeighMacs = (neighRes && Array.isArray(neighRes.live))
+							? new Set(neighRes.live.map((m) => String(m || '').toLowerCase()).filter((m) => MAC_RE.test(m)))
+							: null;
+						if (st.fetched.devices) { recomputeDevices(); paintClients(); }
+					})
+					: Promise.resolve();
+				await Promise.all([pWired, pRoutes, pNeigh]);
 				if (gen !== st.topoBackendGen) return;
 				st.topoBackendInFlight = false;
 				st.fetched.topoBackend = true;

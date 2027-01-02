@@ -9,7 +9,7 @@
 				"network.device": [ "status" ],
 				"network.wireless": [ "status" ],
 				"iwinfo": [ "assoclist" ],
-				"luci.carbon_edge_topology": [ "wired", "routes" ],
+				"luci.carbon_edge_topology": [ "wired", "routes", "neigh" ],
 				"luci.carbon_edge_names": [ "list" ],
 				"luci.wireguard": [ "getWgInstances" ],
 				"luci-rpc": [ "getDHCPLeases", "getNetworkDevices", "getHostHints", "getWirelessDevices" ],

@@ -120,21 +120,20 @@ test('luci.carbon_edge_topology exists, imports rtnl before uci/fs, and is stric
 	assert.match(src, /MAX_PER_PORT\s*=\s*128/);
 	assert.match(src, /FDB_DUMP_S\s*=\s*30/);
 
-	// Exposes strictly wired and routes under luci.carbon_edge_topology
+	// Exposes strictly neigh, routes, and wired under luci.carbon_edge_topology
 	assert.match(src, /return\s*\{\s*'luci\.carbon_edge_topology'\s*:\s*methods\s*\}/);
 	const methodKeys = extractObjectKeys(src, /\bconst\s+methods\s*=\s*\{/);
-	assert.deepEqual(methodKeys.sort(), ['routes', 'wired']);
+	assert.deepEqual(methodKeys.sort(), ['neigh', 'routes', 'wired']);
 
-	// r31: live neighbor NUD state helper inside wired() stays strictly read-only
-	assert.match(src, /const\s+LIVE_NUD\s*=\s*rtnl\.const\.NUD_REACHABLE\s*\|\s*rtnl\.const\.NUD_DELAY\s*\|\s*rtnl\.const\.NUD_PROBE/);
+	// r31: live neighbor NUD state helper inside neigh() stays strictly read-only
+	assert.match(src, /const\s+LIVE_NUD\s*=\s*\(rtnl\.const\.NUD_REACHABLE/);
 	assert.match(src, /function\s+live_neigh\s*\(/);
-	assert.match(src, /reply\.live\s*=\s*live;/);
 });
 
-test('luci-theme-carbon-edge ACL grants read-only access to luci.carbon_edge_topology wired and routes', () => {
+test('luci-theme-carbon-edge ACL grants read-only access to luci.carbon_edge_topology wired, routes and neigh', () => {
 	const acl = JSON.parse(fs.readFileSync(ACL, 'utf8'));
 	const readUbus = acl['luci-theme-carbon-edge']?.read?.ubus || {};
-	assert.deepEqual(readUbus['luci.carbon_edge_topology'], ['wired', 'routes']);
+	assert.deepEqual(readUbus['luci.carbon_edge_topology'], ['wired', 'routes', 'neigh']);
 	const writeUbus = acl['luci-theme-carbon-edge']?.write?.ubus || {};
 	assert.equal(writeUbus['luci.carbon_edge_topology'], undefined, 'no write methods granted');
 });

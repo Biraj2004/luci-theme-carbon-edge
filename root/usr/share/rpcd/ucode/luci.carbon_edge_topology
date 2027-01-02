@@ -157,7 +157,7 @@ function pinned_gws() {
 	return macs;
 }
 
-const LIVE_NUD = rtnl.const.NUD_REACHABLE | rtnl.const.NUD_DELAY | rtnl.const.NUD_PROBE;
+const LIVE_NUD = (rtnl.const.NUD_REACHABLE ?? 2) | (rtnl.const.NUD_DELAY ?? 8) | (rtnl.const.NUD_PROBE ?? 16);
 
 function live_neigh() {
 	let out = [], seen = {}, ok = false;
@@ -403,16 +403,20 @@ function switches() {
 const methods = {
 	wired: {
 		call: function() {
-			let hosts = wired(), sw = switches(), live = live_neigh();
+			let hosts = wired(), sw = switches();
 			let reply = (hosts == null) ? { hosts: [], crowded: true } : { hosts, crowded: false };
 
 			if (length(sw))
 				reply.switches = sw;
 
-			if (live != null)
-				reply.live = live;
-
 			return reply;
+		}
+	},
+
+	neigh: {
+		call: function() {
+			let live = live_neigh();
+			return (live == null) ? { live: null } : { live };
 		}
 	},
 
