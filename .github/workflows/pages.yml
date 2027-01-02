@@ -7,6 +7,7 @@ on:
       - 'preview/**'
       - 'htdocs/luci-static/carbon-edge/**'
       - 'scripts/build-demo.py'
+      - 'root/usr/share/carbon-edge/version'
       - '.github/workflows/pages.yml'
       - 'LICENSE'
   pull_request:
@@ -14,6 +15,7 @@ on:
       - 'preview/**'
       - 'htdocs/luci-static/carbon-edge/**'
       - 'scripts/build-demo.py'
+      - 'root/usr/share/carbon-edge/version'
       - '.github/workflows/pages.yml'
       - 'LICENSE'
   workflow_run:

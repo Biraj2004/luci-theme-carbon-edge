@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Package the static preview and the actual theme assets for GitHub Pages."""
 from pathlib import Path
+import re
 import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,10 @@ def build():
                 f'<script src="assets/carbon-edge/carbon.js?v={VERSION}"></script>',
                 f'<script>window.CarbonHideLanguageSwitch = true; window.CarbonDemoDefaultOled = true;</script>\n\t<script src="assets/carbon-edge/carbon.js?v={VERSION}"></script>'
             )
+            if name == "login.html":
+                content = re.sub(r'id="login-ver">v[^<]*<', f'id="login-ver">v{VERSION}<', content)
+        elif name == "mock.js":
+            content = re.sub(r"themeVersion:\s*'[^']*'", f"themeVersion: '{VERSION}'", content)
         (OUTPUT / name).write_text(content, encoding="utf-8")
     assets = OUTPUT / "assets" / "carbon-edge"
     assets.mkdir(parents=True)

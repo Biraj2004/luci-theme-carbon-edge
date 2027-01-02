@@ -15,7 +15,8 @@
 		]],
 		['system', T('System', '系统'), [
 			['system', T('System', '系统')], ['admin', T('Administration', '管理权')], ['package-manager', T('Software', '软件包')],
-			['flash', T('Backup / Flash Firmware', '备份与升级')], ['reboot', T('Reboot', '重启')]
+			['flash', T('Backup / Flash Firmware', '备份与升级')], ['reboot', T('Reboot', '重启')],
+			['carbon-edge', T('Carbon Edge Settings', 'Carbon Edge 设置')]
 		]],
 		['network', T('Network', '网络'), [
 			['network', T('Interfaces', '接口')], ['wireless', T('Wireless', '无线')],
@@ -25,7 +26,7 @@
 
 	const url = (path) => 'index.html?' + new URLSearchParams({ lang: ZH ? 'zh-Hans' : 'en', page: path });
 	const defaults = { hostname: 'OpenWrt', ssid: 'Carbon-Home', channel: '6', encryption: 'psk2', enabled: true, guest: false };
-	const meta = { model: 'Carbon Edge AX6000 Demo', dist: 'OpenWrt 25.12.7', themeVersion: '1.0.0-r18' };
+	const meta = { model: 'Carbon Edge AX6000 Demo', dist: 'OpenWrt 25.12.7', themeVersion: '1.0.0-r32' };
 	let settings = Object.assign({}, defaults);
 	try { Object.assign(settings, JSON.parse(sessionStorage.getItem('carbon.demo.settings') || '{}')); } catch (e) { /* storage may be blocked */ }
 

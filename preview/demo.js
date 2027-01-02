@@ -60,7 +60,7 @@
 	document.title = P.title(active).filter(Boolean).join(' · ') + ' — Carbon Edge';
 	document.querySelector('.cb-brand').href = P.url(overview);
 	document.querySelector('.cb-brand-text strong').textContent = P.settings.hostname;
-	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE v' + esc(P.meta.themeVersion) + '</strong>' + T('Explore Carbon Edge (forked from Carbon) with OLED Black, Ctrl+K Search, and Privacy Mask.', '使用模拟数据体验 Carbon Edge 主题效果。') + '</span><div class="demo-links">' + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
+	document.getElementById('demo-banner').innerHTML = '<span><strong>CARBON EDGE v' + esc(P.meta.themeVersion) + '</strong>' + T('OpenWrt 25.12.7 · 79 device icons · 177 brands · 12.4k+ OUIs · OLED Black · Ctrl+K Search · Privacy Mask · Walk Test.', 'OpenWrt 25.12.7 · 79 设备图标 · 177 品牌 · 1.24 万+ OUI · OLED 纯黑 · Ctrl+K 搜索 · 隐私遮罩 · 漫游测速。') + '</span><div class="demo-links">' + link('admin/network/dhcp', T('Devices', '设备')) + link('admin/status/syslog', T('Logs', '系统日志')) + '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Releases ↗', '发布版本 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('Docs ↗', '文档 ↗') + '</a><a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>';
 	document.getElementById('indicators').textContent = T('Demo', '演示模式');
 	C.initShell({
 		logoutUrl: 'login.html?lang=' + document.documentElement.lang,
@@ -89,7 +89,8 @@
 			const board = await P.provider.board();
 			view.innerHTML = section(T('System details', '系统详情'), table([T('Property', '项目'), T('Value', '值')], [
 				[T('Hostname', '主机名'), esc(board.hostname)], [T('Model', '型号'), esc(board.model)],
-				[T('Firmware', '固件'), esc(board.release.description)], [T('Kernel', '内核'), esc(board.kernel)]
+				[T('Firmware', '固件'), esc(board.release.description)], [T('Kernel', '内核'), esc(board.kernel)],
+				[T('Theme', '主题'), 'Carbon Edge v' + esc(P.meta.themeVersion) + ' · <a href="https://github.com/mrjoechen/luci-theme-carbon" target="_blank" rel="noopener noreferrer">' + T('based on Carbon', '基于 Carbon') + '</a>']
 			]));
 			const host = document.createElement('div'); host.id = 'cb-dashboard';
 			view.before(host);
@@ -159,7 +160,8 @@
 			f.onsubmit = (e) => { e.preventDefault(); f.reset(); toast(T('Validation passed. No password was changed.', '校验通过，演示未修改任何密码。')); };
 		}
 		if (active === 'admin/system/package-manager') {
-			const packages = [ ['luci-theme-carbon-edge', C.version, true], ['luci-base', '25.040.12345', true], ['dnsmasq', '2.90-r4', true], ['luci-app-ddns', '2.8.2-r1', false], ['luci-app-upnp', '1.0.0-r2', false] ];
+			const themeVer = (C.version && C.version !== 'dev') ? C.version : P.meta.themeVersion;
+			const packages = [ ['luci-theme-carbon-edge', themeVer, true], ['luci-base', '25.040.12345', true], ['dnsmasq', '2.90-r4', true], ['luci-app-ddns', '2.8.2-r1', false], ['luci-app-upnp', '1.0.0-r2', false] ];
 			let installed = {};
 			try { installed = JSON.parse(sessionStorage.getItem('carbon.demo.packages') || '{}'); } catch (e) { /* defaults */ }
 			view.innerHTML = intro(T('Software', '软件包'), T('Browse a small sample catalogue and simulate package installation.', '浏览示例软件包列表，体验模拟安装。')) + '<div class="demo-tools"><label for="package-search">' + T('Filter', '筛选') + '</label>' + input('package-search', '', 'type="search" placeholder="luci"') + '</div><div id="package-table"></div>';
@@ -176,7 +178,7 @@
 			}; draw();
 		}
 		if (active === 'admin/system/flash') {
-			view.innerHTML = intro(T('Backup & Upgrade', '备份与升级'), T('Explore the backup controls with a sample configuration file.', '体验备份操作，下载当前演示配置的示例文件。')) + section(T('Backup configuration', '备份配置'), '<div class="cbi-section-node"><p>' + T('The JSON download contains only demo settings. It is not an OpenWrt backup.', '下载的 JSON 仅包含演示设置，不是 OpenWrt 系统备份。') + '</p><div class="demo-tools">' + button(T('Download demo backup', '下载演示备份'), 'backup', 'apply') + button(T('Reset demo settings', '重置演示设置'), 'reset', 'reset') + '</div></div>') + section(T('Firmware', '固件升级'), '<div class="cbi-section-node"><p>OpenWrt 25.12-SNAPSHOT · ARMv8 · Carbon Edge AX6000 Demo</p><p class="demo-muted">' + T('Firmware upload is unavailable in this static demo.', '静态演示不提供固件上传功能。') + '</p><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Download Carbon Edge releases ↗', '下载 Carbon Edge 发布版本 ↗') + '</a></div>');
+			view.innerHTML = intro(T('Backup & Upgrade', '备份与升级'), T('Explore the backup controls with a sample configuration file.', '体验备份操作，下载当前演示配置的示例文件。')) + section(T('Backup configuration', '备份配置'), '<div class="cbi-section-node"><p>' + T('The JSON download contains only demo settings. It is not an OpenWrt backup.', '下载的 JSON 仅包含演示设置，不是 OpenWrt 系统备份。') + '</p><div class="demo-tools">' + button(T('Download demo backup', '下载演示备份'), 'backup', 'apply') + button(T('Reset demo settings', '重置演示设置'), 'reset', 'reset') + '</div></div>') + section(T('Firmware', '固件升级'), '<div class="cbi-section-node"><p>' + esc(P.meta.dist) + ' · ARMv8 · ' + esc(P.meta.model) + '</p><p class="demo-muted">' + T('Firmware upload is unavailable in this static demo.', '静态演示不提供固件上传功能。') + '</p><div class="demo-tools"><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('Download Carbon Edge releases ↗', '下载 Carbon Edge 发布版本 ↗') + '</a><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('Documentation ↗', '查看文档 ↗') + '</a></div></div>');
 			view.querySelector('[data-action="backup"]').onclick = () => { download('carbon-demo-backup.json', JSON.stringify({ demo: true, settings: P.settings }, null, 2)); toast(T('Demo backup downloaded.', '演示备份已下载。')); };
 			view.querySelector('[data-action="reset"]').onclick = () => confirmDemo(T('Reset demo settings?', '重置演示设置？'), T('Restore the sample configuration and package list for this tab.', '恢复当前标签页的示例配置和软件包列表。'), () => {
 				try { sessionStorage.removeItem('carbon.demo.settings'); sessionStorage.removeItem('carbon.demo.packages'); } catch (e) { /* no persisted data */ }
@@ -191,6 +193,18 @@
 				document.getElementById('reboot-status').textContent = T('Restarting the demo…', '正在模拟重启…');
 				setTimeout(() => { btn.disabled = false; document.getElementById('reboot-status').textContent = T('Demo ready. All services are online.', '演示已就绪，所有模拟服务均在线。'); }, 2000);
 			});
+		}
+		if (active === 'admin/system/carbon-edge') {
+			view.innerHTML = intro('Carbon Edge', T('Isolated glassmorphic OpenWrt LuCI theme with offline brand detection, OLED Black, Quick Search, Privacy Mask, Live Network Topology, and self-updater.', '独立安装的 OpenWrt LuCI 毛玻璃主题，内置离线品牌识别、OLED 纯黑、快捷搜索、隐私遮罩、实时拓扑与在线更新。')) +
+				section(T('Release & Credits', '版本与致谢'), table([T('Item', '项目'), T('Details', '详情')], [
+					[T('Installed version', '当前版本'), '<strong>v' + esc(P.meta.themeVersion) + '</strong>'],
+					[T('Target firmware', '目标固件'), esc(P.meta.dist) + ' (OpenWrt 23.05 / 24.10 .ipk · 25.12 .apk)'],
+					[T('Device detection', '设备识别'), '79 SVG icons · 177 brand rules · 12,491 IEEE OUIs'],
+					[T('Author & Maintainer', '作者与维护者'), '<a href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">Biraj2004 / luci-theme-carbon-edge ↗</a>'],
+					[T('Upstream Theme', '上游主题'), '<a href="https://github.com/mrjoechen/luci-theme-carbon" target="_blank" rel="noopener noreferrer">mrjoechen / luci-theme-carbon ↗</a>'],
+					[T('License', '开源协议'), '<a href="LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0 ↗</a>']
+				])) +
+				section(T('Links', '相关链接'), '<div class="cbi-section-node demo-tools"><a class="btn cbi-button cbi-button-apply" href="https://github.com/Biraj2004/luci-theme-carbon-edge/releases" target="_blank" rel="noopener noreferrer">' + T('View Releases ↗', '查看发布版本 ↗') + '</a><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge#readme" target="_blank" rel="noopener noreferrer">' + T('README & Docs ↗', '文档说明 ↗') + '</a><a class="btn" href="https://github.com/Biraj2004/luci-theme-carbon-edge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>');
 		}
 		if (active === 'admin/status/syslog') {
 			view.innerHTML = intro(T('System Log', '系统日志'), T('A sample of typical network and system events.', '预览网络与系统事件的示例日志。')) + section(T('Recent events', '最近事件'), '<div class="cbi-section-node"><pre class="demo-output">' + esc([

@@ -808,3 +808,26 @@ test('r32: Smart TVs (Sony Bravia/Fire TV/Google TV), consoles/controllers, appl
 	assert.match(shellCss, /\.cb-github\s*\{[^}]*color-mix\(in srgb, var\(--cb-text\) 84%, transparent\)/);
 	assert.doesNotMatch(loginCss, /top:\s*max\(12px/);
 });
+
+test('GitHub Pages demo syncs current version/credits cleanly and CI skips doc-only pushes', () => {
+	const ver = fs.readFileSync('root/usr/share/carbon-edge/version', 'utf8').trim();
+	const mockSrc = fs.readFileSync('preview/mock.js', 'utf8');
+	const demoSrc = fs.readFileSync('preview/demo.js', 'utf8');
+	const indexHtml = fs.readFileSync('preview/index.html', 'utf8');
+	const loginHtml = fs.readFileSync('preview/login.html', 'utf8');
+	const buildDemo = fs.readFileSync('scripts/build-demo.py', 'utf8');
+	const buildYml = fs.readFileSync('.github/workflows/build.yml', 'utf8');
+	const pagesYml = fs.readFileSync('.github/workflows/pages.yml', 'utf8');
+
+	assert.match(mockSrc, new RegExp(`themeVersion:\\s*'${ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`));
+	assert.match(loginHtml, new RegExp(`id="login-ver">v${ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`));
+	assert.doesNotMatch(demoSrc, /25\.12-SNAPSHOT/);
+	assert.match(demoSrc, /Biraj2004\/luci-theme-carbon-edge\/releases/);
+	assert.match(demoSrc, /mrjoechen\/luci-theme-carbon/);
+	assert.match(indexHtml, /mrjoechen\/luci-theme-carbon/);
+	assert.match(indexHtml, /Biraj2004\/luci-theme-carbon-edge\/releases/);
+	assert.match(buildDemo, /themeVersion/);
+	assert.match(buildDemo, /login-ver/);
+	assert.match(buildYml, /paths-ignore:[\s\S]*'\*\*\.md'[\s\S]*'docs\/\*\*'/);
+	assert.match(pagesYml, /'root\/usr\/share\/carbon-edge\/version'/);
+});
