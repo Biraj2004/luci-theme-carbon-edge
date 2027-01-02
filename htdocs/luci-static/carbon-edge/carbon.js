@@ -3514,7 +3514,7 @@
 		const key = (l.macaddr || host || '').toLowerCase();
 		const color = COLORS[AVATAR_COLORS[hash(key) % AVATAR_COLORS.length]];
 		const ch = host ? Array.from(host)[0] : null;
-		return h('span', { class: 'cb-avatar', style: '--c:' + color, html: ch ? esc(ch) : icon('laptop') });
+		return h('span', { class: 'cb-avatar', style: '--c:' + color, html: ch ? esc(ch) : icon('square') });
 	}
 
 	/* ------------------------------------------------------------------

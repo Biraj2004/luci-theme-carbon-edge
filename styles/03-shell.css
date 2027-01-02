@@ -678,7 +678,7 @@
 	width: 32px;
 	height: 32px;
 	border-radius: 8px;
-	color: var(--cb-text-2);
+	color: color-mix(in srgb, var(--cb-text) 84%, transparent);
 	transition: color .2s var(--cb-ease), background .2s var(--cb-ease);
 }
 .cb-github svg { width: 19px; height: 19px; }

@@ -744,3 +744,67 @@ test('r31: live neighbor Online parity, rule-based filter pill order, expanded b
 	assert.equal(C.identify('Canon-PIXMA-G3010', '02:11:22:33:44:55').type, 'printer');
 	assert.equal(C.identify('proxmox', '02:11:22:33:44:55').key, 'proxmox');
 });
+
+test('r32: Smart TVs (Sony Bravia/Fire TV/Google TV), consoles/controllers, appliances/trimmers, neutral fallback, and GitHub link margin/brightness', () => {
+	const carbonSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/carbon.js', 'utf8');
+	const brandsSrc = fs.readFileSync('htdocs/luci-static/carbon-edge/brands.js', 'utf8');
+	const loginCss = fs.readFileSync('styles/04-login.css', 'utf8');
+	const shellCss = fs.readFileSync('styles/03-shell.css', 'utf8');
+
+	const C = {};
+	const win = {
+		Carbon: C, location: { search: '' }, navigator: { language: 'en' },
+		atob: (b64) => Buffer.from(b64, 'base64').toString('latin1'),
+		matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
+		CustomEvent: function () {}, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null }
+	};
+	vm.runInNewContext(carbonSrc + '\n' + brandsSrc, {
+		window: win, navigator: win.navigator, location: win.location, atob: win.atob,
+		matchMedia: win.matchMedia, addEventListener: win.addEventListener,
+		document: {
+			createElement: () => ({}), querySelector: () => null, addEventListener() {},
+			documentElement: { getAttribute: () => null, setAttribute() {}, classList: { toggle() {}, contains: () => false, add() {}, remove() {} } }
+		},
+		CustomEvent: win.CustomEvent, localStorage: win.localStorage, sessionStorage: win.sessionStorage
+	});
+
+	assert.ok(Object.keys(C.BRAND_DATA.brands).length >= 170, 'expected >= 170 brand entries');
+	// Smart TVs & streaming devices
+	assert.equal(C.identify('Sony Bravia 2', '02:11:22:33:44:55').key, 'sony');
+	assert.equal(C.identify('Sony Bravia 2', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('Sony-TV', '02:11:22:33:44:55').key, 'sony');
+	assert.equal(C.identify('Sony-TV', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('Fire-TV', '02:11:22:33:44:55').key, 'firetv');
+	assert.equal(C.identify('Fire-TV', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('AFTMM', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('Google-TV', '02:11:22:33:44:55').key, 'googletv');
+	assert.equal(C.identify('Google-TV', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('OnePlus-TV', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('Samsung-Tizen', '02:11:22:33:44:55').type, 'tv');
+	assert.equal(C.identify('MiBox-4K', '02:11:22:33:44:55').type, 'tv');
+
+	// Gaming consoles, handhelds & controllers
+	assert.equal(C.identify('DualSense-Ctrl', '02:11:22:33:44:55').key, 'playstation');
+	assert.equal(C.identify('DualSense-Ctrl', '02:11:22:33:44:55').type, 'game');
+	assert.equal(C.identify('SteamDeck', '02:11:22:33:44:55').key, 'steam');
+	assert.equal(C.identify('SteamDeck', '02:11:22:33:44:55').type, 'game');
+	assert.equal(C.identify('ROG-Ally', '02:11:22:33:44:55').type, 'game');
+	assert.equal(C.identify('Meta-Quest-3', '02:11:22:33:44:55').key, 'meta');
+	assert.equal(C.identify('Meta-Quest-3', '02:11:22:33:44:55').type, 'game');
+
+	// Trimmers, fridges, washers, ACs & appliances
+	assert.equal(C.identify('Philips-OneBlade', '02:11:22:33:44:55').key, 'philips');
+	assert.equal(C.identify('Philips-OneBlade', '02:11:22:33:44:55').type, 'iot');
+	assert.equal(C.identify('LG-ThinQ-Washer', '02:11:22:33:44:55').key, 'lg');
+	assert.equal(C.identify('LG-ThinQ-Washer', '02:11:22:33:44:55').type, 'iot');
+	assert.equal(C.identify('Daikin-AC', '02:11:22:33:44:55').type, 'iot');
+	assert.equal(C.identify('Whirlpool-Fridge', '02:11:22:33:44:55').type, 'iot');
+	assert.equal(C.identify('IFB-Washer', '02:11:22:33:44:55').type, 'iot');
+
+	// Neutral unknown device fallback + GitHub link inward padding & brightness
+	assert.match(carbonSrc, /ch \? esc\(ch\) : icon\('square'\)/);
+	assert.match(loginCss, /\.cb-login-gh\s*\{[^}]*top:\s*max\(22px/);
+	assert.match(loginCss, /\.cb-login-gh\s*\{[^}]*right:\s*max\(26px/);
+	assert.match(shellCss, /\.cb-github\s*\{[^}]*color-mix\(in srgb, var\(--cb-text\) 84%, transparent\)/);
+	assert.doesNotMatch(loginCss, /top:\s*max\(12px/);
+});
