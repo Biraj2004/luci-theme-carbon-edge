@@ -8,7 +8,7 @@ Developers, OpenWrt tinkerers, and everyday users are warmly welcome to find bug
 
 - **Report UI, layout, or compatibility bugs:** [Open an Issue](https://github.com/Biraj2004/luci-theme-carbon-edge/issues) with:
   - OpenWrt version (`23.05`, `24.10`, `25.12`, or `SNAPSHOT`) and router model
-  - Carbon Edge release (`v1.0.0-r31`, etc.)
+  - Carbon Edge release (`v1.0.0-r32`, etc.)
   - Browser & viewport size (`Desktop 1440px`, `Tablet 768px`, `Phone 390px`), plus a screenshot (**enable the Privacy Mask first** so your WAN/LAN IPs and MACs stay hidden)
 - **Fix bugs or add UX polish:** Fork the repo, create a topic branch, and open a Pull Request against `main`.
 - **Add device brands, IEEE OUIs, or translations:** Edit [scripts/gen-brands.py](scripts/gen-brands.py) or `po/<lang>/carbon.po` and regenerate the bundles.

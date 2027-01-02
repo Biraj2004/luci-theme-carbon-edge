@@ -10,7 +10,7 @@ Open **Pro → System → Carbon Edge Settings** to inspect the installed theme 
 - Router configurations, custom aliases, and appearance preferences in `/etc/config/carbon_edge` are preserved.
 - Installs performed via `carbon-edge-install.sh` (including `--trust-key` on OpenWrt `25.12`) support 1-click browser upgrades directly, while legacy `--files` installs are upgraded cleanly by re-running `carbon-edge-install.sh`.
 
-## Upgrading Between Releases (e.g., `v1.0.0-r30` → `v1.0.0-r31`)
+## Upgrading Between Releases (e.g., `v1.0.0-r31` → `v1.0.0-r32`)
 
 Both upgrade paths preserve `/etc/config/carbon_edge` (menu customization, custom device aliases, dashboard layout), custom logos (`/www/luci-static/carbon-edge/custom/`), OLED/appearance state, and all OpenWrt network/Wi-Fi/VPN configs:
 

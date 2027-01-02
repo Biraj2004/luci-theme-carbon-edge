@@ -106,25 +106,72 @@ Measured directly on live dual-router **`JioRouter AX6000 JIDU-6J01`** hardware 
 
 ## Install & Upgrade in 2 Minutes
 
-### Step 1 — Back Up Your Router (Safety Net)
-Open **System → Backup / Flash Firmware → Generate archive** and save a `.tar.gz` copy (or run `sysupgrade -b /tmp/backup.tar.gz` over SSH).
+> **Never installed an OpenWrt theme before? Don't worry.** Everything lives in its own isolated folder — you cannot break Wi-Fi, firewall, or router boot, and you can switch back to Stock LuCI in two clicks at any time.
 
-### Step 2 — Install (`OpenWrt 23.05 / 24.10 / 25.x`)
+### Step 1 — Take a 10-Second Backup (Recommended Safety Net)
 
-#### Option A — Recommended Universal SSH Installer (Signed `.apk` / `.ipk`)
-```sh
-curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
-sh /tmp/carbon-edge-install.sh --trust-key
-```
-*(No package database desired / custom ROM? Add `--files` instead of `--trust-key`, then clear `/tmp/luci-*`.)*
+Before adding anything new to your router:
+1. Open your router dashboard (**System → Backup / Flash Firmware**).
+2. Click **Generate archive** to download a `.tar.gz` backup to your computer. *(Optional via SSH: `sysupgrade -b /tmp/backup.tar.gz`)*
 
-#### Option B — Web Browser Upload
-Download `luci-theme-carbon-edge-1.0.0-r32.apk` (OpenWrt `25.x`, import `carbon-edge-apk.pem` under Repo Public Keys) or `.ipk` (`23.05 / 24.10`) from [**Latest Release (`v1.0.0-r32`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest), upload under **System → Software**, and choose **CarbonEdge** in **System → System → Language and Style → Design**.
+---
 
-### Step 3 — Update, Switch Themes, or Uninstall Anytime
-- **1-Click Online Updates:** Open **Pro → System → Carbon Edge Settings** → **Check for updates** (preserves all custom names, logos, and network settings). See [docs/online-update.md](docs/online-update.md) and [docs/apk-signing.md](docs/apk-signing.md).
-- **Switch Back to Stock Anytime:** **System → Language and Style → Design → Bootstrap** (or `uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci`).
-- **Clean Uninstall:**
+### Step 2 — Install Carbon Edge (Pick Either Method)
+
+#### Method A — 1-Command SSH Install *(Easiest & Recommended — Works on OpenWrt 23.05, 24.10 & 25.12)*
+
+1. Open **Terminal** (Mac/Linux) or **PowerShell / Command Prompt** (Windows) and log into your router (replace `192.168.1.1` with your router's IP if different):
+   ```sh
+   ssh root@192.168.1.1
+   ```
+   Enter your router admin password when prompted *(nothing shows as you type — press Enter)*.
+2. Copy and paste these two lines into your terminal and press **Enter**:
+   ```sh
+   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
+   sh /tmp/carbon-edge-install.sh --trust-key
+   ```
+   *(Running a snapshot / custom ROM without working package feeds? Replace `--trust-key` with `--files`.)*
+3. **Final step:** Refresh your router browser tab, then **Log out and Log back in once** so OpenWrt activates the new Carbon Edge permissions and icons.
+   - If your screen still shows the old blue theme, go to **System → System → Language and Style → Design**, pick **`CarbonEdge`**, and click **Save & Apply**.
+
+---
+
+#### Method B — Graphical Browser Upload *(Zero Terminal Needed)*
+
+1. Check your OpenWrt version at the bottom of your router login page (or **Status → Overview**):
+   - **If you are on OpenWrt `25.12+` (`.apk`):**
+     1. From [**Latest Release (`v1.0.0-r32`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest), download **both** `luci-theme-carbon-edge-1.0.0-r32.apk` and `carbon-edge-apk.pem`.
+     2. In your router UI, go to **System → Administration → Repo Public Keys** (switch to **Pro** if hidden), paste the entire text of `carbon-edge-apk.pem`, and click **Add key** *(this lets OpenWrt verify signed Carbon Edge packages)*.
+   - **If you are on OpenWrt `23.05` or `24.10` (`.ipk`):**
+     1. Download only `luci-theme-carbon-edge_1.0.0-r32_all.ipk` from [**Latest Release (`v1.0.0-r32`)**](https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest) *(no key needed)*.
+2. Open **System → Software → Upload Package…**, select your downloaded `.apk` or `.ipk` file, and click **Install**.
+3. Go to **System → System → Language and Style → Design**, choose **`CarbonEdge`**, and click **Save & Apply**.
+4. **Log out and Log back in once** so all live tiles and device naming menus load cleanly.
+
+---
+
+### Step 3 — How to Update Later *(Keeps All Settings & Device Names)*
+
+- **If you installed via Method B or Method A (`--trust-key`):**
+  1. In your router UI, switch to **Pro** mode (top-left) and open **System → Carbon Edge Settings**.
+  2. Scroll to **Updates** and click **Check for updates**.
+  3. Whenever a new version appears, click **Install update** and reload — OpenWrt automatically checks the SHA-256 hash and cryptographic signature before installing. Your custom device names, uploaded logo, layout, Wi-Fi, and firewall configs are all preserved.
+- **If you installed via `--files` (snapshot routers):**
+  - **System → Carbon Edge Settings** will still notify you of new releases! To upgrade, simply run the 2 SSH lines with `--files` and clear LuCI's cache:
+    ```sh
+    curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
+    sh /tmp/carbon-edge-install.sh --files
+    rm -rf /tmp/luci-modulecache /tmp/luci-indexcache* /tmp/carbon-edge-install.sh
+    ```
+
+*(Detailed guides: [docs/online-update.md](docs/online-update.md) · [docs/apk-install.md](docs/apk-install.md) · [docs/apk-signing.md](docs/apk-signing.md) · [docs/device-traffic.md](docs/device-traffic.md))*
+
+---
+
+### Need to Switch Back or Uninstall?
+
+- **Switch back to Stock LuCI in 2 clicks (keeps Carbon Edge installed):** Go to **System → System → Language and Style → Design**, select **`Bootstrap`**, and click **Save & Apply** *(or via SSH: `uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci`)*.
+- **Remove Carbon Edge completely (keeps all Wi-Fi, LAN & firewall configs untouched):**
   ```sh
   curl -fsSL -o /tmp/carbon-edge-install.sh https://github.com/Biraj2004/luci-theme-carbon-edge/releases/latest/download/carbon-edge-install.sh
   sh /tmp/carbon-edge-install.sh uninstall
@@ -146,13 +193,13 @@ luci-theme-carbon-edge/
 ├── root/                       # UCI defaults, upgrade keep.d, read-only/bounded rpcd plugins & ACLs
 ├── scripts/                    # build-css.py, gen-i18n.py, gen-brands.py, minify.mjs & installers
 ├── docs/ & preview/            # English docs, per-release changelogs & GitHub Pages interactive demo
-└── tests/                      # 144 JS/ucode tests, OpenWrt container/SDK harnesses & 64 Playwright browser tests
+└── tests/                      # 145 JS/ucode tests, OpenWrt container/SDK harnesses & 65 Playwright browser tests
 ```
 
 - **Physically Verified Hardware:** Dual **`JioRouter AX6000 JIDU-6J01`** nodes (`MT7986A`, `OpenWrt 25.12.7` / Kernel `6.12.122`). Also supports **`JIDU-6J11`** (`ipq95xx`) via standard OpenWrt LuCI builds — never cross-flash `6J01` images onto `6J11`.
-- **Latest Verification (`v1.0.0-r32`):**
-  - **GitHub Actions (`Build` `53279415111`):** **6 / 6 Jobs Green** (`Install script`, `Browser tests`, `Online update integration` on `23.05.6` & `24.10.8`, `SDK 24.10.8`, `SDK 25.12.6` + APK signing, `Publish release`) + **`Pages` (`53280077881`) Green**.
-  - **Local & Live Dual-Router Checks:** `144 / 144` unit/topology checks + `64 / 64` Playwright tests passed + live brave audit across `192.168.0.1` & `192.168.0.2` (`0px` overflow, `0` leaks, `0` post-login errors).
+- **Latest Verification (`v1.0.0-r32` / `16362f1`):**
+  - **GitHub Actions (`Build` `53289424347`):** **All CI Jobs Green** (`Install script`, `Browser tests`, `Online update integration` on `23.05.6` & `24.10.8`, `SDK 24.10.8`, `SDK 25.12.6` + APK signing) + **`Pages` (`53289424331`) Green**.
+  - **Local & Live Checks:** `145 / 145` JS unit/topology checks + `65 / 65` Playwright tests passed + live dual-router audit across `192.168.0.1` & `192.168.0.2` (`v1.0.0-r32`) and multi-screen live GitHub Pages audit (`0px` overflow, `0` leaks, `0` errors).
 - **Legal Disclaimer:** Provided **"AS IS" under [Apache License 2.0](LICENSE)** without warranty; always keep a router backup before installing packages.
 
 ---
